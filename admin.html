@@ -26,13 +26,44 @@
     <section class="page-hero">
       <span class="eyebrow" style="color: #ef4444;">ADMINISTRATOR CONTROL PANEL</span>
       <h1>ChemVibe Admin Workspace</h1>
-      <p>Publish resources, post blog articles, broadcast notifications, manage classes, and review student messages.</p>
+      <p>Publish resources, schedule live classes or inquiry sessions, post blog articles, and broadcast notifications.</p>
     </section>
 
-    <!-- Admin Management Grid -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; align-items: start;">
+    <!-- Admin Publishing Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start;">
       
-      <!-- 1. Post Study Resource Form -->
+      <!-- 1. Schedule Live Class / Inquiry Session Form -->
+      <div class="panel">
+        <h2>🎓 Schedule Live Class / Inquiry</h2>
+        <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Post a live class link, host, schedule, and session occasion for students.</p>
+        <form id="admin-class-form">
+          <label class="field-label">Occasion / Session Type
+            <select class="field" id="class-type">
+              <option value="live-lecture">🎓 Live Lecture</option>
+              <option value="office-hours">🕒 Inquiry Session / Weekly Office Hours</option>
+            </select>
+          </label>
+          <label class="field-label">Topic / Session Title
+            <input class="field" id="class-title" type="text" required placeholder="e.g. Organic Chemistry Revision & Q&A">
+          </label>
+          <label class="field-label">Host / Instructor Name
+            <input class="field" id="class-host" type="text" required placeholder="e.g. Muhumuza Trevor Mbabazi">
+          </label>
+          <label class="field-label">Date & Time
+            <input class="field" id="class-time" type="text" required placeholder="e.g. Saturday, Dec 5 • 4:00 PM EAT">
+          </label>
+          <label class="field-label">Meeting Link (Zoom, Google Meet, YouTube)
+            <input class="field" id="class-link" type="url" required placeholder="https://meet.google.com/...">
+          </label>
+          <label class="field-label">Session Notes (Optional)
+            <textarea class="field" id="class-notes" rows="2" placeholder="e.g. Bring your past paper questions..."></textarea>
+          </label>
+          <button class="button primary" type="submit" style="width: 100%; margin-top: 10px;">Publish Session</button>
+          <p id="class-status" class="muted" style="margin-top: 8px; font-size: 0.85rem; text-align: center;"></p>
+        </form>
+      </div>
+
+      <!-- 2. Post Study Resource Form -->
       <div class="panel">
         <h2>📚 Publish Resource</h2>
         <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Add chemistry notes, worksheets, or past papers to the library.</p>
@@ -62,7 +93,7 @@
         </form>
       </div>
 
-      <!-- 2. Post Blog Article Form -->
+      <!-- 3. Post Blog Article Form -->
       <div class="panel">
         <h2>✍️ Post Blog Article</h2>
         <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Publish science insights and study tips.</p>
@@ -84,7 +115,7 @@
         </form>
       </div>
 
-      <!-- 3. Broadcast Notification Form -->
+      <!-- 4. Broadcast Notification Form -->
       <div class="panel">
         <h2>📢 Broadcast Notification</h2>
         <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Send alerts to all student notification feeds.</p>
@@ -105,8 +136,17 @@
 
     </div>
 
-    <!-- Live Content Management & Deletion Panel -->
+    <!-- Live Classes & Inquiry Sessions Deletion Manager -->
     <div class="panel" style="margin-top: 28px;">
+      <h2>🗑️ Manage & Delete Scheduled Classes / Inquiry Sessions</h2>
+      <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Review scheduled live sessions and delete completed or outdated links.</p>
+      <div id="admin-classes-manage-list" style="display: flex; flex-direction: column; gap: 10px;">
+        <p class="muted">Loading scheduled classes...</p>
+      </div>
+    </div>
+
+    <!-- Resources Deletion Manager -->
+    <div class="panel" style="margin-top: 24px;">
       <h2>🗑️ Manage & Delete Published Resources</h2>
       <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Review all active library resources and delete outdated materials instantly.</p>
       <div id="admin-resource-manage-list" style="display: flex; flex-direction: column; gap: 10px;">
