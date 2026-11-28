@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard — ChemVibe</title>
+  <title>Admin Workspace — ChemVibe</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,19 +24,96 @@
 
   <main class="container">
     <section class="page-hero">
-      <span class="eyebrow">INSTRUCTOR WORKSPACE</span>
-      <h1>Admin Dashboard</h1>
-      <p>Manage resources, publish blog articles, schedule live classes, and send notifications.</p>
+      <span class="eyebrow" style="color: #ef4444;">ADMINISTRATOR CONTROL PANEL</span>
+      <h1>ChemVibe Admin Workspace</h1>
+      <p>Publish resources, post blog articles, broadcast notifications, manage classes, and review student messages.</p>
     </section>
 
-    <div class="panel">
-      <h2>Quick Actions</h2>
-      <p class="muted" style="margin-top: 6px;">Use your connected Firestore database and admin privileges to manage platform content.</p>
-      <div style="display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;">
-        <a class="button primary" href="messages.html">View Student Messages Inbox</a>
-        <a class="button secondary" href="index.html">Return to Library</a>
+    <!-- Admin Management Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; align-items: start;">
+      
+      <!-- 1. Post Study Resource Form -->
+      <div class="panel">
+        <h2>📚 Publish Resource</h2>
+        <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Add chemistry notes, worksheets, or past papers to the library.</p>
+        <form id="admin-resource-form">
+          <label class="field-label">Resource Title
+            <input class="field" id="res-title" type="text" required placeholder="e.g. Organic Chemistry Chapter 1">
+          </label>
+          <label class="field-label">Category
+            <select class="field" id="res-category">
+              <option value="Notes">Notes</option>
+              <option value="Worksheets">Worksheets</option>
+              <option value="Past Papers">Past Papers</option>
+              <option value="Syllabus">Syllabus</option>
+            </select>
+          </label>
+          <label class="field-label">Description
+            <textarea class="field" id="res-desc" rows="3" required placeholder="Short summary of the material..."></textarea>
+          </label>
+          <label class="field-label">View/Download Link (PDF or URL)
+            <input class="field" id="res-link" type="url" required placeholder="https://example.com/file.pdf">
+          </label>
+          <label class="field-label">Price (Type 'Free' or amount e.g. UGX 5,000)
+            <input class="field" id="res-price" type="text" value="Free" required>
+          </label>
+          <button class="button primary" type="submit" style="width: 100%; margin-top: 10px;">Publish Resource</button>
+          <p id="res-status" class="muted" style="margin-top: 8px; font-size: 0.85rem; text-align: center;"></p>
+        </form>
+      </div>
+
+      <!-- 2. Post Blog Article Form -->
+      <div class="panel">
+        <h2>✍️ Post Blog Article</h2>
+        <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Publish science insights and study tips.</p>
+        <form id="admin-blog-form">
+          <label class="field-label">Article Title
+            <input class="field" id="blog-title" type="text" required placeholder="e.g. Tips for Acing Final Chemistry Exams">
+          </label>
+          <label class="field-label">Date Label
+            <input class="field" id="blog-date" type="text" required placeholder="e.g. Nov 28, 2026">
+          </label>
+          <label class="field-label">Summary / Excerpt
+            <textarea class="field" id="blog-summary" rows="3" required placeholder="Brief introduction..."></textarea>
+          </label>
+          <label class="field-label">Full Article Link
+            <input class="field" id="blog-link" type="url" value="#" placeholder="https://...">
+          </label>
+          <button class="button primary" type="submit" style="width: 100%; margin-top: 10px;">Publish Blog Post</button>
+          <p id="blog-status" class="muted" style="margin-top: 8px; font-size: 0.85rem; text-align: center;"></p>
+        </form>
+      </div>
+
+      <!-- 3. Broadcast Notification Form -->
+      <div class="panel">
+        <h2>📢 Broadcast Notification</h2>
+        <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Send alerts to all student notification feeds.</p>
+        <form id="admin-notif-form">
+          <label class="field-label">Notification Title
+            <input class="field" id="notif-title" type="text" required placeholder="e.g. Quiz Reminder">
+          </label>
+          <label class="field-label">Date Label
+            <input class="field" id="notif-date" type="text" required placeholder="e.g. Today">
+          </label>
+          <label class="field-label">Message Details
+            <textarea class="field" id="notif-message" rows="3" required placeholder="Announcement content..."></textarea>
+          </label>
+          <button class="button primary" type="submit" style="width: 100%; margin-top: 10px;">Send Announcement</button>
+          <p id="notif-status" class="muted" style="margin-top: 8px; font-size: 0.85rem; text-align: center;"></p>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- Live Content Management & Deletion Panel -->
+    <div class="panel" style="margin-top: 28px;">
+      <h2>🗑️ Manage & Delete Published Resources</h2>
+      <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Review all active library resources and delete outdated materials instantly.</p>
+      <div id="admin-resource-manage-list" style="display: flex; flex-direction: column; gap: 10px;">
+        <p class="muted">Loading published resources...</p>
       </div>
     </div>
+
   </main>
 
   <footer class="footer">
