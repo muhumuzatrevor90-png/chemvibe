@@ -1,4 +1,4 @@
-s<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -81,7 +81,7 @@ s<!doctype html>
             <strong>🖼️ Profile Picture:</strong> Click <em>Change Picture</em> to upload a square photo so your instructor can easily recognize your account.
           </li>
           <li>
-            <strong>🔒 Private Q&A Messaging:</strong> Questions sent on any Chemistry Library resource are <strong>100% private</strong>—only you and the instructor can view or reply to your thread.
+            <strong>💬 Direct Admin Messaging:</strong> Use the private messaging sheet below to contact your instructor directly with questions, feedback, or study requests. Only you and the instructor can see your conversation.
           </li>
           <li>
             <strong>🔑 Password Security:</strong> Use at least 6 characters. If you haven't signed in recently, sign out and log back in before changing your password.
@@ -93,10 +93,23 @@ s<!doctype html>
       </div>
     </div>
 
+    <!-- Direct Private Messaging Sheet to Admin -->
     <div class="panel" style="margin-top: 24px;">
-      <h2>Saved Bookmarks</h2>
-      <div id="bookmarked-list" style="margin-top: 12px;"></div>
-      <p id="bookmarked-empty" class="muted">No bookmarked resources yet. Click 'Save' on any resource card in the library.</p>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+        <h2 style="margin: 0;">💬 Direct Message to Instructor / Admin</h2>
+        <span class="tag">🔒 100% Private 1-on-1 Chat</span>
+      </div>
+      <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Need help with a topic, resource, or live class? Send a direct message to your instructor below and view replies here.</p>
+
+      <div id="profile-direct-chat-thread" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; max-height: 300px; overflow-y: auto; margin-bottom: 14px;">
+        <p class="muted" style="font-size: 0.88rem; margin: 0;">Loading your conversation...</p>
+      </div>
+
+      <form id="profile-direct-msg-form" style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <input class="field" id="profile-direct-msg-input" type="text" required placeholder="Type your message to the admin/instructor..." style="flex: 1; min-width: 220px; margin-top: 0;">
+        <button class="button primary" type="submit" style="padding: 10px 20px;">Send Message</button>
+      </form>
+      <p id="profile-msg-status" class="muted" style="margin-top: 6px; font-size: 0.85rem;"></p>
     </div>
 
     <div style="margin-top: 20px; text-align: center;">
