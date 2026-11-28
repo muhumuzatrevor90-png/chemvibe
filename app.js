@@ -94,6 +94,7 @@ if (configured && auth) {
 
       if (isAdmin && currentPage === "admin.html") {
         loadAdminResourceManagement();
+        loadAdminClassesManagement();
       }
     }
   });
@@ -240,6 +241,33 @@ if (profileDirectMsgForm) {
 }
 
 // --- 6. Admin Publishing & Deletion Handlers ---
+const adminClassForm = byId("admin-class-form");
+if (adminClassForm) {
+  adminClassForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const status = byId("class-status");
+    if (!configured || !db) return;
+
+    try {
+      status.textContent = "Publishing session...";
+      await addDoc(collection(db, "classes"), {
+        sessionType: byId("class-type").value,
+        title: byId("class-title").value.trim(),
+        host: byId("class-host").value.trim(),
+        time: byId("class-time").value.trim(),
+        link: byId("class-link").value.trim(),
+        notes: byId("class-notes").value.trim(),
+        createdAt: Date.now()
+      });
+      status.textContent = "Live class / inquiry session published!";
+      adminClassForm.reset();
+      setTimeout(() => window.location.reload(), 800);
+    } catch (err) {
+      status.textContent = `Error: ${err.message}`;
+    }
+  });
+}
+
 const adminResForm = byId("admin-resource-form");
 if (adminResForm) {
   adminResForm.addEventListener("submit", async (e) => {
@@ -313,6 +341,51 @@ if (adminNotifForm) {
       status.textContent = `Error: ${err.message}`;
     }
   });
+}
+
+async function loadAdminClassesManagement() {
+  const container = byId("admin-classes-manage-list");
+  if (!container || !configured || !db) return;
+
+  try {
+    const snapshot = await getDocs(collection(db, "classes"));
+    container.innerHTML = "";
+    if (snapshot.empty) {
+      container.innerHTML = `<p class="muted">No live classes or inquiry sessions scheduled yet.</p>`;
+      return;
+    }
+
+    snapshot.forEach((docSnap) => {
+      const data = docSnap.data();
+      const occasionBadge = data.sessionType === "office-hours" ? "Inquiry / Office Hours" : "Live Lecture";
+      const item = document.createElement("div");
+      item.style.cssText = "display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 12px 16px; border-radius: 8px; border: 1px solid #e2e8f0;";
+      item.innerHTML = `
+        <div>
+          <strong>${escapeHTML(data.title)}</strong> <span class="tag" style="margin-left: 8px;">${occasionBadge}</span>
+          <p class="muted" style="margin: 2px 0 0; font-size: 0.82rem;">Host: ${escapeHTML(data.host)} • ${escapeHTML(data.time)}</p>
+        </div>
+        <button class="button secondary delete-class-btn" data-id="${docSnap.id}" style="background: #fee2e2; color: #b91c1c; font-size: 0.82rem; padding: 6px 12px;">Delete</button>
+      `;
+      container.appendChild(item);
+    });
+
+    document.querySelectorAll(".delete-class-btn").forEach((btn) => {
+      btn.addEventListener("click", async (e) => {
+        const id = e.target.dataset.id;
+        if (confirm("Are you sure you want to delete this scheduled session?")) {
+          try {
+            await deleteDoc(doc(db, "classes", id));
+            window.location.reload();
+          } catch (err) {
+            alert(`Failed to delete: ${err.message}`);
+          }
+        }
+      });
+    });
+  } catch (err) {
+    console.error("Error loading admin classes:", err);
+  }
 }
 
 async function loadAdminResourceManagement() {
