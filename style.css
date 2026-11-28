@@ -1,16 +1,16 @@
 /* ==========================================
-   CHEMVIBE MULTI-COLOR VIBRANT DESIGN SYSTEM (style.css)
+   CHEMVIBE BRIGHT & VIBRANT DESIGN SYSTEM (style.css)
    ========================================== */
 
 :root {
-  --bg-primary: #030712;
-  --bg-card: #0f172a;
+  --bg-primary: #1e293b;  /* Lighter, brighter slate background */
+  --bg-card: #334155;     /* Clean, elevated card surface */
   --text-main: #ffffff;
-  --text-muted: #e2e8f0;
+  --text-muted: #f1f5f9;
   --accent-cyan: #38bdf8;
-  --accent-green: #10b981;
-  --accent-amber: #f59e0b;
-  --border: #3b82f6;
+  --accent-green: #34d399;
+  --accent-amber: #fbbf24;
+  --border: #60a5fa;
   --radius: 12px;
 }
 
@@ -33,7 +33,7 @@ body {
 
 /* Header & Navigation */
 .site-header {
-  background: #030712;
+  background: #1e293b;
   border-bottom: 3px solid var(--accent-cyan);
   position: sticky;
   top: 0;
@@ -42,7 +42,7 @@ body {
   justify-content: space-between;
   align-items: center;
   padding: 20px 32px;
-  box-shadow: 0 4px 20px rgba(56, 189, 248, 0.2);
+  box-shadow: 0 4px 20px rgba(56, 189, 248, 0.25);
 }
 
 .brand {
@@ -62,7 +62,7 @@ body {
   background: var(--accent-green);
   border-radius: 8px;
   display: inline-block;
-  box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.6);
 }
 
 .nav {
@@ -108,7 +108,7 @@ body {
   border: 2px solid var(--accent-amber);
   border-radius: var(--radius);
   padding: 36px;
-  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.15);
+  box-shadow: 0 8px 24px rgba(251, 191, 36, 0.2);
 }
 
 .eyebrow {
@@ -126,7 +126,7 @@ h1 {
   font-weight: 900;
   color: #ffffff;
   letter-spacing: -0.5px;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
 }
 
 h2 {
@@ -153,16 +153,16 @@ p {
   border-radius: var(--radius);
   padding: 30px;
   margin-bottom: 24px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
 }
 
 .card {
   background: var(--bg-card);
-  border: 2px solid #334155;
+  border: 2px solid #475569;
   border-radius: var(--radius);
   padding: 26px;
   transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .card:hover {
@@ -173,7 +173,7 @@ p {
 
 /* Color-Coded Tags & Badges */
 .tag {
-  background: rgba(16, 185, 129, 0.2);
+  background: rgba(52, 211, 153, 0.2);
   color: var(--accent-green);
   padding: 6px 14px;
   border-radius: 20px;
@@ -181,12 +181,12 @@ p {
   font-weight: 800;
   display: inline-block;
   margin-bottom: 14px;
-  border: 2px solid rgba(16, 185, 129, 0.4);
+  border: 2px solid rgba(52, 211, 153, 0.4);
 }
 
 .badge {
   background: var(--accent-amber);
-  color: #030712;
+  color: #0f172a;
   padding: 3px 10px;
   border-radius: 12px;
   font-size: 0.8rem;
@@ -206,8 +206,8 @@ p {
 .field {
   width: 100%;
   padding: 14px 18px;
-  background: #030712;
-  border: 2px solid #475569;
+  background: #111827;
+  border: 2px solid #64748b;
   border-radius: 10px;
   color: #ffffff;
   font-size: 1.05rem;
@@ -243,7 +243,7 @@ p {
 
 .button.primary {
   background: var(--accent-cyan);
-  color: #030712;
+  color: #0f172a;
   box-shadow: 0 4px 14px rgba(56, 189, 248, 0.4);
 }
 
@@ -254,19 +254,19 @@ p {
 }
 
 .button.secondary {
-  background: #1e293b;
+  background: #475569;
   color: #ffffff;
   border-color: var(--accent-amber);
 }
 
 .button.secondary:hover {
-  background: #334155;
+  background: #64748b;
   border-color: var(--accent-green);
 }
 
 /* Footer */
 .footer {
-  background: #02040a;
+  background: #0f172a;
   border-top: 3px solid var(--accent-green);
   padding: 50px 24px 30px;
   margin-top: auto;
@@ -312,11 +312,11 @@ p {
 .footer-bottom {
   max-width: 1200px;
   margin: 0 auto;
-  border-top: 2px solid #1e293b;
+  border-top: 2px solid #334155;
   padding-top: 20px;
   text-align: center;
   font-size: 0.9rem;
-  color: #cbd5e1;
+  color: #e2e8f0;
   font-weight: 600;
 }
 
@@ -335,7 +335,7 @@ p {
     flex-direction: column;
     padding: 24px;
     border-bottom: 3px solid var(--accent-cyan);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
   }
   .nav.show {
     display: flex;
