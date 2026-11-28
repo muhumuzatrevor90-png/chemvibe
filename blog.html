@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Blog — ChemVibe</title>
+  <title>Science Blog — ChemVibe</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,6 +14,7 @@
       <a href="index.html">Library</a>
       <a class="active" href="blog.html">Blog</a>
       <a href="classes.html">Live classes</a>
+      <a href="about.html">About Us</a>
       <a href="notifications.html">Notifications <span id="notification-badge" class="badge" hidden>0</span></a>
       <a href="messages.html" id="nav-messages" hidden>Messages <span id="messages-badge" class="badge" hidden>0</span></a>
       <a href="profile.html">Profile</a>
@@ -24,17 +25,17 @@
 
   <main class="container">
     <section class="page-hero">
-      <span class="eyebrow">CHEMISTRY INSIGHTS</span>
-      <h1>ChemVibe Blog & Articles</h1>
-      <p>Read study tips, exam strategies, and deep dives into chemistry concepts.</p>
+      <span class="eyebrow">SCIENCE INSIGHTS</span>
+      <h1>Blog & Study Tips</h1>
+      <p id="welcome-banner" style="color: #38bdf8; font-weight: 600; margin-top: 6px;" hidden></p>
+      <p style="margin-top: 6px;">Read expert articles, exam strategies, and deep dives into chemical principles.</p>
     </section>
 
-    <div class="panel">
-      <h2>Recent Articles</h2>
-      <div id="blog-list"></div>
-      <div id="blog-empty" class="panel" style="text-align: center; border: none; box-shadow: none;" hidden>
-        <p class="muted">No blog posts available right now.</p>
-      </div>
+    <div id="blog-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px;">
+      <!-- Populated dynamically by app.js -->
+    </div>
+    <div id="blog-empty" hidden style="text-align: center; padding: 40px; color: #64748b;">
+      <p>No blog articles published yet.</p>
     </div>
   </main>
 
@@ -59,8 +60,8 @@
       <div class="footer-col">
         <h3>About ChemVibe</h3>
         <ul>
-          <li><a href="about-us.html">Platform Overview</a></li>
-          <li><a href="about-us.html">Meet the Team</a></li>
+          <li><a href="about.html">Platform Overview</a></li>
+          <li><a href="about.html">Meet the Team</a></li>
           <li><a href="profile.html">Student Profile</a></li>
         </ul>
       </div>
