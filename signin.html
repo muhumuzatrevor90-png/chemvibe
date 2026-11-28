@@ -3,67 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal Sign In — ChemVibe</title>
+  <title>Sign In — ChemVibe</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="portal-body">
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="logo-mark" aria-hidden="true"><span></span><i></i><b></b></span>ChemVibe</a>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
+    <nav class="nav" id="main-nav">
+      <a href="index.html">Library</a>
+      <a href="blog.html">Blog</a>
+      <a href="classes.html">Live classes</a>
+      <a href="about.html">About Us</a>
+      <a href="notifications.html">Notifications <span id="notification-badge" class="badge" hidden>0</span></a>
+      <a href="profile.html">Profile</a>
+      <a class="nav-button active" href="signin.html">Sign in</a>
+    </nav>
+  </header>
 
-  <div class="portal-container">
-    <!-- Left Branding & Insight Panel -->
-    <div class="portal-brand-side">
-      <div class="brand-header">
-        <span class="logo-mark" aria-hidden="true"><span></span><i></i><b></b></span>
-        <span class="portal-brand-title">CHEMVIBE LMS</span>
+  <main class="container" style="max-width: 480px; margin-top: 40px;">
+    <div class="panel">
+      <div style="text-align: center; margin-bottom: 20px;">
+        <span class="eyebrow">PORTAL SIGN IN</span>
+        <h1>Welcome Back</h1>
+        <p class="muted" style="font-size: 0.9rem; margin-top: 4px;">Sign in to unlock all ChemVibe pages and resources.</p>
       </div>
 
-      <div class="portal-hero-content">
-        <h1>Innovative Chemistry <span class="highlight-text">Insights In Action</span></h1>
-        <p>Welcome to the ultimate academic portal. Access structured notes, live classes, private Q&A discussions, and advanced resource libraries seamlessly.</p>
-      </div>
+      <form id="signin-form">
+        <label class="field-label">Email Address
+          <input class="field" id="signin-email" type="email" required placeholder="Enter your email address">
+        </label>
+        
+        <label class="field-label">Password
+          <input class="field" id="signin-password" type="password" required placeholder="Enter your password">
+        </label>
 
-      <div class="portal-footer-text">
-        &copy; 2026 ChemVibe Student Platform. All rights reserved. Developed by Muhumuza Trevor Mbabazi & Dr. Ruth Mbabazi.
-      </div>
-    </div>
-
-    <!-- Right Sign-In Card Panel -->
-    <div class="portal-form-side">
-      <div class="portal-card">
-        <h2>🔓 Portal Sign In</h2>
-        <p class="muted" style="margin-bottom: 20px; font-size: 0.9rem;">Sign in to unlock all ChemVibe pages and resources.</p>
-
-        <form id="signin-form">
-          <label class="field-label">Email Address / Username
-            <input class="field" id="signin-email" type="email" autocomplete="email" required placeholder="student@example.com">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin: 12px 0 18px; font-size: 0.88rem;">
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+            <input type="checkbox" id="remember-me"> Remember me
           </label>
+          <a href="signup.html" style="color: #0284c7; text-decoration: none; font-weight: 500;">Create account</a>
+        </div>
 
-          <label class="field-label">Password
-            <div style="position: relative;">
-              <input class="field" id="signin-password" type="password" autocomplete="current-password" required placeholder="••••••••" style="padding-right: 45px; width: 100%;">
-              <button type="button" id="toggle-password" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 0; color: #94a3b8;" title="Show Password">
-                <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-              </button>
-            </div>
-          </label>
-
-          <div style="display: flex; justify-content: space-between; align-items: center; margin: 14px 0; font-size: 0.88rem;">
-            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #94a3b8;">
-              <input type="checkbox" id="remember-me"> Remember Me
-            </label>
-            <a href="signup.html" class="text-link" style="font-size: 0.85rem;">Create account</a>
-          </div>
-
-          <button class="button primary" type="submit" style="width: 100%; padding: 12px; font-size: 1rem;">Sign In</button>
-        </form>
-
-        <p id="signin-status" class="muted" style="margin-top: 14px; text-align: center; color: #ef4444; font-size: 0.88rem;"></p>
-      </div>
+        <button class="button primary" type="submit" style="width: 100%; padding: 12px;">Sign In</button>
+        <p id="signin-status" class="muted" style="margin-top: 12px; font-size: 0.88rem; text-align: center; color: #ef4444;"></p>
+      </form>
     </div>
-  </div>
+  </main>
 
-  <script type="module" src="signin.js"></script>
+  <footer class="footer" style="margin-top: 40px;">
+    <div class="footer-bottom" style="text-align: center;">
+      &copy; 2026 ChemVibe Student Platform. Developed by Muhumuza Trevor Mbabazi & Dr. Ruth Mbabazi.
+    </div>
+  </footer>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
