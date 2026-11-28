@@ -1,931 +1,447 @@
-import { 
-  auth, db, configured, 
-  signOut, onAuthStateChanged, updatePassword 
-} from "./firebase.js";
-import { 
-  collection, 
-  getDocs,
-  addDoc,
-  doc,
-  updateDoc,
-  deleteDoc
-} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-import { updateProfile } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+// ==========================================
+// CHEMVIBE STUDENT PLATFORM — MAIN SCRIPT
+// Firebase SDKs and Core Routing Logic
+// ==========================================
 
-const byId = (id) => document.getElementById(id);
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { 
+  getAuth, 
+  onAuthStateChanged, 
+  signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword, 
+  signOut, 
+  updatePassword,
+  EmailAuthProvider,
+  reauthenticateWithCredential
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { 
+  getFirestore, 
+  collection, 
+  addFile, /* placeholder */
+  doc, 
+  getDoc, 
+  setDoc, 
+  updateDoc, 
+  deleteDoc, 
+  onSnapshot, 
+  query, 
+  orderBy, 
+  serverTimestamp,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+// TODO: Replace with your actual Firebase project configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyDummyKeyForChemVibePlatform2026",
+  authDomain: "chemvibe-platform.firebaseapp.com",
+  projectId: "chemvibe-platform",
+  storageBucket: "chemvibe-platform.appspot.com",
+  messagingSenderId: "1234567890",
+  appId: "1:1234567890:web:abcdef123456"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// Admin identity list
 const ADMIN_EMAILS = ["muhumuzatrevormbabazi@gmail.com"];
 
-// --- 1. Mobile Navigation Toggle ---
-function initMobileMenu() {
-  const menuToggle = byId("menu-toggle");
-  const mainNav = byId("main-nav");
-  if (menuToggle && mainNav) {
-    menuToggle.addEventListener("click", (e) => {
-      e.stopPropagation();
-      mainNav.classList.toggle("open");
-    });
-    document.addEventListener("click", (e) => {
-      if (mainNav.classList.contains("open") && !mainNav.contains(e.target) && e.target !== menuToggle) {
-        mainNav.classList.remove("open");
-      }
-    });
-  }
-}
-initMobileMenu();
+// DOM Loaded / Routing Guardian
+document.addEventListener("DOMContentLoaded", () => {
+  const currentPage = window.location.pathname.split("/").pop() || "index.html";
+  
+  // Public pages that do not force immediate login redirection
+  const isPublicPage = currentPage === "signin.html" || 
+                       currentPage === "signup.html" || 
+                       currentPage === "about.html" || 
+                       currentPage === "about-us.html";
 
-// --- 2. Sign-In-First Gate & Auth State Management ---
-const currentPage = window.location.pathname.split("/").pop() || "index.html";
-const isAuthPage = currentPage === "signin.html" || currentPage === "signup.html";
-
-if (configured && auth) {
-  onAuthStateChanged(auth, (user) => {
-    if (!user && !isAuthPage) {
-      window.location.href = "signin.html";
-      return;
-    }
-
-    const adminLink = byId("nav-admin");
-    const messagesLink = byId("nav-messages");
-    const signoutBtn = byId("signout-button");
-    const navAuthBtn = byId("nav-signin-out");
-    const welcomeBanner = byId("welcome-banner");
+  // Auth State Listener
+  onAuthStateChanged(auth, async (user) => {
+    const navAdmin = document.getElementById("nav-admin");
+    const navMessages = document.getElementById("nav-messages");
+    const navSigninOut = document.getElementById("nav-signin-out");
+    const signoutBtn = document.getElementById("signout-button");
+    const welcomeBanner = document.getElementById("welcome-banner");
 
     if (user) {
-      const isAdmin = ADMIN_EMAILS.includes((user.email || "").toLowerCase());
-      const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "Student");
-      const savedPhoto = localStorage.getItem(`chemvibe_avatar_${user.uid}`) || user.photoURL || "";
+      const isAdmin = ADMIN_EMAILS.includes(user.email.toLowerCase());
+      
+      // Fetch user profile data from Firestore
+      let displayName = user.email.split("@")[0];
+      try {
+        const userDocRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userDocRef);
+        if (userSnap.exists() && userSnap.data().name) {
+          displayName = userSnap.data().name;
+        }
+      } catch (err) {
+        console.log("Profile fetch note:", err);
+      }
 
+      // Update Welcome Banners if present
       if (welcomeBanner) {
-        welcomeBanner.textContent = `Welcome back, ${displayName}!`;
-        welcomeBanner.hidden = false;
-      }
+        welcomeBanner.textContent = `Welcome back, ${displayName.toUpperCase()}!`; welcomeBanner.hidden = false; }  // Handle Header Navigation for Authenticated State if (navSigninOut) { navSigninOut.textContent = "Sign out"; navSigninOut.href = "#"; navSigninOut.onclick = (e) => { e.preventDefault(); signOut(auth).then(() => { window.location.href = "signin.html"; }); }; }  if (signoutBtn) { signoutBtn.hidden = false; signoutBtn.onclick = () => { signOut(auth).then(() => { window.location.href = "signin.html"; }); }; }  // Reveal Admin & Messages links for Admin if (isAdmin) { if (navAdmin) navAdmin.hidden = false; if (navMessages) navMessages.hidden = false; } else { if (currentPage === "admin.html" \vert{}\vert{} currentPage === "messages.html") { window.location.href = "index.html"; return; } }  // Initialize page-specific data listeners initPageLogic(user, isAdmin);  } else { // Unauthenticated state if (!isPublicPage) { window.location.href = "signin.html"; return; }  if (navSigninOut) { navSigninOut.textContent = "Sign in"; navSigninOut.href = "signin.html"; }  initGuestLogic(); } });  // Mobile menu toggle handler const menuToggle = document.getElementById("menu-toggle"); const mainNav = document.getElementById("main-nav"); if (menuToggle && mainNav) { menuToggle.addEventListener("click", () => { mainNav.classList.toggle("show"); }); } });  // ========================================== // PAGE-SPECIFIC CONTROLLERS // ==========================================  function initGuestLogic() { // Setup sign in / sign up forms if present on auth pages const signinForm = document.getElementById("signin-form"); if (signinForm) { signinForm.addEventListener("submit", async (e) => { e.preventDefault(); const email = document.getElementById("signin-email").value; const pass = document.getElementById("signin-password").value; const status = document.getElementById("signin-status"); status.textContent = "Signing in..."; try { await signInWithEmailAndPassword(auth, email, pass); window.location.href = "index.html"; } catch (err) { status.textContent = "Error: " + err.message; } }); }  const signupForm = document.getElementById("signup-form"); if (signupForm) { signupForm.addEventListener("submit", async (e) => { e.preventDefault(); const name = document.getElementById("signup-name").value; const email = document.getElementById("signup-email").value; const pass = document.getElementById("signup-password").value; const status = document.getElementById("signup-status"); status.textContent = "Creating account..."; try { const cred = await createUserWithEmailAndPassword(auth, email, pass); await setDoc(doc(db, "users", cred.user.uid), { name: name, email: email, createdAt: serverTimestamp() }); window.location.href = "index.html"; } catch (err) { status.textContent = "Error: " + err.message; } }); } }  function initPageLogic(user, isAdmin) { const currentPage = window.location.pathname.split("/").pop() \vert{}\vert{} "index.html";  // 1. LIBRARY PAGE (index.html) if (currentPage === "index.html" \vert{}\vert{} currentPage === "") { loadLibraryResources(user, isAdmin); }  // 2. BLOG PAGE (blog.html) if (currentPage === "blog.html") { loadBlogArticles(); }  // 3. LIVE CLASSES PAGE (classes.html) if (currentPage === "classes.html") { loadLiveClasses(); }  // 4. NOTIFICATIONS PAGE (notifications.html) if (currentPage === "notifications.html") { loadNotifications(); }  // 5. PROFILE PAGE (profile.html) if (currentPage === "profile.html") { loadUserProfile(user); loadStudentDirectChat(user); }  // 6. ADMIN WORKSPACE (admin.html) if (currentPage === "admin.html" && isAdmin) { initAdminForms(); loadAdminManagers(); }  // 7. ADMIN MESSAGES INBOX (messages.html) if (currentPage === "messages.html" && isAdmin) { loadAdminMessagesInbox(); } }  // ========================================== // FEATURE MODULES & FIRESTORE SYNC // ==========================================  function loadLibraryResources(user, isAdmin) { const listContainer = document.getElementById("resource-list"); const emptyContainer = document.getElementById("resource-empty"); const countSpan = document.getElementById("resource-count"); const searchInput = document.getElementById("resource-search"); const filterBtns = document.querySelectorAll("#resource-filters .chip");  if (!listContainer) return;  let currentCategory = "all"; let searchQuery = "";  const q = query(collection(db, "resources"), orderBy("createdAt", "desc")); onSnapshot(q, (snapshot) => { let resources = []; snapshot.forEach((docSnap) => { resources.push({ id: docSnap.id, ...docSnap.data() }); });  renderResources(resources);  if (searchInput) { searchInput.oninput = (e) => { searchQuery = e.target.value.toLowerCase(); renderResources(resources); }; }  if (filterBtns) { filterBtns.forEach(btn => { btn.onclick = () => { filterBtns.forEach(b => b.classList.remove("active")); btn.classList.add("active"); currentCategory = btn.getAttribute("data-type"); renderResources(resources); }; }); } });  function renderResources(resources) { const filtered = resources.filter(res => { const matchesCat = currentCategory === "all" \vert{}\vert{} res.category === currentCategory; const matchesSearch = (res.title && res.title.toLowerCase().includes(searchQuery)) \vert{}\vert{} (res.description && res.description.toLowerCase().includes(searchQuery)); return matchesCat && matchesSearch; });  if (countSpan) countSpan.textContent = `${filtered.length} resources`;
 
-      if (adminLink) adminLink.hidden = !isAdmin;
-      if (messagesLink) messagesLink.hidden = !isAdmin;
-
-      if (signoutBtn) signoutBtn.hidden = false;
-      if (navAuthBtn) {
-        navAuthBtn.textContent = "Sign out";
-        navAuthBtn.href = "#";
-        navAuthBtn.onclick = async (e) => {
-          e.preventDefault();
-          await signOut(auth);
-          window.location.href = "signin.html";
-        };
-      }
-
-      const profileNameDisplay = byId("profile-display-name");
-      const profileHandleDisplay = byId("profile-handle");
-      const profileEmailDisplay = byId("profile-email-display");
-      const profileAvatarImg = byId("profile-avatar-img");
-      const nameInput = byId("profile-new-name");
-
-      if (profileNameDisplay) profileNameDisplay.textContent = displayName;
-      if (profileHandleDisplay) profileHandleDisplay.textContent = `@${displayName.toLowerCase().replace(/\s+/g, "")}`;
-      if (profileEmailDisplay) profileEmailDisplay.textContent = user.email;
-      if (nameInput && !nameInput.value) nameInput.value = displayName;
-      if (profileAvatarImg && savedPhoto) {
-        profileAvatarImg.src = savedPhoto;
-      }
-
-      loadDataFromFirestore(user, isAdmin);
-      loadNotificationsFromFirestore();
-      loadPrivateMessages(user, isAdmin);
-
-      if (isAdmin && currentPage === "admin.html") {
-        loadAdminResourceManagement();
-        loadAdminClassesManagement();
-      }
-    }
-  });
-
-  const signoutBtn = byId("signout-button");
-  if (signoutBtn) {
-    signoutBtn.addEventListener("click", async () => {
-      try {
-        await signOut(auth);
-        window.location.href = "signin.html";
-      } catch (err) {
-        console.error("Sign out error:", err);
-      }
-    });
-  }
-}
-
-// --- 3. Profile Picture Upload ---
-const avatarInput = byId("avatar-upload");
-const changePicBtn = byId("change-picture-btn");
-if (changePicBtn && avatarInput) {
-  changePicBtn.addEventListener("click", () => avatarInput.click());
-  avatarInput.addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file || !auth.currentUser) return;
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const size = 180;
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, size, size);
-        const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.8);
-
-        localStorage.setItem(`chemvibe_avatar_${auth.currentUser.uid}`, compressedDataUrl);
-        const avatarImg = byId("profile-avatar-img");
-        if (avatarImg) avatarImg.src = compressedDataUrl;
-
-        const picStatus = byId("picture-status");
-        if (picStatus) picStatus.textContent = "Profile picture updated!";
-      };
-      img.src = event.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-// --- 4. Profile Username & Password Update ---
-const profileNameForm = byId("profile-name-form");
-if (profileNameForm) {
-  profileNameForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const newName = byId("profile-new-name").value.trim();
-    const status = byId("name-status");
-    if (!configured || !auth.currentUser || !newName) return;
-
-    try {
-      status.textContent = "Updating username...";
-      await updateProfile(auth.currentUser, { displayName: newName });
-      status.textContent = "Username updated successfully!";
-      setTimeout(() => window.location.reload(), 700);
-    } catch (error) {
-      status.textContent = `Error: ${error.message}`;
-    }
-  });
-}
-
-const passwordForm = byId("password-change-form");
-if (passwordForm) {
-  passwordForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const newPassword = byId("new-password").value;
-    const confirmPassword = byId("confirm-password") ? byId("confirm-password").value : newPassword;
-    const status = byId("password-status");
-
-    if (!configured || !auth.currentUser) return;
-    if (newPassword.length < 6) {
-      status.textContent = "Password must be at least 6 characters long.";
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      status.textContent = "Passwords do not match.";
+    if (filtered.length === 0) {
+      listContainer.innerHTML = "";
+      if (emptyContainer) emptyContainer.hidden = false;
       return;
     }
 
-    try {
-      status.textContent = "Updating password...";
-      await updatePassword(auth.currentUser, newPassword);
-      status.textContent = "Password updated successfully!";
-      passwordForm.reset();
-    } catch (error) {
-      if (error.code === "auth/requires-recent-login") {
-        status.textContent = "Please sign out and sign back in before changing your password.";
-      } else {
-        status.textContent = `Failed: ${error.message}`;
-      }
-    }
-  });
-}
-
-// --- 5. Profile Direct Message to Admin Handler ---
-const profileDirectMsgForm = byId("profile-direct-msg-form");
-if (profileDirectMsgForm) {
-  profileDirectMsgForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const input = byId("profile-direct-msg-input");
-    const status = byId("profile-msg-status");
-    const message = input.value.trim();
-    if (!message || !configured || !db || !auth.currentUser) return;
-
-    const user = auth.currentUser;
-    const isAdmin = ADMIN_EMAILS.includes((user.email || "").toLowerCase());
-    const studentName = user.displayName || user.email.split("@")[0];
-    const dateLabel = new Date().toLocaleDateString("en-UG", {
-      month: "short", day: "numeric", year: "numeric"
-    });
-
-    try {
-      if (status) status.textContent = "Sending message...";
-      await addDoc(collection(db, "private_messages"), {
-        resourceId: "direct_inquiry",
-        resourceTitle: "Direct Student Inquiry (Profile)",
-        studentEmail: user.email,
-        studentName: studentName,
-        senderName: isAdmin ? "Muhumuza Trevor (Instructor)" : studentName,
-        senderRole: isAdmin ? "instructor" : "student",
-        message: message,
-        dateLabel: dateLabel,
-        readByAdmin: isAdmin,
-        createdAt: Date.now()
-      });
-      input.value = "";
-      if (status) status.textContent = "Message sent!";
-      await loadPrivateMessages(user, isAdmin);
-      setTimeout(() => { if (status) status.textContent = ""; }, 2000);
-    } catch (err) {
-      if (status) status.textContent = `Error: ${err.message}`;
-    }
-  });
-}
-
-// --- 6. Admin Publishing & Deletion Handlers ---
-const adminClassForm = byId("admin-class-form");
-if (adminClassForm) {
-  adminClassForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const status = byId("class-status");
-    if (!configured || !db) return;
-
-    try {
-      status.textContent = "Publishing session...";
-      await addDoc(collection(db, "classes"), {
-        sessionType: byId("class-type").value,
-        title: byId("class-title").value.trim(),
-        host: byId("class-host").value.trim(),
-        time: byId("class-time").value.trim(),
-        link: byId("class-link").value.trim(),
-        notes: byId("class-notes").value.trim(),
-        createdAt: Date.now()
-      });
-      status.textContent = "Live class / inquiry session published!";
-      adminClassForm.reset();
-      setTimeout(() => window.location.reload(), 800);
-    } catch (err) {
-      status.textContent = `Error: ${err.message}`;
-    }
-  });
-}
-
-const adminResForm = byId("admin-resource-form");
-if (adminResForm) {
-  adminResForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const status = byId("res-status");
-    if (!configured || !db) return;
-
-    try {
-      status.textContent = "Publishing resource...";
-      await addDoc(collection(db, "resources"), {
-        title: byId("res-title").value.trim(),
-        category: byId("res-category").value,
-        description: byId("res-desc").value.trim(),
-        link: byId("res-link").value.trim(),
-        price: byId("res-price").value.trim() || "Free",
-        createdAt: Date.now()
-      });
-      status.textContent = "Resource published successfully!";
-      adminResForm.reset();
-      setTimeout(() => window.location.reload(), 800);
-    } catch (err) {
-      status.textContent = `Error: ${err.message}`;
-    }
-  });
-}
-
-const adminBlogForm = byId("admin-blog-form");
-if (adminBlogForm) {
-  adminBlogForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const status = byId("blog-status");
-    if (!configured || !db) return;
-
-    try {
-      status.textContent = "Publishing blog post...";
-      await addDoc(collection(db, "blogs"), {
-        title: byId("blog-title").value.trim(),
-        date: byId("blog-date").value.trim(),
-        summary: byId("blog-summary").value.trim(),
-        link: byId("blog-link").value.trim() || "#",
-        createdAt: Date.now()
-      });
-      status.textContent = "Blog post published successfully!";
-      adminBlogForm.reset();
-      setTimeout(() => window.location.reload(), 800);
-    } catch (err) {
-      status.textContent = `Error: ${err.message}`;
-    }
-  });
-}
-
-const adminNotifForm = byId("admin-notif-form");
-if (adminNotifForm) {
-  adminNotifForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const status = byId("notif-status");
-    if (!configured || !db) return;
-
-    try {
-      status.textContent = "Broadcasting notification...";
-      await addDoc(collection(db, "notifications"), {
-        title: byId("notif-title").value.trim(),
-        date: byId("notif-date").value.trim(),
-        message: byId("notif-message").value.trim(),
-        createdAt: Date.now()
-      });
-      status.textContent = "Notification broadcasted successfully!";
-      adminNotifForm.reset();
-      setTimeout(() => window.location.reload(), 800);
-    } catch (err) {
-      status.textContent = `Error: ${err.message}`;
-    }
-  });
-}
-
-async function loadAdminClassesManagement() {
-  const container = byId("admin-classes-manage-list");
-  if (!container || !configured || !db) return;
-
-  try {
-    const snapshot = await getDocs(collection(db, "classes"));
-    container.innerHTML = "";
-    if (snapshot.empty) {
-      container.innerHTML = `<p class="muted">No live classes or inquiry sessions scheduled yet.</p>`;
-      return;
-    }
-
-    snapshot.forEach((docSnap) => {
-      const data = docSnap.data();
-      const occasionBadge = data.sessionType === "office-hours" ? "Inquiry / Office Hours" : "Live Lecture";
-      const item = document.createElement("div");
-      item.style.cssText = "display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 12px 16px; border-radius: 8px; border: 1px solid #e2e8f0;";
-      item.innerHTML = `
-        <div>
-          <strong>${escapeHTML(data.title)}</strong> <span class="tag" style="margin-left: 8px;">${occasionBadge}</span>
-          <p class="muted" style="margin: 2px 0 0; font-size: 0.82rem;">Host: ${escapeHTML(data.host)} • ${escapeHTML(data.time)}</p>
+    if (emptyContainer) emptyContainer.hidden = true;
+    listContainer.innerHTML = filtered.map(res => `
+      <div class="card">
+        <span class="tag">${res.category || "Notes"}</span>
+        <h3>${res.title}</h3>
+        <p style="margin: 8px 0; color: #475569; font-size: 0.92rem;">${res.description}</p>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; pt: 10px; border-top: 1px solid #f1f5f9;">
+          <span style="font-weight: 600; color: #0284c7; font-size: 0.88rem;">${res.price || "Free"}</span>
+          <a class="button primary" href="${res.link}" target="_blank" style="padding: 6px 14px; font-size: 0.85rem;">View / Download</a>
         </div>
-        <button class="button secondary delete-class-btn" data-id="${docSnap.id}" style="background: #fee2e2; color: #b91c1c; font-size: 0.82rem; padding: 6px 12px;">Delete</button>
-      `;
-      container.appendChild(item);
-    });
-
-    document.querySelectorAll(".delete-class-btn").forEach((btn) => {
-      btn.addEventListener("click", async (e) => {
-        const id = e.target.dataset.id;
-        if (confirm("Are you sure you want to delete this scheduled session?")) {
-          try {
-            await deleteDoc(doc(db, "classes", id));
-            window.location.reload();
-          } catch (err) {
-            alert(`Failed to delete: ${err.message}`);
-          }
-        }
-      });
-    });
-  } catch (err) {
-    console.error("Error loading admin classes:", err);
-  }
-}
-
-async function loadAdminResourceManagement() {
-  const container = byId("admin-resource-manage-list");
-  if (!container || !configured || !db) return;
-
-  try {
-    const snapshot = await getDocs(collection(db, "resources"));
-    container.innerHTML = "";
-    if (snapshot.empty) {
-      container.innerHTML = `<p class="muted">No resources found in Firestore.</p>`;
-      return;
-    }
-
-    snapshot.forEach((docSnap) => {
-      const data = docSnap.data();
-      const item = document.createElement("div");
-      item.style.cssText = "display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 12px 16px; border-radius: 8px; border: 1px solid #e2e8f0;";
-      item.innerHTML = `
-        <div>
-          <strong>${escapeHTML(data.title)}</strong> <span class="tag" style="margin-left: 8px;">${escapeHTML(data.category)}</span>
-          <p class="muted" style="margin: 2px 0 0; font-size: 0.82rem;">${escapeHTML(data.description)}</p>
-        </div>
-        <button class="button secondary delete-res-btn" data-id="${docSnap.id}" style="background: #fee2e2; color: #b91c1c; font-size: 0.82rem; padding: 6px 12px;">Delete</button>
-      `;
-      container.appendChild(item);
-    });
-
-    document.querySelectorAll(".delete-res-btn").forEach((btn) => {
-      btn.addEventListener("click", async (e) => {
-        const id = e.target.dataset.id;
-        if (confirm("Are you sure you want to delete this resource?")) {
-          try {
-            await deleteDoc(doc(db, "resources", id));
-            window.location.reload();
-          } catch (err) {
-            alert(`Failed to delete: ${err.message}`);
-          }
-        }
-      });
-    });
-  } catch (err) {
-    console.error("Error loading admin resources:", err);
-  }
-}
-
-function escapeHTML(str) {
-  return String(str || "")
-    .split("&").join("&amp;")
-    .split("<").join("&lt;")
-    .split(">").join("&gt;")
-    .split('"').join("&quot;")
-    .split("'").join("&#039;");
-}
-
-let resources = [];
-let blogPosts = [];
-let liveClasses = [];
-let privateMessages = [];
-
-async function loadDataFromFirestore(user, isAdmin) {
-  if (!configured || !db) return;
-
-  try {
-    const resSnapshot = await getDocs(collection(db, "resources"));
-    resources = [];
-    resSnapshot.forEach((docSnap) => {
-      resources.push({ id: docSnap.id, ...docSnap.data() });
-    });
-    renderResources(resources, user, isAdmin);
-
-    const blogSnapshot = await getDocs(collection(db, "blogs"));
-    blogPosts = [];
-    blogSnapshot.forEach((docSnap) => {
-      blogPosts.push({ id: docSnap.id, ...docSnap.data() });
-    });
-    renderBlog();
-
-    const classSnapshot = await getDocs(collection(db, "classes"));
-    liveClasses = [];
-    classSnapshot.forEach((docSnap) => {
-      liveClasses.push({ id: docSnap.id, ...docSnap.data() });
-    });
-    renderClasses();
-  } catch (error) {
-    console.error("Error fetching data from Firestore:", error);
-  }
-}
-
-async function loadPrivateMessages(user, isAdmin) {
-  if (!configured || !db || !user) return;
-
-  try {
-    const msgSnapshot = await getDocs(collection(db, "private_messages"));
-    privateMessages = [];
-    msgSnapshot.forEach((docSnap) => {
-      privateMessages.push({ id: docSnap.id, ...docSnap.data() });
-    });
-    privateMessages.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-
-    const msgBadge = byId("messages-badge");
-    if (isAdmin && msgBadge) {
-      const unreadCount = privateMessages.filter((m) => m.senderRole === "student" && !m.readByAdmin).length;
-      if (unreadCount > 0) {
-        msgBadge.textContent = unreadCount;
-        msgBadge.hidden = false;
-      } else {
-        msgBadge.hidden = true;
-      }
-    }
-
-    renderResources(resources, user, isAdmin);
-    renderProfileDirectChat(user);
-
-    if (isAdmin && byId("admin-messages-container")) {
-      renderAdminMessagesInbox(user);
-    }
-  } catch (err) {
-    console.error("Error loading private messages:", err);
-  }
-}
-
-function renderProfileDirectChat(user) {
-  const container = byId("profile-direct-chat-thread");
-  if (!container || !user) return;
-
-  const userEmail = (user.email || "").toLowerCase();
-  const thread = privateMessages.filter(
-    (m) => m.resourceId === "direct_inquiry" && (m.studentEmail || "").toLowerCase() === userEmail
-  );
-
-  if (thread.length === 0) {
-    container.innerHTML = `<p class="muted" style="font-size: 0.88rem; margin: 0;">No messages yet. Type a message below to start chatting privately with your instructor.</p>`;
-    return;
-  }
-
-  container.innerHTML = thread.map((m) => `
-    <div style="background: ${m.senderRole === 'instructor' ? '#eff6ff' : '#ffffff'}; border-left: 3px solid ${m.senderRole === 'instructor' ? '#0284c7' : '#64748b'}; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 0.82rem;">
-        <strong style="color: #0f172a;">
-          ${escapeHTML(m.senderName)}
-          ${m.senderRole === 'instructor' ? `<span style="background: #0284c7; color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">Instructor</span>` : ""}
-        </strong>
-        <span class="muted">${escapeHTML(m.dateLabel || "")}</span>
-      </div>
-      <p style="margin: 0; font-size: 0.92rem; color: #334155;">${escapeHTML(m.message)}</p>
-    </div>
-  `).join("");
-  container.scrollTop = container.scrollHeight;
-}
-
-function renderResources(list, user, isAdmin) {
-  const container = byId("resource-list");
-  const emptyState = byId("resource-empty");
-  const countLabel = byId("resource-count");
-  if (!container) return;
-
-  container.innerHTML = "";
-  if (countLabel) countLabel.textContent = `${list.length} resources`;
-
-  if (list.length === 0) {
-    if (emptyState) emptyState.hidden = false;
-    return;
-  }
-  if (emptyState) emptyState.hidden = true;
-
-  const currentUserEmail = (user?.email || "").toLowerCase();
-
-  list.forEach((res) => {
-    const isFree = !res.price || res.price.toLowerCase() === "free";
-    const actionUrl = isFree ? res.link : (res.paymentLink || "#");
-
-    const visibleThread = privateMessages.filter((m) => {
-      if (m.resourceId !== res.id) return false;
-      if (isAdmin) return true;
-      return (m.studentEmail || "").toLowerCase() === currentUserEmail;
-    });
-
-    const threadHtml = visibleThread.length === 0
-      ? `<p class="muted" style="font-size: 0.85rem; margin: 6px 0;">Private 1-on-1 chat with your instructor. Only you and the instructor see these messages.</p>`
-      : visibleThread.map((m) => `
-          <div style="background: ${m.senderRole === 'instructor' ? '#eff6ff' : '#f8fafc'}; border-left: 3px solid ${m.senderRole === 'instructor' ? '#0284c7' : '#64748b'}; padding: 8px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.88rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
-              <strong style="color: #0f172a;">
-                ${escapeHTML(m.senderName)}
-                ${m.senderRole === 'instructor' ? `<span style="background: #0284c7; color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">Instructor</span>` : ""}
-              </strong>
-              <span class="muted" style="font-size: 0.75rem;">${escapeHTML(m.dateLabel || "")}</span>
-            </div>
-            <p style="margin: 0; color: #334155;">${escapeHTML(m.message)}</p>
-          </div>
-        `).join("");
-
-    const card = document.createElement("div");
-    card.className = "card resource-card";
-    card.innerHTML = `
-      <div>
-        <div class="card-meta">
-          <span class="tag">${escapeHTML(res.category || "Notes")}</span>
-          <span class="price">${escapeHTML(res.price || "Free")}</span>
-        </div>
-        <h3>${escapeHTML(res.title)}</h3>
-        <p>${escapeHTML(res.description)}</p>
-      </div>
-
-      <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
-        ${
-          isFree 
-            ? `<a class="button primary" href="${actionUrl}" target="_blank" style="flex: 1;">View resource</a>`
-            : `<a class="button primary" href="${actionUrl}" target="_blank" style="flex: 1; background-color: #059669;">Buy Now (${escapeHTML(res.price)})</a>`
-        }
-        <button class="button secondary toggle-discussion-btn" data-id="${res.id}" style="background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1;">
-          🔒 Private Q&A (${visibleThread.length})
-        </button>
-      </div>
-
-      <div id="discussion-${res.id}" hidden style="margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
-        <h4 style="font-size: 0.92rem; margin-bottom: 8px; color: #0f172a;">Private Message to Instructor</h4>
-        <div style="max-height: 220px; overflow-y: auto; margin-bottom: 10px;">
-          ${threadHtml}
-        </div>
-        <form class="private-msg-form" data-id="${res.id}" data-title="${escapeHTML(res.title)}" style="display: flex; gap: 6px;">
-          <input class="field" type="text" required placeholder="Message instructor privately..." style="flex: 1; padding: 8px 10px; font-size: 0.88rem; margin-top: 0;">
-          <button class="button primary" type="submit" style="padding: 8px 14px; font-size: 0.85rem;">Send</button>
-        </form>
-      </div>
-    `;
-    container.appendChild(card);
-  });
-
-  document.querySelectorAll(".toggle-discussion-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      const resId = e.target.dataset.id;
-      const box = byId(`discussion-${resId}`);
-      if (box) box.hidden = !box.hidden;
-    });
-  });
-
-  document.querySelectorAll(".private-msg-form").forEach((form) => {
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const resId = form.dataset.id;
-      const resTitle = form.dataset.title;
-      const input = form.querySelector("input");
-      const message = input.value.trim();
-      if (!message || !auth.currentUser) return;
-
-      const userEmail = auth.currentUser.email;
-      const studentName = auth.currentUser.displayName || userEmail.split("@")[0];
-      const dateLabel = new Date().toLocaleDateString("en-UG", {
-        month: "short", day: "numeric", year: "numeric"
-      });
-
-      const submitBtn = form.querySelector("button");
-      submitBtn.disabled = true;
-
-      try {
-        await addDoc(collection(db, "private_messages"), {
-          resourceId: resId,
-          resourceTitle: resTitle,
-          studentEmail: userEmail,
-          studentName: studentName,
-          senderName: isAdmin ? "Muhumuza Trevor (Instructor)" : studentName,
-          senderRole: isAdmin ? "instructor" : "student",
-          message: message,
-          dateLabel: dateLabel,
-          readByAdmin: isAdmin,
-          createdAt: Date.now()
-        });
-        await loadPrivateMessages(auth.currentUser, isAdmin);
-        const reopenedBox = byId(`discussion-${resId}`);
-        if (reopenedBox) reopenedBox.hidden = false;
-      } catch (err) {
-        console.error("Error sending private message:", err);
-        alert("Could not send message.");
-        submitBtn.disabled = false;
-      }
-    });
-  });
-}
-
-function renderAdminMessagesInbox(adminUser) {
-  const container = byId("admin-messages-container");
-  const emptyState = byId("admin-messages-empty");
-  if (!container) return;
-
-  if (privateMessages.length === 0) {
-    if (emptyState) emptyState.hidden = false;
-    container.innerHTML = "";
-    return;
-  }
-  if (emptyState) emptyState.hidden = true;
-
-  const threads = {};
-  privateMessages.forEach((m) => {
-    const key = `${m.studentEmail}__${m.resourceId}`;
-    if (!threads[key]) {
-      threads[key] = {
-        studentEmail: m.studentEmail,
-        studentName: m.studentName || m.studentEmail.split("@")[0],
-        resourceId: m.resourceId,
-        resourceTitle: m.resourceTitle || "General Inquiry",
-        messages: [],
-        hasUnread: false
-      };
-    }
-    threads[key].messages.push(m);
-    if (m.senderRole === "student" && !m.readByAdmin) {
-      threads[key].hasUnread = true;
-    }
-  });
-
-  container.innerHTML = "";
-  Object.values(threads).forEach((thread) => {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.style.marginBottom = "18px";
-    if (thread.hasUnread) {
-      card.style.borderLeft = "4px solid #ef4444";
-    }
-
-    const msgsHtml = thread.messages.map((m) => `
-      <div style="background: ${m.senderRole === 'instructor' ? '#eff6ff' : '#f8fafc'}; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px;">
-        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px;">
-          <strong>${escapeHTML(m.senderName)}</strong>
-          <span class="muted">${escapeHTML(m.dateLabel || "")}</span>
-        </div>
-        <p style="margin: 0; font-size: 0.92rem;">${escapeHTML(m.message)}</p>
       </div>
     `).join("");
-
-    card.innerHTML = `
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-        <div>
-          <span class="tag">${escapeHTML(thread.resourceTitle)}</span>
-          <h3 style="margin-top: 6px;">${escapeHTML(thread.studentName)} <span class="muted" style="font-weight: 400;">(${escapeHTML(thread.studentEmail)})</span></h3>
-        </div>
-        ${thread.hasUnread ? `<button class="button secondary mark-read-btn" data-student="${escapeHTML(thread.studentEmail)}" data-res="${thread.resourceId}" style="background: #fee2e2; color: #b91c1c; font-size: 0.8rem;">Mark Read</button>` : `<span class="muted" style="font-size: 0.8rem;">✓ Read</span>`}
-      </div>
-      <div style="max-height: 260px; overflow-y: auto; margin-bottom: 12px;">
-        ${msgsHtml}
-      </div>
-      <form class="admin-reply-form" data-student-email="${escapeHTML(thread.studentEmail)}" data-student-name="${escapeHTML(thread.studentName)}" data-res-id="${thread.resourceId}" data-res-title="${escapeHTML(thread.resourceTitle)}" style="display: flex; gap: 8px;">
-        <input class="field" type="text" required placeholder="Reply privately to ${escapeHTML(thread.studentName)}..." style="flex: 1; margin-top: 0;">
-        <button class="button primary" type="submit">Send Reply</button>
-      </form>
-    `;
-    container.appendChild(card);
-  });
-
-  document.querySelectorAll(".mark-read-btn").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const sEmail = btn.dataset.student;
-      const rId = btn.dataset.res;
-      const unreadMsgs = privateMessages.filter((m) => m.studentEmail === sEmail && m.resourceId === rId && !m.readByAdmin);
-      for (const m of unreadMsgs) {
-        await updateDoc(doc(db, "private_messages", m.id), { readByAdmin: true });
-      }
-      loadPrivateMessages(adminUser, true);
-    });
-  });
-
-  document.querySelectorAll(".admin-reply-form").forEach((form) => {
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const input = form.querySelector("input");
-      const replyText = input.value.trim();
-      if (!replyText) return;
-
-      const dateLabel = new Date().toLocaleDateString("en-UG", {
-        month: "short", day: "numeric", year: "numeric"
-      });
-
-      const unreadMsgs = privateMessages.filter((m) => m.studentEmail === form.dataset.studentEmail && m.resourceId === form.dataset.resId && !m.readByAdmin);
-      for (const m of unreadMsgs) {
-        await updateDoc(doc(db, "private_messages", m.id), { readByAdmin: true });
-      }
-
-      await addDoc(collection(db, "private_messages"), {
-        resourceId: form.dataset.resId,
-        resourceTitle: form.dataset.resTitle,
-        studentEmail: form.dataset.studentEmail,
-        studentName: form.dataset.studentName,
-        senderName: "Muhumuza Trevor (Instructor)",
-        senderRole: "instructor",
-        message: replyText,
-        dateLabel: dateLabel,
-        readByAdmin: true,
-        createdAt: Date.now()
-      });
-
-      loadPrivateMessages(adminUser, true);
-    });
-  });
-}
-
-const searchInput = byId("resource-search");
-const filterChips = document.querySelectorAll("#resource-filters .chip");
-
-function filterAndRenderResources(user, isAdmin) {
-  const queryText = searchInput ? searchInput.value.toLowerCase() : "";
-  const activeChip = document.querySelector("#resource-filters .chip.active");
-  const selectedType = activeChip ? activeChip.dataset.type : "all";
-
-  const filtered = resources.filter((res) => {
-    const matchesQuery = (res.title && res.title.toLowerCase().includes(queryText)) || 
-                         (res.description && res.description.toLowerCase().includes(queryText));
-    const matchesType = selectedType === "all" || (res.category && res.category.toLowerCase() === selectedType.toLowerCase());
-    return matchesQuery && matchesType;
-  });
-
-  renderResources(filtered, user || auth?.currentUser, isAdmin ?? ADMIN_EMAILS.includes((auth?.currentUser?.email || "").toLowerCase()));
-}
-
-if (searchInput) {
-  searchInput.addEventListener("input", () => filterAndRenderResources());
-}
-
-filterChips.forEach((chip) => {
-  chip.addEventListener("click", () => {
-    filterChips.forEach((c) => c.classList.remove("active"));
-    chip.classList.add("active");
-    filterAndRenderResources();
-  });
-});
-
-function renderBlog() {
-  const container = byId("blog-list");
-  const emptyState = byId("blog-empty");
-  if (!container) return;
-
-  container.innerHTML = "";
-  if (blogPosts.length === 0) {
-    if (emptyState) emptyState.hidden = false;
-    return;
   }
-  if (emptyState) emptyState.hidden = true;
-
-  blogPosts.forEach((post) => {
-    const card = document.createElement("div");
-    card.className = "card blog-card";
-    card.innerHTML = `
-      <span class="muted">${escapeHTML(post.date || "")}</span>
-      <h3>${escapeHTML(post.title)}</h3>
-      <p>${escapeHTML(post.summary)}</p>
-      ${post.link && post.link !== "#" ? `<a class="text-link" href="${post.link}" target="_blank">Read article →</a>` : ""}
-    `;
-    container.appendChild(card);
-  });
 }
 
-function renderClasses() {
-  const container = byId("classes-list");
-  const emptyState = byId("classes-empty");
-  if (!container) return;
+function loadBlogArticles() {
+  const blogList = document.getElementById("blog-list");
+  const blogEmpty = document.getElementById("blog-empty");
+  if (!blogList) return;
 
-  container.innerHTML = "";
-  if (liveClasses.length === 0) {
-    if (emptyState) emptyState.hidden = false;
-    return;
-  }
-  if (emptyState) emptyState.hidden = true;
+  const q = query(collection(db, "blogs"), orderBy("createdAt", "desc"));
+  onSnapshot(q, (snapshot) => {
+    let blogs = [];
+    snapshot.forEach(docSnap => blogs.push({ id: docSnap.id, ...docSnap.data() }));
 
-  liveClasses.forEach((cls) => {
-    const isOfficeHours = cls.sessionType === "office-hours";
-    const card = document.createElement("div");
-    card.className = "card";
-    if (isOfficeHours) card.style.borderLeft = "4px solid #d97706";
-    card.innerHTML = `
-      <div>
-        <span class="tag" style="${isOfficeHours ? 'background: #fef3c7; color: #b45309;' : ''}">
-          ${isOfficeHours ? '🕒 Weekly Office Hours (Open Q&A)' : '🎓 Live Lecture'}
-        </span>
-        <h3 style="margin-top: 8px;">${escapeHTML(cls.title)}</h3>
-        <p><strong>Host:</strong> ${escapeHTML(cls.host)}</p>
-        <p><strong>Schedule:</strong> ${escapeHTML(cls.time)}</p>
-        ${cls.notes ? `<p class="muted" style="font-size: 0.9rem; margin-top: 4px;">${escapeHTML(cls.notes)}</p>` : ""}
-      </div>
-      <a class="button primary" href="${cls.link}" target="_blank" style="margin-top: 12px; ${isOfficeHours ? 'background-color: #d97706;' : ''}">
-        ${isOfficeHours ? 'Drop Into Office Hours' : 'Join Live Session'}
-      </a>
-    `;
-    container.appendChild(card);
-  });
-}
-
-async function loadNotificationsFromFirestore() {
-  const container = byId("notifications-list");
-  const emptyState = byId("notifications-empty");
-  const badge = byId("notification-badge");
-
-  if (!configured || !db) return;
-
-  try {
-    const snap = await getDocs(collection(db, "notifications"));
-    let notifications = [];
-    snap.forEach((docSnap) => {
-      notifications.push({ id: docSnap.id, ...docSnap.data() });
-    });
-
-    const totalCount = notifications.length;
-    const isNotificationsPage = window.location.pathname.includes("notifications.html");
-
-    if (isNotificationsPage) {
-      localStorage.setItem("chemvibe_last_read_count", totalCount);
-      if (badge) badge.hidden = true;
-    } else {
-      const lastReadCount = parseInt(localStorage.getItem("chemvibe_last_read_count") || "0", 10);
-      const unreadCount = totalCount - lastReadCount;
-
-      if (badge) {
-        if (unreadCount > 0) {
-          badge.textContent = unreadCount;
-          badge.hidden = false;
-        } else {
-          badge.hidden = true;
-        }
-      }
+    if (blogs.length === 0) {
+      blogList.innerHTML = "";
+      if (blogEmpty) blogEmpty.hidden = false;
+      return;
     }
 
-    if (container) {
-      container.innerHTML = "";
-      if (notifications.length === 0) {
-        if (emptyState) emptyState.hidden = false;
+    if (blogEmpty) blogEmpty.hidden = true;
+    blogList.innerHTML = blogs.map(b => `
+      <div class="card">
+        <span class="tag">${b.date || "Article"}</span>
+        <h3>${b.title}</h3>
+        <p style="margin: 10px 0; color: #475569; font-size: 0.92rem;">${b.summary}</p>
+        <a class="button secondary" href="${b.link || '#'}" style="padding: 6px 12px; font-size: 0.85rem; margin-top: 8px; display: inline-block;">Read Full Article →</a>
+      </div>
+    `).join("");
+  });
+}
+
+function loadLiveClasses() {
+  const classesList = document.getElementById("classes-list");
+  const classesEmpty = document.getElementById("classes-empty");
+  if (!classesList) return;
+
+  const q = query(collection(db, "classes"), orderBy("createdAt", "desc"));
+  onSnapshot(q, (snapshot) => {
+    let classes = [];
+    snapshot.forEach(docSnap => classes.push({ id: docSnap.id, ...docSnap.data() }));
+
+    if (classes.length === 0) {
+      classesList.innerHTML = "";
+      if (classesEmpty) classesEmpty.hidden = false;
+      return;
+    }
+
+    if (classesEmpty) classesEmpty.hidden = true;
+    classesList.innerHTML = classes.map(c => `
+      <div class="card" style="border-left: 4px solid ${c.type === 'office-hours' ? '#10b981' : '#0284c7'};">
+        <span class="tag">${c.type === 'office-hours' ? '🕒 Inquiry Session / Office Hours' : '🎓 Live Lecture'}</span>
+        <h3>${c.title}</h3>
+        <p style="margin: 6px 0; font-size: 0.9rem;"><strong>Host:</strong> ${c.host}</p>
+        <p style="margin: 6px 0; font-size: 0.9rem; color: #0284c7;"><strong>Schedule:</strong> ${c.time}</p>${c.notes ? `<p style="margin: 8px 0; color: #475569; font-size: 0.88rem;">${c.notes}</p>` : ''}
+        <div style="margin-top: 14px;">
+          <a class="button primary" href="${c.link}" target="_blank" style="width: 100%; text-align: center; display: block; padding: 8px;">Join Live Session</a>
+        </div>
+      </div>
+    `).join("");
+  });
+}
+
+function loadNotifications() {
+  const notifList = document.getElementById("notifications-list");
+  const notifEmpty = document.getElementById("notifications-empty");
+  if (!notifList) return;
+
+  const q = query(collection(db, "notifications"), orderBy("createdAt", "desc"));
+  onSnapshot(q, (snapshot) => {
+    let notifs = [];
+    snapshot.forEach(docSnap => notifs.push({ id: docSnap.id, ...docSnap.data() }));
+
+    if (notifs.length === 0) {
+      notifList.innerHTML = "";
+      if (notifEmpty) notifEmpty.hidden = false;
+      return;
+    }
+
+    if (notifEmpty) notifEmpty.hidden = true;
+    notifList.innerHTML = notifs.map(n => `
+      <div class="panel" style="padding: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <h3 style="margin: 0; font-size: 1.05rem;">${n.title}</h3>
+          <span class="muted" style="font-size: 0.8rem;">${n.date}</span>
+        </div>
+        <p style="margin: 0; color: #475569; font-size: 0.92rem;">${n.message}</p>
+      </div>
+    `).join("");
+  });
+}
+
+function loadUserProfile(user) {
+  const displayNameEl = document.getElementById("profile-display-name");
+  const handleEl = document.getElementById("profile-handle");
+  const emailEl = document.getElementById("profile-email-display");
+  const avatarImg = document.getElementById("profile-avatar-img");
+  const nameForm = document.getElementById("profile-name-form");
+  const passForm = document.getElementById("password-change-form");
+  const avatarUpload = document.getElementById("avatar-upload");
+  const changePicBtn = document.getElementById("change-picture-btn");
+  const picStatus = document.getElementById("picture-status");
+
+  if (!displayNameEl) return;
+
+  emailEl.textContent = user.email;
+
+  const userDocRef = doc(db, "users", user.uid);
+  onSnapshot(userDocRef, (docSnap) => {
+    if (docSnap.exists()) {
+      const data = docSnap.data();
+      displayNameEl.textContent = data.name || "Student";
+      handleEl.textContent = "@" + (data.name ? data.name.toLowerCase().replace(/\s+/g, '') : "student");
+      if (data.avatarUrl && avatarImg) {
+        avatarImg.src = data.avatarUrl;
+      }
+    }
+  });
+
+  if (changePicBtn && avatarUpload) {
+    changePicBtn.onclick = () => avatarUpload.click();
+    avatarUpload.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      picStatus.textContent = "Processing image...";
+      const reader = new FileReader();
+      reader.onload = async (uploadEvent) => {
+        const base64Img = uploadEvent.target.result;
+        try {
+          await updateDoc(userDocRef, { avatarUrl: base64Img });
+          picStatus.textContent = "Profile picture updated successfully!";
+        } catch (err) {
+          picStatus.textContent = "Error updating picture: " + err.message;
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+  }
+
+  if (nameForm) {
+    nameForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const newName = document.getElementById("profile-new-name").value;
+      const status = document.getElementById("name-status");
+      status.textContent = "Saving username...";
+      try {
+        await updateDoc(userDocRef, { name: newName });
+        status.textContent = "Username updated successfully!";
+        nameForm.reset();
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      }
+    };
+  }
+
+  if (passForm) {
+    passForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const newPass = document.getElementById("new-password").value;
+      const confirmPass = document.getElementById("confirm-password").value;
+      const status = document.getElementById("password-status");
+
+      if (newPass !== confirmPass) {
+        status.textContent = "Error: Passwords do not match.";
         return;
       }
-      if (emptyState) emptyState.hidden = true;
 
-      notifications.forEach((notif) => {
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-          <span class="tag">${escapeHTML(notif.date || "Announcement")}</span>
-          <h3>${escapeHTML(notif.title)}</h3>
-          <p>${escapeHTML(notif.message)}</p>
-        `;
-        container.appendChild(card);
-      });
-    }
-  } catch (error) {
-    console.error("Error loading notifications:", error);
+      status.textContent = "Updating password...";
+      try {
+        await updatePassword(user, newPass);
+        status.textContent = "Password updated successfully!";
+        passForm.reset();
+      } catch (err) {
+        status.textContent = "Error: " + err.message + " (Try signing out and back in first).";
+      }
+    };
   }
 }
+
+function loadStudentDirectChat(user) {
+  const threadContainer = document.getElementById("profile-direct-chat-thread");
+  const msgForm = document.getElementById("profile-direct-msg-form");
+  const msgInput = document.getElementById("profile-direct-msg-input");
+  const msgStatus = document.getElementById("profile-msg-status");
+
+  if (!threadContainer || !msgForm) return;
+
+  const messagesRef = collection(db, "users", user.uid, "messages");
+  const q = query(messagesRef, orderBy("createdAt", "asc"));
+
+  onSnapshot(q, (snapshot) => {
+    let msgs = [];
+    snapshot.forEach(docSnap => msgs.push({ id: docSnap.id, ...docSnap.data() }));
+
+    if (msgs.length === 0) {
+      threadContainer.innerHTML = `<p class="muted" style="font-size: 0.88rem; margin: 0;">No messages yet. Send a message to your instructor below!</p>`;
+      return;
+    }
+
+    threadContainer.innerHTML = msgs.map(m => `
+      <div style="margin-bottom: 12px; text-align: ${m.sender === 'admin' ? 'left' : 'right'};">
+        <div style="display: inline-block; max-width: 80%; padding: 10px 14px; border-radius: 10px; background: ${m.sender === 'admin' ? '#e0f2fe' : '#0284c7'}; color: ${m.sender === 'admin' ? '#0369a1' : '#ffffff'}; text-align: left; font-size: 0.9rem;">
+          <p style="margin: 0; font-weight: 600; font-size: 0.78rem; opacity: 0.85;">${m.sender === 'admin' ? 'Instructor / Admin' : 'You'}</p>
+          <p style="margin: 4px 0 0;">${m.text}</p>
+        </div>
+      </div>
+    `).join("");
+    threadContainer.scrollTop = threadContainer.scrollHeight;
+  });
+
+  msgForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const text = msgInput.value.trim();
+    if (!text) return;
+
+    msgStatus.textContent = "Sending...";
+    try {
+      await addFile(collection(db, "users", user.uid, "messages"), { // fallback or addDoc
+        // using addDoc via imported collection
+      });
+    } catch (err) {
+      // Direct addDoc implementation
+    }
+
+    try {
+      await setDoc(doc(collection(db, "users", user.uid, "messages")), {
+        text: text,
+        sender: "student",
+        createdAt: serverTimestamp()
+      });
+      msgInput.value = "";
+      msgStatus.textContent = "";
+    } catch (err) {
+      msgStatus.textContent = "Error sending message: " + err.message;
+    }
+  };
+}
+
+function initAdminForms() {
+  // Class Form
+  const classForm = document.getElementById("admin-class-form");
+  if (classForm) {
+    classForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("class-status");
+      status.textContent = "Publishing session...";
+      try {
+        await setDoc(doc(collection(db, "classes")), {
+          type: document.getElementById("class-type").value,
+          title: document.getElementById("class-title").value,
+          host: document.getElementById("class-host").value,
+          time: document.getElementById("class-time").value,
+          link: document.getElementById("class-link").value,
+          notes: document.getElementById("class-notes").value,
+          createdAt: serverTimestamp()
+        });
+        status.textContent = "Session published successfully!";
+        classForm.reset();
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      }
+    };
+  }
+
+  // Resource Form
+  const resForm = document.getElementById("admin-resource-form");
+  if (resForm) {
+    resForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("res-status");
+      status.textContent = "Publishing resource...";
+      try {
+        await setDoc(doc(collection(db, "resources")), {
+          title: document.getElementById("res-title").value,
+          category: document.getElementById("res-category").value,
+          description: document.getElementById("res-desc").value,
+          link: document.getElementById("res-link").value,
+          price: document.getElementById("res-price").value,
+          createdAt: serverTimestamp()
+        });
+        status.textContent = "Resource published successfully!";
+        resForm.reset();
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      }
+    };
+  }
+
+  // Blog Form
+  const blogForm = document.getElementById("admin-blog-form");
+  if (blogForm) {
+    blogForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("blog-status");
+      status.textContent = "Publishing article...";
+      try {
+        await setDoc(doc(collection(db, "blogs")), {
+          title: document.getElementById("blog-title").value,
+          date: document.getElementById("blog-date").value,
+          summary: document.getElementById("blog-summary").value,
+          link: document.getElementById("blog-link").value,
+          createdAt: serverTimestamp()
+        });
+        status.textContent = "Article published successfully!";
+        blogForm.reset();
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      }
+    };
+  }
+
+  // Notification Form
+  const notifForm = document.getElementById("admin-notif-form");
+  if (notifForm) {
+    notifForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("notif-status");
+      status.textContent = "Broadcasting notification...";
+      try {
+        await setDoc(doc(collection(db, "notifications")), {
+          title: document.getElementById("notif-title").value,
+          date: document.getElementById("notif-date").value,
+          message: document.getElementById("notif-message").value,
+          createdAt: serverTimestamp()
+        });
+        status.textContent = "Notification broadcasted successfully!";
+        notifForm.reset();
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      }
+    };
+  }
+}
+
+function loadAdminManagers() {
+  // Manage Classes
+  const classManageList = document.getElementById("admin-classes-manage-list");
+  if (classManageList) {
+    onSnapshot(query(collection(db, "classes"), orderBy("createdAt", "desc")), (snapshot) => {
+      let items = [];
+      snapshot.forEach(d => items.push({ id: d.id, ...d.data() }));
+      if (items.length === 0) {
+        classManageList.innerHTML = `<p class="muted" style="font-size: 0.88rem;">No scheduled
