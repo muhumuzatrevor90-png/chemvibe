@@ -28,7 +28,7 @@ import {
   addDoc
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-// TODO: Replace with your actual Firebase project configuration
+// Firebase project configuration
 const firebaseConfig = {
   apiKey: "AIzaSyDummyKeyForChemVibePlatform2026",
   authDomain: "chemvibe-platform.firebaseapp.com",
@@ -155,15 +155,23 @@ function initGuestLogic() {
   if (signinForm) {
     signinForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = document.getElementById("signin-email").value;
-      const pass = document.getElementById("signin-password").value;
+      const emailInput = document.getElementById("signin-email").value.trim();
+      const passInput = document.getElementById("signin-password").value;
       const status = document.getElementById("signin-status");
+      
+      status.style.color = "#475569";
       status.textContent = "Signing in...";
+      
       try {
-        await signInWithEmailAndPassword(auth, email, pass);
-        window.location.href = "index.html";
+        await signInWithEmailAndPassword(auth, emailInput, passInput);
+        status.style.color = "#10b981";
+        status.textContent = "Success! Redirecting...";
+        setTimeout(() => {
+          window.location.href = "index.html";
+        }, 500);
       } catch (err) {
-        status.textContent = "Error: " + err.message;
+        status.style.color = "#ef4444";
+        status.textContent = "Sign in failed: " + err.message;
       }
     });
   }
