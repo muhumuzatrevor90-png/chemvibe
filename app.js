@@ -28,14 +28,15 @@ import {
   addDoc
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-// Firebase project configuration
+// Your real Firebase web app configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyDummyKeyForChemVibePlatform2026",
-  authDomain: "chemvibe-platform.firebaseapp.com",
-  projectId: "chemvibe-platform",
-  storageBucket: "chemvibe-platform.appspot.com",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abcdef123456"
+  apiKey: "AIzaSyDoBJMiGxHT0XbO6xTsbp41yLzYdYSwM8o",
+  authDomain: "chemvibe.firebaseapp.com",
+  projectId: "chemvibe",
+  storageBucket: "chemvibe.firebasestorage.app",
+  messagingSenderId: "842828658625",
+  appId: "1:842828658625:web:797d90fb084d1276f1a140",
+  measurementId: "G-HBTZTN90DW"
 };
 
 // Initialize Firebase
