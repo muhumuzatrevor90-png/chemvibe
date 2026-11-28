@@ -10,14 +10,11 @@ import {
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
   signOut, 
-  updatePassword,
-  EmailAuthProvider,
-  reauthenticateWithCredential
+  updatePassword 
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { 
   getFirestore, 
   collection, 
-  addFile, /* placeholder */
   doc, 
   getDoc, 
   setDoc, 
@@ -27,7 +24,8 @@ import {
   query, 
   orderBy, 
   serverTimestamp,
-  getDocs
+  getDocs,
+  addDoc
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 // TODO: Replace with your actual Firebase project configuration
@@ -83,7 +81,198 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Update Welcome Banners if present
       if (welcomeBanner) {
-        welcomeBanner.textContent = `Welcome back, ${displayName.toUpperCase()}!`; welcomeBanner.hidden = false; }  // Handle Header Navigation for Authenticated State if (navSigninOut) { navSigninOut.textContent = "Sign out"; navSigninOut.href = "#"; navSigninOut.onclick = (e) => { e.preventDefault(); signOut(auth).then(() => { window.location.href = "signin.html"; }); }; }  if (signoutBtn) { signoutBtn.hidden = false; signoutBtn.onclick = () => { signOut(auth).then(() => { window.location.href = "signin.html"; }); }; }  // Reveal Admin & Messages links for Admin if (isAdmin) { if (navAdmin) navAdmin.hidden = false; if (navMessages) navMessages.hidden = false; } else { if (currentPage === "admin.html" \vert{}\vert{} currentPage === "messages.html") { window.location.href = "index.html"; return; } }  // Initialize page-specific data listeners initPageLogic(user, isAdmin);  } else { // Unauthenticated state if (!isPublicPage) { window.location.href = "signin.html"; return; }  if (navSigninOut) { navSigninOut.textContent = "Sign in"; navSigninOut.href = "signin.html"; }  initGuestLogic(); } });  // Mobile menu toggle handler const menuToggle = document.getElementById("menu-toggle"); const mainNav = document.getElementById("main-nav"); if (menuToggle && mainNav) { menuToggle.addEventListener("click", () => { mainNav.classList.toggle("show"); }); } });  // ========================================== // PAGE-SPECIFIC CONTROLLERS // ==========================================  function initGuestLogic() { // Setup sign in / sign up forms if present on auth pages const signinForm = document.getElementById("signin-form"); if (signinForm) { signinForm.addEventListener("submit", async (e) => { e.preventDefault(); const email = document.getElementById("signin-email").value; const pass = document.getElementById("signin-password").value; const status = document.getElementById("signin-status"); status.textContent = "Signing in..."; try { await signInWithEmailAndPassword(auth, email, pass); window.location.href = "index.html"; } catch (err) { status.textContent = "Error: " + err.message; } }); }  const signupForm = document.getElementById("signup-form"); if (signupForm) { signupForm.addEventListener("submit", async (e) => { e.preventDefault(); const name = document.getElementById("signup-name").value; const email = document.getElementById("signup-email").value; const pass = document.getElementById("signup-password").value; const status = document.getElementById("signup-status"); status.textContent = "Creating account..."; try { const cred = await createUserWithEmailAndPassword(auth, email, pass); await setDoc(doc(db, "users", cred.user.uid), { name: name, email: email, createdAt: serverTimestamp() }); window.location.href = "index.html"; } catch (err) { status.textContent = "Error: " + err.message; } }); } }  function initPageLogic(user, isAdmin) { const currentPage = window.location.pathname.split("/").pop() \vert{}\vert{} "index.html";  // 1. LIBRARY PAGE (index.html) if (currentPage === "index.html" \vert{}\vert{} currentPage === "") { loadLibraryResources(user, isAdmin); }  // 2. BLOG PAGE (blog.html) if (currentPage === "blog.html") { loadBlogArticles(); }  // 3. LIVE CLASSES PAGE (classes.html) if (currentPage === "classes.html") { loadLiveClasses(); }  // 4. NOTIFICATIONS PAGE (notifications.html) if (currentPage === "notifications.html") { loadNotifications(); }  // 5. PROFILE PAGE (profile.html) if (currentPage === "profile.html") { loadUserProfile(user); loadStudentDirectChat(user); }  // 6. ADMIN WORKSPACE (admin.html) if (currentPage === "admin.html" && isAdmin) { initAdminForms(); loadAdminManagers(); }  // 7. ADMIN MESSAGES INBOX (messages.html) if (currentPage === "messages.html" && isAdmin) { loadAdminMessagesInbox(); } }  // ========================================== // FEATURE MODULES & FIRESTORE SYNC // ==========================================  function loadLibraryResources(user, isAdmin) { const listContainer = document.getElementById("resource-list"); const emptyContainer = document.getElementById("resource-empty"); const countSpan = document.getElementById("resource-count"); const searchInput = document.getElementById("resource-search"); const filterBtns = document.querySelectorAll("#resource-filters .chip");  if (!listContainer) return;  let currentCategory = "all"; let searchQuery = "";  const q = query(collection(db, "resources"), orderBy("createdAt", "desc")); onSnapshot(q, (snapshot) => { let resources = []; snapshot.forEach((docSnap) => { resources.push({ id: docSnap.id, ...docSnap.data() }); });  renderResources(resources);  if (searchInput) { searchInput.oninput = (e) => { searchQuery = e.target.value.toLowerCase(); renderResources(resources); }; }  if (filterBtns) { filterBtns.forEach(btn => { btn.onclick = () => { filterBtns.forEach(b => b.classList.remove("active")); btn.classList.add("active"); currentCategory = btn.getAttribute("data-type"); renderResources(resources); }; }); } });  function renderResources(resources) { const filtered = resources.filter(res => { const matchesCat = currentCategory === "all" \vert{}\vert{} res.category === currentCategory; const matchesSearch = (res.title && res.title.toLowerCase().includes(searchQuery)) \vert{}\vert{} (res.description && res.description.toLowerCase().includes(searchQuery)); return matchesCat && matchesSearch; });  if (countSpan) countSpan.textContent = `${filtered.length} resources`;
+        welcomeBanner.textContent = `Welcome back, ${displayName.toUpperCase()}!`;
+        welcomeBanner.hidden = false;
+      }
+
+      // Handle Header Navigation for Authenticated State
+      if (navSigninOut) {
+        navSigninOut.textContent = "Sign out";
+        navSigninOut.href = "#";
+        navSigninOut.onclick = (e) => {
+          e.preventDefault();
+          signOut(auth).then(() => {
+            window.location.href = "signin.html";
+          });
+        };
+      }
+
+      if (signoutBtn) {
+        signoutBtn.hidden = false;
+        signoutBtn.onclick = () => {
+          signOut(auth).then(() => {
+            window.location.href = "signin.html";
+          });
+        };
+      }
+
+      // Reveal Admin & Messages links for Admin
+      if (isAdmin) {
+        if (navAdmin) navAdmin.hidden = false;
+        if (navMessages) navMessages.hidden = false;
+      } else {
+        if (currentPage === "admin.html" || currentPage === "messages.html") {
+          window.location.href = "index.html";
+          return;
+        }
+      }
+
+      // Initialize page-specific data listeners
+      initPageLogic(user, isAdmin);
+
+    } else {
+      // Unauthenticated state
+      if (!isPublicPage) {
+        window.location.href = "signin.html";
+        return;
+      }
+
+      if (navSigninOut) {
+        navSigninOut.textContent = "Sign in";
+        navSigninOut.href = "signin.html";
+      }
+
+      initGuestLogic();
+    }
+  });
+
+  // Mobile menu toggle handler
+  const menuToggle = document.getElementById("menu-toggle");
+  const mainNav = document.getElementById("main-nav");
+  if (menuToggle && mainNav) {
+    menuToggle.addEventListener("click", () => {
+      mainNav.classList.toggle("show");
+    });
+  }
+});
+
+// ==========================================
+// PAGE-SPECIFIC CONTROLLERS
+// ==========================================
+
+function initGuestLogic() {
+  const signinForm = document.getElementById("signin-form");
+  if (signinForm) {
+    signinForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("signin-email").value;
+      const pass = document.getElementById("signin-password").value;
+      const status = document.getElementById("signin-status");
+      status.textContent = "Signing in...";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        window.location.href = "index.html";
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      }
+    });
+  }
+
+  const signupForm = document.getElementById("signup-form");
+  if (signupForm) {
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("signup-name").value;
+      const email = document.getElementById("signup-email").value;
+      const pass = document.getElementById("signup-password").value;
+      const status = document.getElementById("signup-status");
+      status.textContent = "Creating account...";
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await setDoc(doc(db, "users", cred.user.uid), {
+          name: name,
+          email: email,
+          createdAt: serverTimestamp()
+        });
+        window.location.href = "index.html";
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      }
+    });
+  }
+}
+
+function initPageLogic(user, isAdmin) {
+  const currentPage = window.location.pathname.split("/").pop() || "index.html";
+
+  if (currentPage === "index.html" || currentPage === "") {
+    loadLibraryResources(user, isAdmin);
+  }
+  if (currentPage === "blog.html") {
+    loadBlogArticles();
+  }
+  if (currentPage === "classes.html") {
+    loadLiveClasses();
+  }
+  if (currentPage === "notifications.html") {
+    loadNotifications();
+  }
+  if (currentPage === "profile.html") {
+    loadUserProfile(user);
+    loadStudentDirectChat(user);
+  }
+  if (currentPage === "admin.html" && isAdmin) {
+    initAdminForms();
+    loadAdminManagers();
+  }
+  if (currentPage === "messages.html" && isAdmin) {
+    loadAdminMessagesInbox();
+  }
+}
+
+// ==========================================
+// FEATURE MODULES & FIRESTORE SYNC
+// ==========================================
+
+function loadLibraryResources(user, isAdmin) {
+  const listContainer = document.getElementById("resource-list");
+  const emptyContainer = document.getElementById("resource-empty");
+  const countSpan = document.getElementById("resource-count");
+  const searchInput = document.getElementById("resource-search");
+  const filterBtns = document.querySelectorAll("#resource-filters .chip");
+
+  if (!listContainer) return;
+
+  let currentCategory = "all";
+  let searchQuery = "";
+
+  const q = query(collection(db, "resources"), orderBy("createdAt", "desc"));
+  onSnapshot(q, (snapshot) => {
+    let resources = [];
+    snapshot.forEach((docSnap) => {
+      resources.push({ id: docSnap.id, ...docSnap.data() });
+    });
+
+    renderResources(resources);
+
+    if (searchInput) {
+      searchInput.oninput = (e) => {
+        searchQuery = e.target.value.toLowerCase();
+        renderResources(resources);
+      };
+    }
+
+    if (filterBtns) {
+      filterBtns.forEach(btn => {
+        btn.onclick = () => {
+          filterBtns.forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentCategory = btn.getAttribute("data-type");
+          renderResources(resources);
+        };
+      });
+    }
+  });
+
+  function renderResources(resources) {
+    const filtered = resources.filter(res => {
+      const matchesCat = currentCategory === "all" || res.category === currentCategory;
+      const matchesSearch = (res.title && res.title.toLowerCase().includes(searchQuery)) || 
+                            (res.description && res.description.toLowerCase().includes(searchQuery));
+      return matchesCat && matchesSearch;
+    });
+
+    if (countSpan) countSpan.textContent = `${filtered.length} resources`;
 
     if (filtered.length === 0) {
       listContainer.innerHTML = "";
@@ -156,7 +345,8 @@ function loadLiveClasses() {
         <span class="tag">${c.type === 'office-hours' ? '🕒 Inquiry Session / Office Hours' : '🎓 Live Lecture'}</span>
         <h3>${c.title}</h3>
         <p style="margin: 6px 0; font-size: 0.9rem;"><strong>Host:</strong> ${c.host}</p>
-        <p style="margin: 6px 0; font-size: 0.9rem; color: #0284c7;"><strong>Schedule:</strong> ${c.time}</p>${c.notes ? `<p style="margin: 8px 0; color: #475569; font-size: 0.88rem;">${c.notes}</p>` : ''}
+        <p style="margin: 6px 0; font-size: 0.9rem; color: #0284c7;"><strong>Schedule:</strong> ${c.time}</p>
+        ${c.notes ? `<p style="margin: 8px 0; color: #475569; font-size: 0.88rem;">${c.notes}</p>` : ''}
         <div style="margin-top: 14px;">
           <a class="button primary" href="${c.link}" target="_blank" style="width: 100%; text-align: center; display: block; padding: 8px;">Join Live Session</a>
         </div>
@@ -319,15 +509,7 @@ function loadStudentDirectChat(user) {
 
     msgStatus.textContent = "Sending...";
     try {
-      await addFile(collection(db, "users", user.uid, "messages"), { // fallback or addDoc
-        // using addDoc via imported collection
-      });
-    } catch (err) {
-      // Direct addDoc implementation
-    }
-
-    try {
-      await setDoc(doc(collection(db, "users", user.uid, "messages")), {
+      await addDoc(collection(db, "users", user.uid, "messages"), {
         text: text,
         sender: "student",
         createdAt: serverTimestamp()
@@ -341,7 +523,6 @@ function loadStudentDirectChat(user) {
 }
 
 function initAdminForms() {
-  // Class Form
   const classForm = document.getElementById("admin-class-form");
   if (classForm) {
     classForm.onsubmit = async (e) => {
@@ -349,7 +530,7 @@ function initAdminForms() {
       const status = document.getElementById("class-status");
       status.textContent = "Publishing session...";
       try {
-        await setDoc(doc(collection(db, "classes")), {
+        await addDoc(collection(db, "classes"), {
           type: document.getElementById("class-type").value,
           title: document.getElementById("class-title").value,
           host: document.getElementById("class-host").value,
@@ -366,7 +547,6 @@ function initAdminForms() {
     };
   }
 
-  // Resource Form
   const resForm = document.getElementById("admin-resource-form");
   if (resForm) {
     resForm.onsubmit = async (e) => {
@@ -374,7 +554,7 @@ function initAdminForms() {
       const status = document.getElementById("res-status");
       status.textContent = "Publishing resource...";
       try {
-        await setDoc(doc(collection(db, "resources")), {
+        await addDoc(collection(db, "resources"), {
           title: document.getElementById("res-title").value,
           category: document.getElementById("res-category").value,
           description: document.getElementById("res-desc").value,
@@ -390,7 +570,6 @@ function initAdminForms() {
     };
   }
 
-  // Blog Form
   const blogForm = document.getElementById("admin-blog-form");
   if (blogForm) {
     blogForm.onsubmit = async (e) => {
@@ -398,7 +577,7 @@ function initAdminForms() {
       const status = document.getElementById("blog-status");
       status.textContent = "Publishing article...";
       try {
-        await setDoc(doc(collection(db, "blogs")), {
+        await addDoc(collection(db, "blogs"), {
           title: document.getElementById("blog-title").value,
           date: document.getElementById("blog-date").value,
           summary: document.getElementById("blog-summary").value,
@@ -413,7 +592,6 @@ function initAdminForms() {
     };
   }
 
-  // Notification Form
   const notifForm = document.getElementById("admin-notif-form");
   if (notifForm) {
     notifForm.onsubmit = async (e) => {
@@ -421,7 +599,7 @@ function initAdminForms() {
       const status = document.getElementById("notif-status");
       status.textContent = "Broadcasting notification...";
       try {
-        await setDoc(doc(collection(db, "notifications")), {
+        await addDoc(collection(db, "notifications"), {
           title: document.getElementById("notif-title").value,
           date: document.getElementById("notif-date").value,
           message: document.getElementById("notif-message").value,
@@ -437,11 +615,104 @@ function initAdminForms() {
 }
 
 function loadAdminManagers() {
-  // Manage Classes
   const classManageList = document.getElementById("admin-classes-manage-list");
   if (classManageList) {
     onSnapshot(query(collection(db, "classes"), orderBy("createdAt", "desc")), (snapshot) => {
       let items = [];
       snapshot.forEach(d => items.push({ id: d.id, ...d.data() }));
       if (items.length === 0) {
-        classManageList.innerHTML = `<p class="muted" style="font-size: 0.88rem;">No scheduled
+        classManageList.innerHTML = `<p class="muted" style="font-size: 0.88rem;">No scheduled classes or inquiry sessions found.</p>`;
+        return;
+      }
+      classManageList.innerHTML = items.map(c => `
+        <div style="display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0; gap: 10px;">
+          <div>
+            <strong style="font-size: 0.92rem;">${c.title}</strong>
+            <p class="muted" style="margin: 2px 0 0; font-size: 0.8rem;">${c.time} • Host: ${c.host}</p>
+          </div>
+          <button class="button secondary" onclick="window.deleteItem('classes', '${c.id}')" style="background: #fee2e2; color: #991b1b; padding: 6px 12px; font-size: 0.8rem;">Delete</button>
+        </div>
+      `).join("");
+    });
+  }
+
+  const resManageList = document.getElementById("admin-resource-manage-list");
+  if (resManageList) {
+    onSnapshot(query(collection(db, "resources"), orderBy("createdAt", "desc")), (snapshot) => {
+      let items = [];
+      snapshot.forEach(d => items.push({ id: d.id, ...d.data() }));
+      if (items.length === 0) {
+        resManageList.innerHTML = `<p class="muted" style="font-size: 0.88rem;">No published resources found.</p>`;
+        return;
+      }
+      resManageList.innerHTML = items.map(r => `
+        <div style="display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0; gap: 10px;">
+          <div>
+            <strong style="font-size: 0.92rem;">${r.title}</strong>
+            <p class="muted" style="margin: 2px 0 0; font-size: 0.8rem;">Category: ${r.category} • Price: ${r.price}</p>
+          </div>
+          <button class="button secondary" onclick="window.deleteItem('resources', '${r.id}')" style="background: #fee2e2; color: #991b1b; padding: 6px 12px; font-size: 0.8rem;">Delete</button>
+        </div>
+      `).join("");
+    });
+  }
+}
+
+window.deleteItem = async function(colName, docId) {
+  if (confirm("Are you sure you want to delete this item?")) {
+    try {
+      await deleteDoc(doc(db, colName, docId));
+    } catch (err) {
+      alert("Error deleting item: " + err.message);
+    }
+  }
+};
+
+function loadAdminMessagesInbox() {
+  const container = document.getElementById("admin-messages-container");
+  const emptyContainer = document.getElementById("admin-messages-empty");
+  if (!container) return;
+
+  getDocs(collection(db, "users")).then(async (userSnapshot) => {
+    let allUserInquiries = [];
+
+    for (let userDoc of userSnapshot.docs) {
+      const userData = userDoc.data();
+      const userId = userDoc.id;
+      const msgSnap = await getDocs(collection(db, "users", userId, "messages"));
+      
+      msgSnap.forEach(mDoc => {
+        allUserInquiries.push({
+          userId: userId,
+          userName: userData.name || "Student",
+          userEmail: userData.email || "",
+          msgId: mDoc.id,
+          ...mDoc.data()
+        });
+      });
+    }
+
+    allUserInquiries.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+
+    if (allUserInquiries.length === 0) {
+      container.innerHTML = "";
+      if (emptyContainer) emptyContainer.hidden = false;
+      return;
+    }
+
+    if (emptyContainer) emptyContainer.hidden = true;
+    container.innerHTML = allUserInquiries.map(item => `
+      <div class="panel" style="margin-bottom: 16px; border-left: 4px solid ${item.sender === 'admin' ? '#10b981' : '#0284c7'};">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <div>
+            <h3 style="margin: 0; font-size: 1.05rem;">${item.userName} <span class="muted" style="font-size: 0.82rem; font-weight: normal;">(${item.userEmail})</span></h3>
+            <span class="tag" style="margin-top: 4px; display: inline-block;">Sender: ${item.sender === 'admin' ? 'You (Admin)' : 'Student'}</span>
+          </div>
+        </div>
+        <p style="background: #f8fafc; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.92rem; color: #334155;">${item.text}</p>
+      </div>
+    `).join("");
+  }).catch(err => {
+    container.innerHTML = `<p class="muted">Error loading messages: ${err.message}</p>`;
+  });
+}
