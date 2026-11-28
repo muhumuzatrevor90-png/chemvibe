@@ -14,6 +14,7 @@
       <a href="index.html">Library</a>
       <a href="blog.html">Blog</a>
       <a class="active" href="classes.html">Live classes</a>
+      <a href="about.html">About Us</a>
       <a href="notifications.html">Notifications <span id="notification-badge" class="badge" hidden>0</span></a>
       <a href="messages.html" id="nav-messages" hidden>Messages <span id="messages-badge" class="badge" hidden>0</span></a>
       <a href="profile.html">Profile</a>
@@ -24,17 +25,17 @@
 
   <main class="container">
     <section class="page-hero">
-      <span class="eyebrow">LIVE SESSIONS</span>
-      <h1>Live Lectures & Office Hours</h1>
-      <p>Join interactive live teaching sessions and drop-in office hours for personal Q&A.</p>
+      <span class="eyebrow">LIVE TUTORING & INQUIRIES</span>
+      <h1>Scheduled Live Sessions & Office Hours</h1>
+      <p id="welcome-banner" style="color: #38bdf8; font-weight: 600; margin-top: 6px;" hidden></p>
+      <p style="margin-top: 6px;">Join scheduled live lectures and open inquiry office hours to ask questions directly.</p>
     </section>
 
-    <div class="panel">
-      <h2>Scheduled Sessions</h2>
-      <div id="classes-list"></div>
-      <div id="classes-empty" class="panel" style="text-align: center; border: none; box-shadow: none;" hidden>
-        <p class="muted">No live classes or office hours scheduled at the moment.</p>
-      </div>
+    <div id="classes-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px;">
+      <!-- Populated dynamically by app.js -->
+    </div>
+    <div id="classes-empty" hidden style="text-align: center; padding: 40px; color: #64748b;">
+      <p>No live classes or inquiry sessions scheduled at the moment. Check back soon!</p>
     </div>
   </main>
 
@@ -59,8 +60,8 @@
       <div class="footer-col">
         <h3>About ChemVibe</h3>
         <ul>
-          <li><a href="about-us.html">Platform Overview</a></li>
-          <li><a href="about-us.html">Meet the Team</a></li>
+          <li><a href="about.html">Platform Overview</a></li>
+          <li><a href="about.html">Meet the Team</a></li>
           <li><a href="profile.html">Student Profile</a></li>
         </ul>
       </div>
