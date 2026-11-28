@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Instructor Messages — ChemVibe</title>
+  <title>Admin Inbox — ChemVibe</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,6 +14,7 @@
       <a href="index.html">Library</a>
       <a href="blog.html">Blog</a>
       <a href="classes.html">Live classes</a>
+      <a href="about.html">About Us</a>
       <a href="notifications.html">Notifications <span id="notification-badge" class="badge" hidden>0</span></a>
       <a class="active" href="messages.html" id="nav-messages">Messages <span id="messages-badge" class="badge" hidden>0</span></a>
       <a href="profile.html">Profile</a>
@@ -24,18 +25,53 @@
 
   <main class="container">
     <section class="page-hero">
-      <span class="eyebrow">ADMIN INBOX</span>
-      <h1>Student Private Messages</h1>
-      <p>View and reply privately to individual student questions. Other students cannot see these threads.</p>
+      <span class="eyebrow" style="color: #ef4444;">INSTRUCTOR MESSAGING INBOX</span>
+      <h1>Private Student Inquiries</h1>
+      <p style="margin-top: 6px;">Review and reply privately to 1-on-1 student inquiries sent from their profiles or resource discussion cards.</p>
     </section>
 
-    <div id="admin-messages-container"></div>
-    <div class="panel" id="admin-messages-empty" hidden>
-      <p class="muted">No student messages yet.</p>
+    <div id="admin-messages-container">
+      <p class="muted">Loading student inquiries...</p>
+    </div>
+    <div id="admin-messages-empty" hidden style="text-align: center; padding: 40px; color: #64748b;">
+      <p>No student inquiries in your inbox.</p>
     </div>
   </main>
 
   <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-col">
+        <h3>Contact Information</h3>
+        <p>ChemVibe Platform</p>
+        <p>Kampala, Uganda</p>
+        <p style="margin-top: 10px;">Contact Creator: 0773428340</p>
+        <p>Contact Specialist: 0777509629</p>
+      </div>
+      <div class="footer-col">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="index.html">Library</a></li>
+          <li><a href="blog.html">Blog Articles</a></li>
+          <li><a href="classes.html">Live Classes</a></li>
+          <li><a href="notifications.html">Notifications</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>About ChemVibe</h3>
+        <ul>
+          <li><a href="about.html">Platform Overview</a></li>
+          <li><a href="about.html">Meet the Team</a></li>
+          <li><a href="profile.html">Student Profile</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Admin Access</h3>
+        <ul>
+          <li><a href="admin.html">Admin Workspace</a></li>
+          <li><a href="signin.html">Sign In</a></li>
+        </ul>
+      </div>
+    </div>
     <div class="footer-bottom">
       &copy; 2026 ChemVibe Student Platform. All rights reserved. Developed by Muhumuza Trevor Mbabazi & Dr. Ruth Mbabazi.
     </div>
