@@ -1,200 +1,148 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Workspace — ChemVibe</title>
+  <title>Admin Dashboard - ChemVibe</title>
+  <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="index.html"><span class="logo-mark" aria-hidden="true"><span></span><i></i><b></b></span>ChemVibe</a>
-    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
-    <nav class="nav" id="main-nav">
-      <a href="index.html">Library</a>
+    <a href="index.html" class="brand">
+      <img src="logo.png" alt="ChemVibe Logo" class="site-logo">
+      <span>ChemVibe</span>
+    </a>
+    <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    <nav class="nav" id="navMenu">
+      <a href="index.html">Home</a>
+      <a href="library.html">Library</a>
       <a href="blog.html">Blog</a>
-      <a href="classes.html">Live classes</a>
+      <a href="classes.html">Live Classes</a>
       <a href="about.html">About Us</a>
-      <a href="notifications.html">Notifications <span id="notification-badge" class="badge" hidden>0</span></a>
-      <a href="messages.html" id="nav-messages">Messages <span id="messages-badge" class="badge" hidden>0</span></a>
       <a href="profile.html">Profile</a>
-      <a class="active" href="admin.html" id="nav-admin">Admin</a>
-      <a class="nav-button" href="signin.html" id="nav-signin-out">Sign out</a>
+      <a href="admin.html" class="active" id="adminLink">Admin</a>
+      <a href="signin.html" id="authBtn">Sign In</a>
     </nav>
   </header>
 
   <main class="container">
     <section class="page-hero">
-      <span class="eyebrow" style="color: #ef4444;">ADMINISTRATOR CONTROL PANEL</span>
-      <h1>ChemVibe Admin Workspace</h1>
-      <p>Publish resources, schedule live classes or inquiry sessions, post blog articles, and broadcast notifications.</p>
+      <span class="eyebrow">Restricted Access</span>
+      <h1>ChemVibe Admin Control Panel</h1>
+      <p>Authorized Administrator: Muhumuza Trevor Mbabazi</p>
     </section>
 
-    <!-- Admin Publishing Grid -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start;">
-      
-      <!-- 1. Schedule Live Class / Inquiry Session Form -->
-      <div class="panel">
-        <h2>🎓 Schedule Live Class / Inquiry</h2>
-        <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Post a live class link, host, schedule, and session occasion for students.</p>
-        <form id="admin-class-form">
-          <label class="field-label">Occasion / Session Type
-            <select class="field" id="class-type">
-              <option value="live-lecture">🎓 Live Lecture</option>
-              <option value="office-hours">🕒 Inquiry Session / Weekly Office Hours</option>
-            </select>
-          </label>
-          <label class="field-label">Topic / Session Title
-            <input class="field" id="class-title" type="text" required placeholder="e.g. Organic Chemistry Revision & Q&A">
-          </label>
-          <label class="field-label">Host / Instructor Name
-            <input class="field" id="class-host" type="text" required placeholder="e.g. Muhumuza Trevor Mbabazi">
-          </label>
-          <label class="field-label">Date & Time
-            <input class="field" id="class-time" type="text" required placeholder="e.g. Saturday, Dec 5 • 4:00 PM EAT">
-          </label>
-          <label class="field-label">Meeting Link (Zoom, Google Meet, YouTube)
-            <input class="field" id="class-link" type="url" required placeholder="https://meet.google.com/...">
-          </label>
-          <label class="field-label">Session Notes (Optional)
-            <textarea class="field" id="class-notes" rows="2" placeholder="e.g. Bring your past paper questions..."></textarea>
-          </label>
-          <button class="button primary" type="submit" style="width: 100%; margin-top: 10px;">Publish Session</button>
-          <p id="class-status" class="muted" style="margin-top: 8px; font-size: 0.85rem; text-align: center;"></p>
-        </form>
-      </div>
-
-      <!-- 2. Post Study Resource Form -->
-      <div class="panel">
-        <h2>📚 Publish Resource</h2>
-        <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Add chemistry notes, worksheets, or past papers to the library.</p>
-        <form id="admin-resource-form">
-          <label class="field-label">Resource Title
-            <input class="field" id="res-title" type="text" required placeholder="e.g. Organic Chemistry Chapter 1">
-          </label>
-          <label class="field-label">Category
-            <select class="field" id="res-category">
-              <option value="Notes">Notes</option>
-              <option value="Worksheets">Worksheets</option>
-              <option value="Past Papers">Past Papers</option>
-              <option value="Syllabus">Syllabus</option>
-            </select>
-          </label>
-          <label class="field-label">Description
-            <textarea class="field" id="res-desc" rows="3" required placeholder="Short summary of the material..."></textarea>
-          </label>
-          <label class="field-label">View/Download Link (PDF or URL)
-            <input class="field" id="res-link" type="url" required placeholder="https://example.com/file.pdf">
-          </label>
-          <label class="field-label">Price (Type 'Free' or amount e.g. UGX 5,000)
-            <input class="field" id="res-price" type="text" value="Free" required>
-          </label>
-          <button class="button primary" type="submit" style="width: 100%; margin-top: 10px;">Publish Resource</button>
-          <p id="res-status" class="muted" style="margin-top: 8px; font-size: 0.85rem; text-align: center;"></p>
-        </form>
-      </div>
-
-      <!-- 3. Post Blog Article Form -->
-      <div class="panel">
-        <h2>✍️ Post Blog Article</h2>
-        <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Publish science insights and study tips.</p>
-        <form id="admin-blog-form">
-          <label class="field-label">Article Title
-            <input class="field" id="blog-title" type="text" required placeholder="e.g. Tips for Acing Final Chemistry Exams">
-          </label>
-          <label class="field-label">Date Label
-            <input class="field" id="blog-date" type="text" required placeholder="e.g. Nov 28, 2026">
-          </label>
-          <label class="field-label">Summary / Excerpt
-            <textarea class="field" id="blog-summary" rows="3" required placeholder="Brief introduction..."></textarea>
-          </label>
-          <label class="field-label">Full Article Link
-            <input class="field" id="blog-link" type="url" value="#" placeholder="https://...">
-          </label>
-          <button class="button primary" type="submit" style="width: 100%; margin-top: 10px;">Publish Blog Post</button>
-          <p id="blog-status" class="muted" style="margin-top: 8px; font-size: 0.85rem; text-align: center;"></p>
-        </form>
-      </div>
-
-      <!-- 4. Broadcast Notification Form -->
-      <div class="panel">
-        <h2>📢 Broadcast Notification</h2>
-        <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Send alerts to all student notification feeds.</p>
-        <form id="admin-notif-form">
-          <label class="field-label">Notification Title
-            <input class="field" id="notif-title" type="text" required placeholder="e.g. Quiz Reminder">
-          </label>
-          <label class="field-label">Date Label
-            <input class="field" id="notif-date" type="text" required placeholder="e.g. Today">
-          </label>
-          <label class="field-label">Message Details
-            <textarea class="field" id="notif-message" rows="3" required placeholder="Announcement content..."></textarea>
-          </label>
-          <button class="button primary" type="submit" style="width: 100%; margin-top: 10px;">Send Announcement</button>
-          <p id="notif-status" class="muted" style="margin-top: 8px; font-size: 0.85rem; text-align: center;"></p>
-        </form>
-      </div>
-
+    <div id="adminAccessDenied" class="card" style="display: none; border-color: #fbbf24;">
+      <h2>Access Restricted</h2>
+      <p style="margin-top: 12px;">You must be signed in with the authorized administrator account to publish notes, schedule classes, or manage blog posts.</p>
+      <a href="signin.html" class="button primary" style="margin-top: 20px;">Go to Sign In</a>
     </div>
 
-    <!-- Live Classes & Inquiry Sessions Deletion Manager -->
-    <div class="panel" style="margin-top: 28px;">
-      <h2>🗑️ Manage & Delete Scheduled Classes / Inquiry Sessions</h2>
-      <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Review scheduled live sessions and delete completed or outdated links.</p>
-      <div id="admin-classes-manage-list" style="display: flex; flex-direction: column; gap: 10px;">
-        <p class="muted">Loading scheduled classes...</p>
+    <div id="adminControls" class="grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+      <div class="card">
+        <span class="tag">Library Manager</span>
+        <h2>Upload New Study Resource</h2>
+        <form id="resourceForm">
+          <label class="field-label" for="resTitle">Resource Title</label>
+          <input type="text" id="resTitle" class="field" placeholder="e.g., Organic Synthesis Summary" required>
+
+          <label class="field-label" for="resCategory">Category</label>
+          <input type="text" id="resCategory" class="field" placeholder="Organic / Physical / Inorganic" required>
+
+          <label class="field-label" for="resLink">PDF / File Link</label>
+          <input type="url" id="resLink" class="field" placeholder="https://..." required>
+
+          <button type="submit" class="button primary" style="width: 100%; margin-top: 20px;">Publish Resource</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <span class="tag">Live Class Scheduler</span>
+        <h2>Schedule a Live Session</h2>
+        <form id="classForm">
+          <label class="field-label" for="classTopic">Session Topic</label>
+          <input type="text" id="classTopic" class="field" placeholder="e.g., Chemical Equilibrium Q&A" required>
+
+          <label class="field-label" for="classTime">Date & Time</label>
+          <input type="text" id="classTime" class="field" placeholder="e.g., Saturday, 4:00 PM EAT" required>
+
+          <label class="field-label" for="classLink">Meeting URL</label>
+          <input type="url" id="classLink" class="field" placeholder="https://meet.google.com/..." required>
+
+          <button type="submit" class="button primary" style="width: 100%; margin-top: 20px;">Post Class Schedule</button>
+        </form>
       </div>
     </div>
-
-    <!-- Resources Deletion Manager -->
-    <div class="panel" style="margin-top: 24px;">
-      <h2>🗑️ Manage & Delete Published Resources</h2>
-      <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Review all active library resources and delete outdated materials instantly.</p>
-      <div id="admin-resource-manage-list" style="display: flex; flex-direction: column; gap: 10px;">
-        <p class="muted">Loading published resources...</p>
-      </div>
-    </div>
-
   </main>
 
   <footer class="footer">
     <div class="footer-container">
       <div class="footer-col">
-        <h3>Contact Information</h3>
-        <p>ChemVibe Platform</p>
-        <p>Kampala, Uganda</p>
-        <p style="margin-top: 10px;">Contact Creator: 0773428340</p>
-        <p>Contact Specialist: 0777509629</p>
+        <h3>ChemVibe</h3>
+        <p>Active chemistry insights and learning platform for ambitious students.</p>
       </div>
       <div class="footer-col">
         <h3>Quick Links</h3>
         <ul>
-          <li><a href="index.html">Library</a></li>
-          <li><a href="blog.html">Blog Articles</a></li>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="library.html">Library</a></li>
           <li><a href="classes.html">Live Classes</a></li>
-          <li><a href="notifications.html">Notifications</a></li>
+          <li><a href="about.html">About Us</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h3>About ChemVibe</h3>
-        <ul>
-          <li><a href="about.html">Platform Overview</a></li>
-          <li><a href="about.html">Meet the Team</a></li>
-          <li><a href="profile.html">Student Profile</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h3>Admin Access</h3>
-        <ul>
-          <li><a href="admin.html">Admin Workspace</a></li>
-          <li><a href="signin.html">Sign In</a></li>
-        </ul>
+        <h3>Admin Portal</h3>
+        <p>Authorized Administrator: Muhumuza Trevor Mbabazi</p>
+        <a href="admin.html" class="button secondary" style="margin-top: 10px; padding: 8px 16px; font-size: 0.9rem;">Admin Dashboard</a>
       </div>
     </div>
     <div class="footer-bottom">
-      &copy; 2026 ChemVibe Student Platform. All rights reserved. Developed by Muhumuza Trevor Mbabazi & Dr. Ruth Mbabazi.
+      <p>&copy; 2026 ChemVibe. All Rights Reserved.</p>
     </div>
   </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDummyKeyForChemVibe140App",
+      authDomain: "chemvibe-140.firebaseapp.com",
+      projectId: "chemvibe",
+      storageBucket: "chemvibe-140.appspot.com",
+      messagingSenderId: "123456789140",
+      appId: "1:123456789140:web:abcdef140"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const ADMIN_EMAIL = "muhumuzatrevor90@gmail.com";
+
+    onAuthStateChanged(auth, (user) => {
+      const controls = document.getElementById("adminControls");
+      const denied = document.getElementById("adminAccessDenied");
+      if (user && user.email === ADMIN_EMAIL) {
+        controls.style.display = "grid";
+        denied.style.display = "none";
+      } else {
+        controls.style.display = "none";
+        denied.style.display = "block";
+      }
+    });
+
+    document.getElementById("resourceForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      alert("Resource submitted! Connect your Firestore collection in app.js to save live.");
+      e.target.reset();
+    });
+
+    document.getElementById("classForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      alert("Live class scheduled! Connect your Firestore collection in app.js to save live.");
+      e.target.reset();
+    });
+  </script>
   <script type="module" src="app.js"></script>
 </body>
 </html>
