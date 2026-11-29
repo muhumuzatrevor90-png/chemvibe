@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChemVibe Library - Resources & Notes</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="brand">
+      <img src="logo.png" alt="ChemVibe Logo" class="site-logo">
+      <span>ChemVibe</span>
+    </a>
+    <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    <nav class="nav" id="navMenu">
+      <a href="index.html">Home</a>
+      <a href="library.html" class="active">Library</a>
+      <a href="blog.html">Blog</a>
+      <a href="classes.html">Live Classes</a>
+      <a href="about.html">About Us</a>
+      <a href="profile.html">Profile</a>
+      <a href="admin.html" id="adminLink" style="display:none;">Admin</a>
+      <a href="signin.html" id="authBtn">Sign In</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="page-hero">
+      <span class="eyebrow">Resource Hub</span>
+      <h1>Chemistry Library & Notes</h1>
+      <p>Access structured revision guides, past exam papers, and reaction mechanism sheets.</p>
+    </section>
+
+    <div class="grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+      <div class="card">
+        <span class="tag">Organic Chemistry</span>
+        <h2>Reaction Mechanisms</h2>
+        <p>Step-by-step guides for nucleophilic substitution, elimination, and addition reactions.</p>
+        <a href="#" class="button primary" style="margin-top: 20px;">Download PDF</a>
+      </div>
+      <div class="card">
+        <span class="tag">Physical Chemistry</span>
+        <h2>Thermodynamics & Kinetics</h2>
+        <p>Comprehensive summaries covering enthalpy, entropy, rate laws, and equilibrium constants.</p>
+        <a href="#" class="button primary" style="margin-top: 20px;">Download PDF</a>
+      </div>
+      <div class="card">
+        <span class="tag">Inorganic Chemistry</span>
+        <h2>Periodic Trends & Bonding</h2>
+        <p>In-depth notes on orbital hybridization, molecular geometry, and transition metal complexes.</p>
+        <a href="#" class="button primary" style="margin-top: 20px;">Download PDF</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-col">
+        <h3>ChemVibe</h3>
+        <p>Active chemistry insights and learning platform for ambitious students.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="library.html">Library</a></li>
+          <li><a href="classes.html">Live Classes</a></li>
+          <li><a href="about.html">About Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Admin Portal</h3>
+        <p>Authorized Administrator: Muhumuza Trevor Mbabazi</p>
+        <a href="admin.html" class="button secondary" style="margin-top: 10px; padding: 8px 16px; font-size: 0.9rem;">Admin Dashboard</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 ChemVibe. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
