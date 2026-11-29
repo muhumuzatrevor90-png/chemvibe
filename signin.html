@@ -1,61 +1,107 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In — ChemVibe</title>
+  <title>Sign In - ChemVibe</title>
+  <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="index.html"><span class="logo-mark" aria-hidden="true"><span></span><i></i><b></b></span>ChemVibe</a>
-    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
-    <nav class="nav" id="main-nav">
-      <a href="index.html">Library</a>
+    <a href="index.html" class="brand">
+      <img src="logo.png" alt="ChemVibe Logo" class="site-logo">
+      <span>ChemVibe</span>
+    </a>
+    <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    <nav class="nav" id="navMenu">
+      <a href="index.html">Home</a>
+      <a href="library.html">Library</a>
       <a href="blog.html">Blog</a>
-      <a href="classes.html">Live classes</a>
+      <a href="classes.html">Live Classes</a>
       <a href="about.html">About Us</a>
-      <a href="notifications.html">Notifications <span id="notification-badge" class="badge" hidden>0</span></a>
       <a href="profile.html">Profile</a>
-      <a class="nav-button active" href="signin.html">Sign in</a>
+      <a href="admin.html" id="adminLink" style="display:none;">Admin</a>
+      <a href="signin.html" class="active" id="authBtn">Sign In</a>
     </nav>
   </header>
 
-  <main class="container" style="max-width: 480px; margin-top: 40px;">
-    <div class="panel">
-      <div style="text-align: center; margin-bottom: 20px;">
-        <span class="eyebrow">PORTAL SIGN IN</span>
-        <h1>Welcome Back</h1>
-        <p class="muted" style="font-size: 0.9rem; margin-top: 4px;">Sign in to unlock all ChemVibe pages and resources.</p>
-      </div>
+  <main class="container" style="max-width: 500px;">
+    <section class="page-hero" style="text-align: center;">
+      <span class="eyebrow">Account Access</span>
+      <h1>Sign In to ChemVibe</h1>
+      <p>Access your personalized study dashboard and saved resources.</p>
+    </section>
 
-      <form id="signin-form">
-        <label class="field-label">Email Address
-          <input class="field" id="signin-email" type="email" required placeholder="Enter your email address">
-        </label>
-        
-        <label class="field-label">Password
-          <input class="field" id="signin-password" type="password" required placeholder="Enter your password">
-        </label>
+    <div class="card">
+      <form id="signInForm">
+        <label class="field-label" for="email">Email Address</label>
+        <input type="email" id="email" class="field" placeholder="student@example.com" required>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; margin: 12px 0 18px; font-size: 0.88rem;">
-          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" id="remember-me"> Remember me
-          </label>
-          <a href="signup.html" style="color: #0284c7; text-decoration: none; font-weight: 500;">Create account</a>
-        </div>
+        <label class="field-label" for="password">Password</label>
+        <input type="password" id="password" class="field" placeholder="••••••••" required>
 
-        <button class="button primary" type="submit" style="width: 100%; padding: 12px;">Sign In</button>
-        <p id="signin-status" class="muted" style="margin-top: 12px; font-size: 0.88rem; text-align: center; color: #ef4444;"></p>
+        <button type="submit" class="button primary" style="width: 100%; margin-top: 24px;">Sign In</button>
       </form>
     </div>
   </main>
 
-  <footer class="footer" style="margin-top: 40px;">
-    <div class="footer-bottom" style="text-align: center;">
-      &copy; 2026 ChemVibe Student Platform. Developed by Muhumuza Trevor Mbabazi & Dr. Ruth Mbabazi.
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-col">
+        <h3>ChemVibe</h3>
+        <p>Active chemistry insights and learning platform for ambitious students.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="library.html">Library</a></li>
+          <li><a href="classes.html">Live Classes</a></li>
+          <li><a href="about.html">About Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Admin Portal</h3>
+        <p>Authorized Administrator: Muhumuza Trevor Mbabazi</p>
+        <a href="admin.html" class="button secondary" style="margin-top: 10px; padding: 8px 16px; font-size: 0.9rem;">Admin Dashboard</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 ChemVibe. All Rights Reserved.</p>
     </div>
   </footer>
-  <script type="module" src="app.js"></script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDummyKeyForChemVibe140App",
+      authDomain: "chemvibe-140.firebaseapp.com",
+      projectId: "chemvibe",
+      storageBucket: "chemvibe-140.appspot.com",
+      messagingSenderId: "123456789140",
+      appId: "1:123456789140:web:abcdef140"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const form = document.getElementById("signInForm");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      signInWithEmailAndPassword(auth, email, password)
+        .then(() => {
+          window.location.href = "index.html";
+        })
+        .catch((error) => {
+          alert("Sign in error: " + error.message);
+        });
+    });
+  </script>
 </body>
 </html>
