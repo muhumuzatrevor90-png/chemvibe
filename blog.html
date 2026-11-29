@@ -1,82 +1,88 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Science Blog — ChemVibe</title>
+  <title>ChemVibe Blog - Articles & Insights</title>
+  <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="index.html"><span class="logo-mark" aria-hidden="true"><span></span><i></i><b></b></span>ChemVibe</a>
-    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
-    <nav class="nav" id="main-nav">
-      <a href="index.html">Library</a>
-      <a class="active" href="blog.html">Blog</a>
-      <a href="classes.html">Live classes</a>
+    <a href="index.html" class="brand">
+      <img src="logo.png" alt="ChemVibe Logo" class="site-logo">
+      <span>ChemVibe</span>
+    </a>
+    <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    <nav class="nav" id="navMenu">
+      <a href="index.html">Home</a>
+      <a href="library.html">Library</a>
+      <a href="blog.html" class="active">Blog</a>
+      <a href="classes.html">Live Classes</a>
       <a href="about.html">About Us</a>
-      <a href="notifications.html">Notifications <span id="notification-badge" class="badge" hidden>0</span></a>
-      <a href="messages.html" id="nav-messages" hidden>Messages <span id="messages-badge" class="badge" hidden>0</span></a>
       <a href="profile.html">Profile</a>
-      <a href="admin.html" id="nav-admin" hidden>Admin</a>
-      <a class="nav-button" href="signin.html" id="nav-signin-out">Sign in</a>
+      <a href="admin.html" id="adminLink" style="display:none;">Admin</a>
+      <a href="signin.html" id="authBtn">Sign In</a>
     </nav>
   </header>
 
   <main class="container">
     <section class="page-hero">
-      <span class="eyebrow">SCIENCE INSIGHTS</span>
-      <h1>Blog & Study Tips</h1>
-      <p id="welcome-banner" style="color: #38bdf8; font-weight: 600; margin-top: 6px;" hidden></p>
-      <p style="margin-top: 6px;">Read expert articles, exam strategies, and deep dives into chemical principles.</p>
+      <span class="eyebrow">ChemVibe Insights</span>
+      <h1>Chemistry Blog & Study Tips</h1>
+      <p>Deep dives into reaction mechanisms, exam strategies, and real-world chemical applications.</p>
     </section>
 
-    <div id="blog-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px;">
-      <!-- Populated dynamically by app.js -->
-    </div>
-    <div id="blog-empty" hidden style="text-align: center; padding: 40px; color: #64748b;">
-      <p>No blog articles published yet.</p>
+    <div class="grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+      <article class="card">
+        <span class="tag">Exam Strategy</span>
+        <h2>How to Master Organic Synthesis Pathways</h2>
+        <p style="margin-top: 10px;">Learn how to work backward from target molecules using retrosynthetic analysis and functional group interconversions.</p>
+        <a href="#" class="button primary" style="margin-top: 20px;">Read Article</a>
+      </article>
+
+      <article class="card">
+        <span class="tag">Lab Techniques</span>
+        <h2>Understanding Titration Curves & Indicators</h2>
+        <p style="margin-top: 10px;">A visual breakdown of strong vs. weak acid-base titrations, buffer regions, and choosing the right indicator.</p>
+        <a href="#" class="button primary" style="margin-top: 20px;">Read Article</a>
+      </article>
+
+      <article class="card">
+        <span class="tag">Concept Breakdown</span>
+        <h2>Entropy vs. Enthalpy in Spontaneous Reactions</h2>
+        <p style="margin-top: 10px;">Clarifying Gibbs Free Energy ($\Delta G$) and how temperature dictates reaction spontaneity.</p>
+        <a href="#" class="button primary" style="margin-top: 20px;">Read Article</a>
+      </article>
     </div>
   </main>
 
   <footer class="footer">
     <div class="footer-container">
       <div class="footer-col">
-        <h3>Contact Information</h3>
-        <p>ChemVibe Platform</p>
-        <p>Kampala, Uganda</p>
-        <p style="margin-top: 10px;">Contact Creator: 0773428340</p>
-        <p>Contact Specialist: 0777509629</p>
+        <h3>ChemVibe</h3>
+        <p>Active chemistry insights and learning platform for ambitious students.</p>
       </div>
       <div class="footer-col">
         <h3>Quick Links</h3>
         <ul>
-          <li><a href="index.html">Library</a></li>
-          <li><a href="blog.html">Blog Articles</a></li>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="library.html">Library</a></li>
           <li><a href="classes.html">Live Classes</a></li>
-          <li><a href="notifications.html">Notifications</a></li>
+          <li><a href="about.html">About Us</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h3>About ChemVibe</h3>
-        <ul>
-          <li><a href="about.html">Platform Overview</a></li>
-          <li><a href="about.html">Meet the Team</a></li>
-          <li><a href="profile.html">Student Profile</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h3>Admin Access</h3>
-        <ul>
-          <li><a href="admin.html">Admin Workspace</a></li>
-          <li><a href="signin.html">Sign In</a></li>
-        </ul>
+        <h3>Admin Portal</h3>
+        <p>Authorized Administrator: Muhumuza Trevor Mbabazi</p>
+        <a href="admin.html" class="button secondary" style="margin-top: 10px; padding: 8px 16px; font-size: 0.9rem;">Admin Dashboard</a>
       </div>
     </div>
     <div class="footer-bottom">
-      &copy; 2026 ChemVibe Student Platform. All rights reserved. Developed by Muhumuza Trevor Mbabazi & Dr. Ruth Mbabazi.
+      <p>&copy; 2026 ChemVibe. All Rights Reserved.</p>
     </div>
   </footer>
+
   <script type="module" src="app.js"></script>
 </body>
 </html>
