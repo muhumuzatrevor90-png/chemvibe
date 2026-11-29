@@ -1,109 +1,75 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About Us — ChemVibe</title>
+  <title>About ChemVibe - Platform Overview</title>
+  <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="index.html"><span class="logo-mark" aria-hidden="true"><span></span><i></i><b></b></span>ChemVibe</a>
-    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
-    <nav class="nav" id="main-nav">
-      <a href="index.html">Library</a>
+    <a href="index.html" class="brand">
+      <img src="logo.png" alt="ChemVibe Logo" class="site-logo">
+      <span>ChemVibe</span>
+    </a>
+    <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    <nav class="nav" id="navMenu">
+      <a href="index.html">Home</a>
+      <a href="library.html">Library</a>
       <a href="blog.html">Blog</a>
-      <a href="classes.html">Live classes</a>
-      <a class="active" href="about.html">About Us</a>
-      <a href="notifications.html">Notifications <span id="notification-badge" class="badge" hidden>0</span></a>
-      <a href="messages.html" id="nav-messages" hidden>Messages <span id="messages-badge" class="badge" hidden>0</span></a>
+      <a href="classes.html">Live Classes</a>
+      <a href="about.html" class="active">About Us</a>
       <a href="profile.html">Profile</a>
-      <a href="admin.html" id="nav-admin" hidden>Admin</a>
-      <a class="nav-button" href="signin.html" id="nav-signin-out">Sign in</a>
+      <a href="admin.html" id="adminLink" style="display:none;">Admin</a>
+      <a href="signin.html" id="authBtn">Sign In</a>
     </nav>
   </header>
 
   <main class="container">
     <section class="page-hero">
-      <span class="eyebrow">PLATFORM OVERVIEW</span>
-      <h1>About Us</h1>
-      <p id="welcome-banner" style="color: #38bdf8; font-weight: 600; margin-top: 6px;" hidden></p>
-      <p style="margin-top: 6px;">Empowering chemistry students with accessible resources, structured notes, and expert guidance.</p>
+      <span class="eyebrow">About ChemVibe</span>
+      <h1>Empowering Chemistry Students</h1>
+      <p>ChemVibe is an online chemistry learning hub built to make mastering chemistry clear, organized, and accessible.</p>
     </section>
 
-    <section class="panel">
+    <div class="card" style="margin-bottom: 24px;">
       <h2>Who We Are</h2>
-      <p style="margin-top: 12px; color: #475569;">
-        ChemVibe is an online chemistry learning hub built to make mastering chemistry clear, organized, and accessible. Whether you are preparing for exams or revising complex reactions, ChemVibe brings together curated study notes, past papers, conceptual articles, and live tutoring sessions in one unified platform.
-      </p>
-    </section>
+      <p style="margin-top: 12px;">Whether you are preparing for exams or revising complex reactions, ChemVibe brings together curated study notes, past papers, conceptual articles, and live tutoring sessions into one unified platform.</p>
+    </div>
 
-    <section class="panel">
+    <div class="card">
       <h2>Meet the Team</h2>
-      <p class="muted">The minds behind ChemVibe's platform development and academic content.</p>
-      
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 20px;">
-        <div class="card">
-          <span class="tag">Platform Creator</span>
-          <h3>Muhumuza Trevor Mbabazi</h3>
-          <p>Lead developer and architect of ChemVibe, responsible for building the platform's responsive user interface, cloud database synchronization, and admin management features.</p>
-          <div style="margin-top: 12px; font-size: 0.9rem; color: #475569;">
-            <p><strong>Contact:</strong> 0773428340</p>
-            <p><strong>Email:</strong> muhumuzatrevormbabazi@gmail.com</p>
-          </div>
-        </div>
-
-        <div class="card">
-          <span class="tag">Academic Specialist</span>
-          <h3>Dr. Ruth Mbabazi</h3>
-          <p>Oversees chemistry curriculum quality, reviewing study guides, notes, past papers, and ensuring academic rigor for all student resources and live sessions.</p>
-          <div style="margin-top: 12px; font-size: 0.9rem; color: #475569;">
-            <p><strong>Contact:</strong> 0777509629</p>
-            <p><strong>Email:</strong> ruthmbabazi60@gmail.com</p>
-          </div>
-        </div>
-      </div>
-    </section>
+      <p style="margin-top: 12px;">Founded and managed by Muhumuza Trevor Mbabazi, our mission is to deliver active chemistry insights and structured academic support to students worldwide.</p>
+    </div>
   </main>
 
   <footer class="footer">
     <div class="footer-container">
       <div class="footer-col">
-        <h3>Contact Information</h3>
-        <p>ChemVibe Platform</p>
-        <p>Kampala, Uganda</p>
-        <p style="margin-top: 10px;">Contact Creator: 0773428340</p>
-        <p>Contact Specialist: 0777509629</p>
+        <h3>ChemVibe</h3>
+        <p>Active chemistry insights and learning platform for ambitious students.</p>
       </div>
       <div class="footer-col">
         <h3>Quick Links</h3>
         <ul>
-          <li><a href="index.html">Library</a></li>
-          <li><a href="blog.html">Blog Articles</a></li>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="library.html">Library</a></li>
           <li><a href="classes.html">Live Classes</a></li>
-          <li><a href="notifications.html">Notifications</a></li>
+          <li><a href="about.html">About Us</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h3>About ChemVibe</h3>
-        <ul>
-          <li><a href="about.html">Platform Overview</a></li>
-          <li><a href="about.html">Meet the Team</a></li>
-          <li><a href="profile.html">Student Profile</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h3>Admin Access</h3>
-        <ul>
-          <li><a href="admin.html">Admin Workspace</a></li>
-          <li><a href="signin.html">Sign In</a></li>
-        </ul>
+        <h3>Admin Portal</h3>
+        <p>Authorized Administrator: Muhumuza Trevor Mbabazi</p>
+        <a href="admin.html" class="button secondary" style="margin-top: 10px; padding: 8px 16px; font-size: 0.9rem;">Admin Dashboard</a>
       </div>
     </div>
     <div class="footer-bottom">
-      &copy; 2026 ChemVibe Student Platform. All rights reserved. Developed by Muhumuza Trevor Mbabazi & Dr. Ruth Mbabazi.
+      <p>&copy; 2026 ChemVibe. All Rights Reserved.</p>
     </div>
   </footer>
+
   <script type="module" src="app.js"></script>
 </body>
 </html>
