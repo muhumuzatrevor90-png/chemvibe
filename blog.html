@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ChemVibe Blog - Articles & Insights</title>
+  <title>Blog — ChemVibe</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -13,7 +13,7 @@
       <img src="logo.png" alt="ChemVibe Logo" class="site-logo">
       <span>ChemVibe</span>
     </a>
-    <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
     <nav class="nav" id="navMenu">
       <a href="index.html">Home</a>
       <a href="library.html">Library</a>
@@ -28,31 +28,37 @@
 
   <main class="container">
     <section class="page-hero">
-      <span class="eyebrow">ChemVibe Insights</span>
-      <h1>Chemistry Blog & Study Tips</h1>
-      <p>Deep dives into reaction mechanisms, exam strategies, and real-world chemical applications.</p>
+      <span class="eyebrow">Editorial &amp; Study Guides</span>
+      <h1>ChemVibe Blog &amp; Insights</h1>
+      <p>In-depth concept explanations, exam strategies, and practical chemistry breakdowns.</p>
     </section>
 
-    <div class="grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+    <div class="grid">
       <article class="card">
-        <span class="tag">Exam Strategy</span>
-        <h2>How to Master Organic Synthesis Pathways</h2>
-        <p style="margin-top: 10px;">Learn how to work backward from target molecules using retrosynthetic analysis and functional group interconversions.</p>
-        <a href="#" class="button primary" style="margin-top: 20px;">Read Article</a>
+        <div>
+          <span class="tag">Exam Strategy</span>
+          <h2>Mastering Multi-Step Organic Synthesis</h2>
+          <p style="margin-top: 12px;">How to use retrosynthetic analysis to work backward from complex target molecules to simple starting reagents.</p>
+        </div>
+        <a href="#" class="button primary" style="margin-top: 24px;">Read Full Post</a>
       </article>
 
       <article class="card">
-        <span class="tag">Lab Techniques</span>
-        <h2>Understanding Titration Curves & Indicators</h2>
-        <p style="margin-top: 10px;">A visual breakdown of strong vs. weak acid-base titrations, buffer regions, and choosing the right indicator.</p>
-        <a href="#" class="button primary" style="margin-top: 20px;">Read Article</a>
+        <div>
+          <span class="tag">Analytical Lab</span>
+          <h2>Acid-Base Titration Curves Explained</h2>
+          <p style="margin-top: 12px;">Identifying equivalence points, half-equivalence buffer zones, and selecting indicators with precision.</p>
+        </div>
+        <a href="#" class="button primary" style="margin-top: 24px;">Read Full Post</a>
       </article>
 
       <article class="card">
-        <span class="tag">Concept Breakdown</span>
-        <h2>Entropy vs. Enthalpy in Spontaneous Reactions</h2>
-        <p style="margin-top: 10px;">Clarifying Gibbs Free Energy (&Delta;G) and how temperature dictates reaction spontaneity.</p>
-        <a href="#" class="button primary" style="margin-top: 20px;">Read Article</a>
+        <div>
+          <span class="tag">Core Theory</span>
+          <h2>Gibbs Free Energy &amp; Spontaneity</h2>
+          <p style="margin-top: 12px;">Understanding how enthalpy, entropy, and temperature interact to determine reaction feasibility.</p>
+        </div>
+        <a href="#" class="button primary" style="margin-top: 24px;">Read Full Post</a>
       </article>
     </div>
   </main>
@@ -61,21 +67,22 @@
     <div class="footer-container">
       <div class="footer-col">
         <h3>ChemVibe</h3>
-        <p>Active chemistry insights and learning platform for ambitious students.</p>
+        <p>Active chemistry insights and structured learning platform built for ambitious students.</p>
       </div>
       <div class="footer-col">
-        <h3>Quick Links</h3>
+        <h3>Navigation</h3>
         <ul>
           <li><a href="index.html">Home</a></li>
-          <li><a href="library.html">Library</a></li>
+          <li><a href="library.html">Study Library</a></li>
+          <li><a href="blog.html">Chemistry Blog</a></li>
           <li><a href="classes.html">Live Classes</a></li>
           <li><a href="about.html">About Us</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h3>Admin Portal</h3>
-        <p>Authorized Administrator: Muhumuza Trevor Mbabazi</p>
-        <a href="admin.html" class="button secondary" style="margin-top: 10px; padding: 8px 16px; font-size: 0.9rem;">Admin Dashboard</a>
+        <h3>Administration</h3>
+        <p>Platform Lead: Muhumuza Trevor Mbabazi</p>
+        <a href="admin.html" class="button secondary" style="margin-top: 14px; padding: 10px 18px; font-size: 0.85rem;">Admin Portal</a>
       </div>
     </div>
     <div class="footer-bottom">

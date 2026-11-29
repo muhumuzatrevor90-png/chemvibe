@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Profile - ChemVibe</title>
+  <title>Profile — ChemVibe</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -13,7 +13,7 @@
       <img src="logo.png" alt="ChemVibe Logo" class="site-logo">
       <span>ChemVibe</span>
     </a>
-    <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
     <nav class="nav" id="navMenu">
       <a href="index.html">Home</a>
       <a href="library.html">Library</a>
@@ -26,23 +26,32 @@
     </nav>
   </header>
 
-  <main class="container" style="max-width: 800px;">
+  <main class="container" style="max-width: 820px;">
     <section class="page-hero">
-      <span class="eyebrow">Student Dashboard</span>
-      <h1>Your ChemVibe Profile</h1>
-      <p>Manage your account details, study preferences, and saved learning resources.</p>
+      <span class="eyebrow">Account Overview</span>
+      <h1>Student Profile</h1>
+      <p>View your active ChemVibe session details and saved study resources.</p>
     </section>
 
-    <div class="card" style="margin-bottom: 24px;">
-      <h2>Account Information</h2>
-      <p style="margin-top: 12px;"><strong>Signed-in Email:</strong> <span id="userEmail">Not signed in (Please sign in to view details)</span></p>
-      <p style="margin-top: 8px;"><strong>Role:</strong> <span id="userRole">Student Member</span></p>
-    </div>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">Credentials</span>
+          <h2>Account Information</h2>
+          <p style="margin-top: 14px;"><strong>Email:</strong> <span id="userEmail">Not signed in</span></p>
+          <p style="margin-top: 8px;"><strong>Account Role:</strong> <span id="userRole">Guest / Student</span></p>
+        </div>
+        <a href="signin.html" id="profileSignInBtn" class="button secondary" style="margin-top: 24px;">Switch Account</a>
+      </div>
 
-    <div class="card">
-      <h2>Saved Study Topics</h2>
-      <p style="margin-top: 12px;">Your bookmarked notes and upcoming live class reminders will appear here once you enroll or save materials from the Library.</p>
-      <a href="library.html" class="button primary" style="margin-top: 20px;">Browse Library</a>
+      <div class="card">
+        <div>
+          <span class="tag">Bookmarks</span>
+          <h2>Saved Study Topics</h2>
+          <p style="margin-top: 14px;">Explore the Library to download structured chemistry notes and past paper solutions.</p>
+        </div>
+        <a href="library.html" class="button primary" style="margin-top: 24px;">Go to Library</a>
+      </div>
     </div>
   </main>
 
@@ -50,21 +59,22 @@
     <div class="footer-container">
       <div class="footer-col">
         <h3>ChemVibe</h3>
-        <p>Active chemistry insights and learning platform for ambitious students.</p>
+        <p>Active chemistry insights and structured learning platform built for ambitious students.</p>
       </div>
       <div class="footer-col">
-        <h3>Quick Links</h3>
+        <h3>Navigation</h3>
         <ul>
           <li><a href="index.html">Home</a></li>
-          <li><a href="library.html">Library</a></li>
+          <li><a href="library.html">Study Library</a></li>
+          <li><a href="blog.html">Chemistry Blog</a></li>
           <li><a href="classes.html">Live Classes</a></li>
           <li><a href="about.html">About Us</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h3>Admin Portal</h3>
-        <p>Authorized Administrator: Muhumuza Trevor Mbabazi</p>
-        <a href="admin.html" class="button secondary" style="margin-top: 10px; padding: 8px 16px; font-size: 0.9rem;">Admin Dashboard</a>
+        <h3>Administration</h3>
+        <p>Platform Lead: Muhumuza Trevor Mbabazi</p>
+        <a href="admin.html" class="button secondary" style="margin-top: 14px; padding: 10px 18px; font-size: 0.85rem;">Admin Portal</a>
       </div>
     </div>
     <div class="footer-bottom">
@@ -73,28 +83,18 @@
   </footer>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDummyKeyForChemVibe140App",
-      authDomain: "chemvibe-140.firebaseapp.com",
-      projectId: "chemvibe",
-      storageBucket: "chemvibe-140.appspot.com",
-      messagingSenderId: "123456789140",
-      appId: "1:123456789140:web:abcdef140"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { auth } from "./firebase-config.js";
 
     onAuthStateChanged(auth, (user) => {
       const emailEl = document.getElementById("userEmail");
       const roleEl = document.getElementById("userRole");
       if (user) {
         if (emailEl) emailEl.textContent = user.email;
-        if (roleEl && user.email === "muhumuzatrevor90@gmail.com") {
-          roleEl.textContent = "Platform Administrator (Muhumuza Trevor Mbabazi)";
+        if (roleEl) {
+          roleEl.textContent = user.email === "muhumuzatrevor90@gmail.com"
+            ? "Platform Administrator (Muhumuza Trevor Mbabazi)"
+            : "Verified Student Member";
         }
       }
     });
