@@ -1,102 +1,86 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Library — ChemVibe</title>
+  <title>ChemVibe - Active Chemistry Insights</title>
+  <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="index.html"><span class="logo-mark" aria-hidden="true"><span></span><i></i><b></b></span>ChemVibe</a>
-    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
-    <nav class="nav" id="main-nav">
-      <a class="active" href="index.html">Library</a>
+    <a href="index.html" class="brand">
+      <img src="logo.png" alt="ChemVibe Logo" class="site-logo">
+      <span>ChemVibe</span>
+    </a>
+    <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    <nav class="nav" id="navMenu">
+      <a href="index.html" class="active">Home</a>
+      <a href="library.html">Library</a>
       <a href="blog.html">Blog</a>
-      <a href="classes.html">Live classes</a>
+      <a href="classes.html">Live Classes</a>
       <a href="about.html">About Us</a>
-      <a href="notifications.html">Notifications <span id="notification-badge" class="badge" hidden>0</span></a>
-      <a href="messages.html" id="nav-messages" hidden>Messages <span id="messages-badge" class="badge" hidden>0</span></a>
       <a href="profile.html">Profile</a>
-      <a href="admin.html" id="nav-admin" hidden>Admin</a>
-      <a class="nav-button" href="signin.html" id="nav-signin-out">Sign in</a>
+      <a href="admin.html" id="adminLink" style="display:none;">Admin</a>
+      <a href="signin.html" id="authBtn">Sign In</a>
     </nav>
   </header>
 
   <main class="container">
     <section class="page-hero">
-      <span class="eyebrow">STUDENT LIBRARY</span>
-      <h1>Chemistry Resources & Notes</h1>
-      <p id="welcome-banner" style="color: #38bdf8; font-weight: 600; margin-top: 6px;" hidden></p>
-      <p style="margin-top: 6px;">Access notes, past papers, practice questions, and guides for your chemistry studies.</p>
+      <span class="eyebrow">Welcome to ChemVibe</span>
+      <h1>Innovate Your Chemistry Understanding</h1>
+      <p>Empowering chemistry students with accessible resources, structured notes, and expert guidance.</p>
     </section>
 
-    <!-- Search & Filters -->
-    <div class="panel" style="margin-bottom: 24px;">
-      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
-        <input class="field" id="resource-search" type="text" placeholder="Search notes, past papers, or topics..." style="flex: 1; min-width: 260px; margin-top: 0;">
-        <div id="resource-filters" style="display: flex; gap: 6px; flex-wrap: wrap;">
-          <button class="button secondary chip active" data-type="all" style="padding: 6px 12px; font-size: 0.85rem;">All</button>
-          <button class="button secondary chip" data-type="Notes" style="padding: 6px 12px; font-size: 0.85rem;">Notes</button>
-          <button class="button secondary chip" data-type="Worksheets" style="padding: 6px 12px; font-size: 0.85rem;">Worksheets</button>
-          <button class="button secondary chip" data-type="Past Papers" style="padding: 6px 12px; font-size: 0.85rem;">Past Papers</button>
-          <button class="button secondary chip" data-type="Syllabus" style="padding: 6px 12px; font-size: 0.85rem;">Syllabus</button>
-        </div>
+    <div class="grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+      <div class="card">
+        <span class="tag">Interactive Notes</span>
+        <h2>Structured Study Guides</h2>
+        <p>Comprehensive notes, reaction mechanisms, and flow formulas designed for clear revision.</p>
+        <a href="library.html" class="button primary" style="margin-top: 20px;">Explore Library</a>
       </div>
-    </div>
-
-    <!-- Available Resources Grid -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-      <h2 style="margin: 0;">Available Resources</h2>
-      <span id="resource-count" class="muted" style="font-size: 0.88rem;">0 resources</span>
-    </div>
-
-    <div id="resource-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px;">
-      <!-- Populated dynamically by app.js -->
-    </div>
-    <div id="resource-empty" hidden style="text-align: center; padding: 40px; color: #64748b;">
-      <p>No resources found matching your search.</p>
+      <div class="card">
+        <span class="tag">Live Sessions</span>
+        <h2>Expert Tutoring & Q&A</h2>
+        <p>Join interactive live classes with Muhumuza Trevor Mbabazi and top educators.</p>
+        <a href="classes.html" class="button primary" style="margin-top: 20px;">View Schedule</a>
+      </div>
+      <div class="card">
+        <span class="tag">Community</span>
+        <h2>Blogs & Insights</h2>
+        <p>Stay updated with the latest articles, chemistry breakthroughs, and exam tips.</p>
+        <a href="blog.html" class="button primary" style="margin-top: 20px;">Read Blog</a>
+      </div>
     </div>
   </main>
 
   <footer class="footer">
     <div class="footer-container">
       <div class="footer-col">
-        <h3>Contact Information</h3>
-        <p>ChemVibe Platform</p>
-        <p>Kampala, Uganda</p>
-        <p style="margin-top: 10px;">Contact Creator: 0773428340</p>
-        <p>Contact Specialist: 0777509629</p>
+        <h3>ChemVibe</h3>
+        <p>Active chemistry insights and learning platform for ambitious students.</p>
       </div>
       <div class="footer-col">
         <h3>Quick Links</h3>
         <ul>
-          <li><a href="index.html">Library</a></li>
-          <li><a href="blog.html">Blog Articles</a></li>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="library.html">Library</a></li>
           <li><a href="classes.html">Live Classes</a></li>
-          <li><a href="notifications.html">Notifications</a></li>
+          <li><a href="about.html">About Us</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h3>About ChemVibe</h3>
-        <ul>
-          <li><a href="about.html">Platform Overview</a></li>
-          <li><a href="about.html">Meet the Team</a></li>
-          <li><a href="profile.html">Student Profile</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h3>Admin Access</h3>
-        <ul>
-          <li><a href="admin.html">Admin Workspace</a></li>
-          <li><a href="signin.html">Sign In</a></li>
-        </ul>
+        <h3>Admin Portal</h3>
+        <p>Authorized Administrator: Muhumuza Trevor Mbabazi</p>
+        <a href="admin.html" class="button secondary" style="margin-top: 10px; padding: 8px 16px; font-size: 0.9rem;">Admin Dashboard</a>
       </div>
     </div>
     <div class="footer-bottom">
-      &copy; 2026 ChemVibe Student Platform. All rights reserved. Developed by Muhumuza Trevor Mbabazi & Dr. Ruth Mbabazi.
+      <p>&copy; 2026 ChemVibe. All Rights Reserved.</p>
     </div>
   </footer>
+
   <script type="module" src="app.js"></script>
 </body>
 </html>
