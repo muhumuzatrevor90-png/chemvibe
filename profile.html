@@ -1,158 +1,104 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Profile — ChemVibe</title>
+  <title>Student Profile - ChemVibe</title>
+  <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="index.html"><span class="logo-mark" aria-hidden="true"><span></span><i></i><b></b></span>ChemVibe</a>
-    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
-    <nav class="nav" id="main-nav">
-      <a href="index.html">Library</a>
+    <a href="index.html" class="brand">
+      <img src="logo.png" alt="ChemVibe Logo" class="site-logo">
+      <span>ChemVibe</span>
+    </a>
+    <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    <nav class="nav" id="navMenu">
+      <a href="index.html">Home</a>
+      <a href="library.html">Library</a>
       <a href="blog.html">Blog</a>
-      <a href="classes.html">Live classes</a>
+      <a href="classes.html">Live Classes</a>
       <a href="about.html">About Us</a>
-      <a href="notifications.html">Notifications <span id="notification-badge" class="badge" hidden>0</span></a>
-      <a href="messages.html" id="nav-messages" hidden>Messages <span id="messages-badge" class="badge" hidden>0</span></a>
-      <a class="active" href="profile.html">Profile</a>
-      <a href="admin.html" id="nav-admin" hidden>Admin</a>
-      <a class="nav-button" href="signin.html" id="nav-signin-out">Sign in</a>
+      <a href="profile.html" class="active">Profile</a>
+      <a href="admin.html" id="adminLink" style="display:none;">Admin</a>
+      <a href="signin.html" id="authBtn">Sign In</a>
     </nav>
   </header>
 
-  <main class="container">
+  <main class="container" style="max-width: 800px;">
     <section class="page-hero">
-      <span class="eyebrow">CHEMVIBE STUDENT PORTAL</span>
-      <h1>Account Settings & Profile</h1>
-      <p id="welcome-banner" style="color: #38bdf8; font-weight: 600; margin-top: 6px;" hidden></p>
+      <span class="eyebrow">Student Dashboard</span>
+      <h1>Your ChemVibe Profile</h1>
+      <p>Manage your account details, study preferences, and saved learning resources.</p>
     </section>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 22px; align-items: start;">
-      <!-- Left Column: Account Settings -->
-      <div class="panel">
-        <h2>Account Information</h2>
-
-        <!-- Avatar & Identity Summary -->
-        <div style="display: flex; align-items: center; gap: 16px; margin: 18px 0; padding-bottom: 18px; border-bottom: 1px solid #e2e8f0;">
-          <img id="profile-avatar-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 24 24' fill='%23cbd5e1'%3E%3Cpath d='M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z'/%3E%3C/svg%3E" alt="Profile Picture" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid #0284c7; background: #f1f5f9;">
-          <div>
-            <h3 id="profile-display-name" style="margin: 0; font-size: 1.15rem;">Loading...</h3>
-            <p id="profile-handle" class="muted" style="margin: 2px 0; font-size: 0.85rem;">@student</p>
-            <p id="profile-email-display" class="muted" style="margin: 0 0 8px; font-size: 0.82rem;"></p>
-            <input type="file" id="avatar-upload" accept="image/*" hidden>
-            <button type="button" id="change-picture-btn" class="button secondary" style="padding: 6px 12px; font-size: 0.82rem;">Change Picture</button>
-            <p id="picture-status" class="muted" style="font-size: 0.8rem; margin-top: 4px;"></p>
-          </div>
-        </div>
-
-        <!-- Update Username -->
-        <form id="profile-name-form" style="margin-bottom: 20px;">
-          <label class="field-label">Update Username
-            <input class="field" id="profile-new-name" type="text" required placeholder="Enter your username">
-          </label>
-          <button class="button primary" type="submit" style="width: 100%;">Save Username</button>
-          <p id="name-status" class="muted" style="margin-top: 6px; font-size: 0.85rem;"></p>
-        </form>
-
-        <!-- Update Password -->
-        <form id="password-change-form">
-          <input type="text" autocomplete="username" value="" style="display:none;" aria-hidden="true">
-          <label class="field-label">New Password (min. 6 characters)
-            <input class="field" id="new-password" type="password" autocomplete="new-password" required placeholder="Enter new password...">
-          </label>
-          <label class="field-label">Confirm New Password
-            <input class="field" id="confirm-password" type="password" autocomplete="new-password" required placeholder="Re-enter new password...">
-          </label>
-          <button class="button primary" type="submit" style="width: 100%;">Update Password</button>
-          <p id="password-status" class="muted" style="margin-top: 6px; font-size: 0.85rem;"></p>
-        </form>
-      </div>
-
-      <!-- Right Column: Guidelines & Navigation -->
-      <div class="panel">
-        <h2>Guidelines & Navigation</h2>
-        <ul style="list-style: none; margin-top: 16px; display: flex; flex-direction: column; gap: 16px; font-size: 0.92rem; color: #334155;">
-          <li>
-            <strong>👤 Username & Identity:</strong> Updating your username changes how your name appears in your welcome banner and private messages with your instructor.
-          </li>
-          <li>
-            <strong>🖼️ Profile Picture:</strong> Click <em>Change Picture</em> to upload a square photo so your instructor can easily recognize your account.
-          </li>
-          <li>
-            <strong>💬 Direct Admin Messaging:</strong> Use the private messaging sheet below to contact your instructor directly with questions or study requests. Only you and the instructor can see your conversation.
-          </li>
-          <li>
-            <strong>🔑 Password Security:</strong> Use at least 6 characters. If you haven't signed in recently, sign out and log back in before changing your password.
-          </li>
-        </ul>
-      </div>
+    <div class="card" style="margin-bottom: 24px;">
+      <h2>Account Information</h2>
+      <p style="margin-top: 12px;"><strong>Signed-in Email:</strong> <span id="userEmail">Not signed in (Please sign in to view details)</span></p>
+      <p style="margin-top: 8px;"><strong>Role:</strong> <span id="userRole">Student Member</span></p>
     </div>
 
-    <!-- Direct Private Messaging Sheet to Admin -->
-    <div class="panel" style="margin-top: 24px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
-        <h2 style="margin: 0;">💬 Direct Message to Instructor / Admin</h2>
-        <span class="tag">🔒 100% Private 1-on-1 Chat</span>
-      </div>
-      <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">Need help with a topic, resource, or live class? Send a direct message to your instructor below and view replies here.</p>
-
-      <div id="profile-direct-chat-thread" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; max-height: 300px; overflow-y: auto; margin-bottom: 14px;">
-        <p class="muted" style="font-size: 0.88rem; margin: 0;">Loading your conversation...</p>
-      </div>
-
-      <form id="profile-direct-msg-form" style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <input class="field" id="profile-direct-msg-input" type="text" required placeholder="Type your message to the admin/instructor..." style="flex: 1; min-width: 220px; margin-top: 0;">
-        <button class="button primary" type="submit" style="padding: 10px 20px;">Send Message</button>
-      </form>
-      <p id="profile-msg-status" class="muted" style="margin-top: 6px; font-size: 0.85rem;"></p>
-    </div>
-
-    <div style="margin-top: 20px; text-align: center;">
-      <button id="signout-button" class="button secondary" hidden style="background-color: #fee2e2; color: #991b1b;">Sign Out</button>
+    <div class="card">
+      <h2>Saved Study Topics</h2>
+      <p style="margin-top: 12px;">Your bookmarked notes and upcoming live class reminders will appear here once you enroll or save materials from the Library.</p>
+      <a href="library.html" class="button primary" style="margin-top: 20px;">Browse Library</a>
     </div>
   </main>
 
   <footer class="footer">
     <div class="footer-container">
       <div class="footer-col">
-        <h3>Contact Information</h3>
-        <p>ChemVibe Platform</p>
-        <p>Kampala, Uganda</p>
-        <p style="margin-top: 10px;">Contact Creator: 0773428340</p>
-        <p>Contact Specialist: 0777509629</p>
+        <h3>ChemVibe</h3>
+        <p>Active chemistry insights and learning platform for ambitious students.</p>
       </div>
       <div class="footer-col">
         <h3>Quick Links</h3>
         <ul>
-          <li><a href="index.html">Library</a></li>
-          <li><a href="blog.html">Blog Articles</a></li>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="library.html">Library</a></li>
           <li><a href="classes.html">Live Classes</a></li>
-          <li><a href="notifications.html">Notifications</a></li>
+          <li><a href="about.html">About Us</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h3>About ChemVibe</h3>
-        <ul>
-          <li><a href="about.html">Platform Overview</a></li>
-          <li><a href="about.html">Meet the Team</a></li>
-          <li><a href="profile.html">Student Profile</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h3>Admin Access</h3>
-        <ul>
-          <li><a href="admin.html">Admin Workspace</a></li>
-          <li><a href="signin.html">Sign In</a></li>
-        </ul>
+        <h3>Admin Portal</h3>
+        <p>Authorized Administrator: Muhumuza Trevor Mbabazi</p>
+        <a href="admin.html" class="button secondary" style="margin-top: 10px; padding: 8px 16px; font-size: 0.9rem;">Admin Dashboard</a>
       </div>
     </div>
     <div class="footer-bottom">
-      &copy; 2026 ChemVibe Student Platform. All rights reserved. Developed by Muhumuza Trevor Mbabazi & Dr. Ruth Mbabazi.
+      <p>&copy; 2026 ChemVibe. All Rights Reserved.</p>
     </div>
   </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDummyKeyForChemVibe140App",
+      authDomain: "chemvibe-140.firebaseapp.com",
+      projectId: "chemvibe",
+      storageBucket: "chemvibe-140.appspot.com",
+      messagingSenderId: "123456789140",
+      appId: "1:123456789140:web:abcdef140"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, (user) => {
+      const emailEl = document.getElementById("userEmail");
+      const roleEl = document.getElementById("userRole");
+      if (user) {
+        if (emailEl) emailEl.textContent = user.email;
+        if (roleEl && user.email === "muhumuzatrevor90@gmail.com") {
+          roleEl.textContent = "Platform Administrator (Muhumuza Trevor Mbabazi)";
+        }
+      }
+    });
+  </script>
   <script type="module" src="app.js"></script>
 </body>
 </html>
