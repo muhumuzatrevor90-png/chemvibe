@@ -4,7 +4,7 @@ import {
   getDocs,
   orderBy,
   query,
-  where,
+  onSnapshot,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
@@ -291,50 +291,68 @@ function initAuthForms() {
   });
 }
 
-async function loadStudentMessages(uid) {
+function listenStudentMessages(uid) {
   const listEl = byId("student-messages-list");
-  if (!listEl || !db || !uid) return;
-  listEl.innerHTML = `<p class="muted">Loading your messages…</p>`;
-  try {
-    const snap = await getDocs(
-      query(collection(db, "messages"), where("studentUid", "==", uid), orderBy("createdAt", "desc"))
-    );
-    listEl.innerHTML = "";
-    if (snap.empty) {
-      const empty = document.createElement("div");
-      empty.className = "empty-state";
-      empty.style.gridColumn = "1 / -1";
-      empty.textContent = "You have not sent any messages yet.";
-      listEl.appendChild(empty);
-      return;
+  if (!listEl || !db || !uid) return () => {};
+
+  const q = query(collection(db, "messages"), orderBy("createdAt", "desc"));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const visibleItems = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter(
+          (item) =>
+            item.studentUid === uid ||
+            item.recipientUid === uid ||
+            item.recipientUid === "ALL"
+        );
+
+      listEl.innerHTML = "";
+      if (visibleItems.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.style.gridColumn = "1 / -1";
+        empty.textContent = "No messages yet.";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      visibleItems.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        if (item.senderRole === "admin") {
+          tag.textContent = item.recipientUid === "ALL" ? "ADMIN ANNOUNCEMENT" : "FROM ADMIN";
+        } else {
+          tag.textContent = item.reply ? "REPLIED" : "SENT";
+        }
+
+        const h3 = document.createElement("h3");
+        h3.textContent = item.subject || "Message";
+
+        const p = document.createElement("p");
+        p.textContent = item.message || "";
+
+        card.append(tag, h3, p);
+
+        if (item.senderRole !== "admin") {
+          const replyEl = document.createElement("p");
+          replyEl.style.marginTop = "10px";
+          replyEl.textContent = item.reply ? `Admin reply: ${item.reply}` : "Awaiting admin reply.";
+          card.appendChild(replyEl);
+        }
+
+        listEl.appendChild(card);
+      });
+    },
+    (err) => {
+      console.warn("Could not listen to student messages:", err);
+      listEl.innerHTML = `<p class="muted">Could not load your messages right now.</p>`;
     }
-
-    snap.forEach((docSnap) => {
-      const item = docSnap.data();
-      const card = document.createElement("article");
-      card.className = "card";
-
-      const tag = document.createElement("span");
-      tag.className = "tag";
-      tag.textContent = item.reply ? "REPLIED" : "SENT";
-
-      const h3 = document.createElement("h3");
-      h3.textContent = item.subject || "Message";
-
-      const p = document.createElement("p");
-      p.textContent = item.message || "";
-
-      const replyEl = document.createElement("p");
-      replyEl.style.marginTop = "10px";
-      replyEl.textContent = item.reply ? `Admin reply: ${item.reply}` : "Awaiting admin reply.";
-
-      card.append(tag, h3, p, replyEl);
-      listEl.appendChild(card);
-    });
-  } catch (err) {
-    console.warn("Could not load student messages:", err);
-    listEl.innerHTML = `<p class="muted">Could not load your messages right now.</p>`;
-  }
+  );
 }
 
 function initStudentMessaging() {
@@ -346,20 +364,27 @@ function initStudentMessaging() {
   if (!form) return;
 
   let currentUser = null;
+  let unsubscribe = null;
 
   observeAuth((user) => {
     currentUser = user;
+    if (unsubscribe) {
+      unsubscribe();
+      unsubscribe = null;
+    }
+
     if (!configured || !user) {
       if (submitBtn) submitBtn.disabled = true;
       if (authNote) authNote.hidden = false;
       if (listEl) {
-        listEl.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Sign in to view your sent messages and admin replies.</div>`;
+        listEl.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Sign in to view your messages and admin replies.</div>`;
       }
       return;
     }
+
     if (submitBtn) submitBtn.disabled = false;
     if (authNote) authNote.hidden = true;
-    loadStudentMessages(user.uid);
+    unsubscribe = listenStudentMessages(user.uid);
   });
 
   form.addEventListener("submit", async (event) => {
@@ -373,17 +398,18 @@ function initStudentMessaging() {
 
     try {
       await addDoc(collection(db, "messages"), {
+        senderRole: "student",
         studentUid: currentUser.uid,
         studentName: currentUser.displayName || "ChemVibe student",
         studentEmail: currentUser.email || "",
+        recipientUid: "ADMIN",
         subject: byId("msg-subject").value.trim(),
         message: byId("msg-body").value.trim(),
         reply: "",
         createdAt: serverTimestamp()
       });
       form.reset();
-      if (statusEl) statusEl.textContent = "Message sent to the administrator.";
-      await loadStudentMessages(currentUser.uid);
+      if (statusEl) statusEl.textContent = "Message sent.";
     } catch (err) {
       console.error(err);
       if (statusEl) statusEl.textContent = `Could not send message: ${err.message}`;
@@ -422,3 +448,61 @@ initNotifications();
 initAuthForms();
 initProfile();
 initStudentMessaging();
+```[cite: 1]
+
+---
+
+### Firestore Rules for Instant Student & Admin Messaging
+Paste this into **Firebase Console > Firestore Database > Rules** and publish:
+
+```javascript
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email != null &&
+        request.auth.token.email.lower() == "muhumuzatrevormbabazi@gmail.com";
+    }
+
+    match /resources/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /classes/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /posts/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /notifications/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /messages/{docId} {
+      allow create: if isSignedIn() && (
+        isAdmin() ||
+        request.resource.data.studentUid == request.auth.uid
+      );
+      allow read: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.studentUid == request.auth.uid ||
+          resource.data.recipientUid == request.auth.uid ||
+          resource.data.recipientUid == "ALL"
+        )
+      );
+      allow update, delete: if isAdmin();
+    }
+  }
+}
