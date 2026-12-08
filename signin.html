@@ -6,7 +6,7 @@
   <title>Sign in — ChemVibe</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="auth-page">
   <header class="site-header">
     <a class="brand" href="index.html">ChemVibe</a>
     <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle navigation">
@@ -27,48 +27,51 @@
       <p class="eyebrow">YOUR CHEMISTRY STUDY SPACE</p>
       <h1>Welcome back to <span class="accent">ChemVibe.</span></h1>
       <p>Sign in to access your study profile and student space.</p>
+      <p class="auth-credit">Independent student project</p>
     </section>
 
-    <section class="auth-card">
-      <h2>Sign in</h2>
-      <p class="muted">Enter your email and password.</p>
+    <section class="auth-panel">
+      <div class="auth-card">
+        <h2>Sign in</h2>
+        <p class="muted">Enter your email and password.</p>
 
-      <form id="signin-form" class="auth-form">
-        <div class="field">
-          <label for="signin-email">Email</label>
-          <input
-            id="signin-email"
-            name="email"
-            type="email"
-            autocomplete="email"
-            required
-          />
-        </div>
+        <form id="signin-form" class="auth-form">
+          <div class="field">
+            <label for="signin-email">Email</label>
+            <input
+              id="signin-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+            />
+          </div>
 
-        <div class="field">
-          <label for="signin-password">Password</label>
-          <input
-            id="signin-password"
-            name="password"
-            type="password"
-            autocomplete="current-password"
-            required
-          />
-        </div>
+          <div class="field">
+            <label for="signin-password">Password</label>
+            <input
+              id="signin-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
 
-        <button id="signin-submit" class="button primary" type="submit">
-          Sign in
-        </button>
+          <button id="signin-submit" class="button primary auth-submit" type="submit">
+            Sign in
+          </button>
 
-        <p id="signin-status" class="status-text" role="status" aria-live="polite"></p>
-      </form>
+          <p id="signin-status" class="status-text" role="status" aria-live="polite"></p>
+        </form>
 
-      <p class="auth-switch">
-        New to ChemVibe? <a href="signup.html">Create account</a>
-      </p>
-      <p class="auth-back">
-        <a href="index.html">← Back to library</a>
-      </p>
+        <p class="auth-switch">
+          New to ChemVibe? <a href="signup.html">Create account</a>
+        </p>
+        <p class="auth-back">
+          <a href="index.html">← Back to library</a>
+        </p>
+      </div>
     </section>
   </main>
 
