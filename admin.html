@@ -118,18 +118,263 @@
           </form>
         </article>
       </div>
+
+      <div class="section" style="margin-top: 40px;">
+        <div class="section-heading">
+          <div>
+            <h2>Manage published content</h2>
+            <p>Edit or delete items stored in Firestore across Library, Live Classes, Blog, and Notifications.</p>
+          </div>
+          <button class="button secondary" id="refresh-content-btn" type="button">Refresh list</button>
+        </div>
+
+        <div class="panel form-panel" id="edit-panel" hidden>
+          <span class="tag">EDITING ITEM</span>
+          <h3 id="edit-panel-title" style="margin-top: 12px;">Update entry</h3>
+          <form id="edit-item-form">
+            <div id="edit-fields"></div>
+            <div class="button-row" style="margin-top: 16px;">
+              <button class="button primary" type="submit">Save changes</button>
+              <button class="button secondary" id="cancel-edit-btn" type="button">Cancel</button>
+            </div>
+            <p class="status" id="edit-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <h3 style="margin-top: 24px;">Published study resources</h3>
+        <div class="card-grid" id="manage-resources"></div>
+
+        <h3 style="margin-top: 28px;">Scheduled live classes</h3>
+        <div class="card-grid" id="manage-classes"></div>
+
+        <h3 style="margin-top: 28px;">Published blog posts</h3>
+        <div class="card-grid" id="manage-posts"></div>
+
+        <h3 style="margin-top: 28px;">Published notifications</h3>
+        <div class="card-grid" id="manage-notifications"></div>
+      </div>
     </section>
   </main>
 
   <footer class="footer">ChemVibe admin portal — authorized access only.</footer>
 
   <script type="module">
-    import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      collection,
+      addDoc,
+      getDocs,
+      doc,
+      updateDoc,
+      deleteDoc,
+      orderBy,
+      query,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { configured, db, observeAuth, isAdmin } from "./firebase.js";
 
     const controls = document.getElementById("admin-controls");
     const denied = document.getElementById("admin-denied");
     const deniedReason = document.getElementById("admin-denied-reason");
+    const editPanel = document.getElementById("edit-panel");
+    const editFieldsContainer = document.getElementById("edit-fields");
+    const editStatus = document.getElementById("edit-status");
+
+    let activeEdit = null;
+
+    const SCHEMAS = {
+      resources: {
+        label: "Study Resource",
+        containerId: "manage-resources",
+        emptyText: "No published resources in Firestore yet.",
+        badge: (d) => (d.type || "RESOURCE").toUpperCase(),
+        heading: (d) => d.title || "Untitled resource",
+        meta: (d) => `${d.price || "Free"} • ${d.link || ""}`,
+        fields: [
+          { key: "title", label: "Resource title", type: "text", required: true },
+          { key: "type", label: "Resource type", type: "text", required: true },
+          { key: "price", label: "Price label", type: "text", required: true },
+          { key: "link", label: "PDF / File link", type: "url", required: true }
+        ]
+      },
+      classes: {
+        label: "Live Class",
+        containerId: "manage-classes",
+        emptyText: "No scheduled classes in Firestore yet.",
+        badge: () => "LIVE SESSION",
+        heading: (d) => d.topic || "Chemistry Session",
+        meta: (d) => `${d.time || "Schedule TBA"} • ${d.link || ""}`,
+        fields: [
+          { key: "topic", label: "Session topic", type: "text", required: true },
+          { key: "time", label: "Date & time", type: "text", required: true },
+          { key: "link", label: "Meeting URL", type: "url", required: true }
+        ]
+      },
+      posts: {
+        label: "Blog Post",
+        containerId: "manage-posts",
+        emptyText: "No published blog posts in Firestore yet.",
+        badge: (d) => (d.tag || "ARTICLE").toUpperCase(),
+        heading: (d) => d.title || "Untitled article",
+        meta: (d) => d.summary || "",
+        fields: [
+          { key: "tag", label: "Topic tag", type: "text", required: true },
+          { key: "title", label: "Article title", type: "text", required: true },
+          { key: "summary", label: "Article summary", type: "textarea", required: true }
+        ]
+      },
+      notifications: {
+        label: "Notification",
+        containerId: "manage-notifications",
+        emptyText: "No published notifications in Firestore yet.",
+        badge: (d) => (d.tag || "UPDATE").toUpperCase(),
+        heading: (d) => d.title || "Update",
+        meta: (d) => d.message || "",
+        fields: [
+          { key: "tag", label: "Update badge", type: "text", required: true },
+          { key: "title", label: "Notification title", type: "text", required: true },
+          { key: "message", label: "Message", type: "textarea", required: true }
+        ]
+      }
+    };
+
+    function openEditor(colName, id, data) {
+      const schema = SCHEMAS[colName];
+      activeEdit = { colName, id };
+      editStatus.textContent = "";
+      document.getElementById("edit-panel-title").textContent = `Edit ${schema.label}: ${schema.heading(data)}`;
+      editFieldsContainer.innerHTML = "";
+
+      schema.fields.forEach((f) => {
+        const label = document.createElement("label");
+        label.className = "field-label";
+        label.textContent = f.label;
+
+        const input = document.createElement(f.type === "textarea" ? "textarea" : "input");
+        input.className = f.type === "textarea" ? "field textarea-field" : "field";
+        if (f.type !== "textarea") input.type = f.type;
+        input.name = f.key;
+        input.required = Boolean(f.required);
+        input.value = data[f.key] || "";
+
+        label.appendChild(input);
+        editFieldsContainer.appendChild(label);
+      });
+
+      editPanel.hidden = false;
+      editPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    document.getElementById("cancel-edit-btn")?.addEventListener("click", () => {
+      activeEdit = null;
+      editPanel.hidden = true;
+      editStatus.textContent = "";
+    });
+
+    document.getElementById("edit-item-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeEdit || !db) return;
+      editStatus.textContent = "Saving changes…";
+      const schema = SCHEMAS[activeEdit.colName];
+      const updates = {};
+      schema.fields.forEach((f) => {
+        const el = editFieldsContainer.querySelector(`[name="${f.key}"]`);
+        updates[f.key] = (el?.value || "").trim();
+      });
+
+      try {
+        await updateDoc(doc(db, activeEdit.colName, activeEdit.id), {
+          ...updates,
+          updatedAt: serverTimestamp()
+        });
+        editStatus.textContent = "Changes saved.";
+        editPanel.hidden = true;
+        activeEdit = null;
+        await loadCollectionManager(schema.colName || activeEdit?.colName);
+        await loadAllManagedContent();
+      } catch (err) {
+        console.error(err);
+        editStatus.textContent = `Error updating item: ${err.message}`;
+      }
+    });
+
+    async function loadCollectionManager(colName) {
+      const schema = SCHEMAS[colName];
+      const container = document.getElementById(schema.containerId);
+      if (!container || !db) return;
+
+      container.innerHTML = `<p class="muted">Loading ${schema.label.toLowerCase()}s…</p>`;
+      try {
+        const snap = await getDocs(query(collection(db, colName), orderBy("createdAt", "desc")));
+        container.innerHTML = "";
+        if (snap.empty) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.style.gridColumn = "1 / -1";
+          empty.textContent = schema.emptyText;
+          container.appendChild(empty);
+          return;
+        }
+
+        snap.forEach((docSnap) => {
+          const item = docSnap.data();
+          const card = document.createElement("article");
+          card.className = "card resource-card";
+
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = schema.badge(item);
+
+          const h3 = document.createElement("h3");
+          h3.textContent = schema.heading(item);
+
+          const p = document.createElement("p");
+          p.textContent = schema.meta(item);
+
+          const actions = document.createElement("div");
+          actions.className = "button-row";
+          actions.style.marginTop = "auto";
+          actions.style.paddingTop = "14px";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "button secondary";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () => openEditor(colName, docSnap.id, item));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "button danger";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", async () => {
+            if (!confirm(`Delete this ${schema.label.toLowerCase()}?`)) return;
+            try {
+              await deleteDoc(doc(db, colName, docSnap.id));
+              if (activeEdit && activeEdit.colName === colName && activeEdit.id === docSnap.id) {
+                activeEdit = null;
+                editPanel.hidden = true;
+              }
+              await loadCollectionManager(colName);
+            } catch (err) {
+              console.error(err);
+              alert(`Error deleting item: ${err.message}`);
+            }
+          });
+
+          actions.append(editBtn, delBtn);
+          card.append(tag, h3, p, actions);
+          container.appendChild(card);
+        });
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = `<p class="muted">Could not load ${schema.label.toLowerCase()}s: ${err.message}</p>`;
+      }
+    }
+
+    async function loadAllManagedContent() {
+      await Promise.all(Object.keys(SCHEMAS).map((colName) => loadCollectionManager(colName)));
+    }
+
+    document.getElementById("refresh-content-btn")?.addEventListener("click", loadAllManagedContent);
 
     if (!configured) {
       controls.hidden = true;
@@ -140,7 +385,9 @@
         const authorized = isAdmin(user);
         controls.hidden = !authorized;
         denied.hidden = authorized;
-        if (!authorized) {
+        if (authorized) {
+          loadAllManagedContent();
+        } else {
           deniedReason.textContent = user
             ? `Signed in as ${user.email}. Only muhumuzatrevormbabazi@gmail.com has admin access.`
             : "You must sign in with muhumuzatrevormbabazi@gmail.com to access the admin dashboard.";
@@ -162,6 +409,7 @@
         });
         status.textContent = "Study resource published to Firestore.";
         e.target.reset();
+        await loadCollectionManager("resources");
       } catch (err) {
         console.error(err);
         status.textContent = `Error saving resource: ${err.message}`;
@@ -181,6 +429,7 @@
         });
         status.textContent = "Live class scheduled in Firestore.";
         e.target.reset();
+        await loadCollectionManager("classes");
       } catch (err) {
         console.error(err);
         status.textContent = `Error scheduling class: ${err.message}`;
@@ -200,6 +449,7 @@
         });
         status.textContent = "Blog post published to Firestore.";
         e.target.reset();
+        await loadCollectionManager("posts");
       } catch (err) {
         console.error(err);
         status.textContent = `Error publishing blog post: ${err.message}`;
@@ -219,6 +469,7 @@
         });
         status.textContent = "Notification published to Firestore.";
         e.target.reset();
+        await loadCollectionManager("notifications");
       } catch (err) {
         console.error(err);
         status.textContent = `Error publishing notification: ${err.message}`;
