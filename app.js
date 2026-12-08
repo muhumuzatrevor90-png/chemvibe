@@ -1,10 +1,12 @@
+import { collection, getDocs, orderBy, query } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   configured,
-  auth,
+  db,
   createAccount,
   signIn,
   signOutCurrentUser,
-  observeAuth
+  observeAuth,
+  isAdmin
 } from "./firebase.js";
 
 const byId = (id) => document.getElementById(id);
@@ -15,9 +17,81 @@ function initMenu() {
   });
 }
 
-function initLibrary() {
+function initAuthNav() {
+  const nav = byId("main-nav");
+  if (!nav) return;
+
+  let adminLink = nav.querySelector('a[href="admin.html"]');
+  const authLink = byId("nav-auth-link") || nav.querySelector(".nav-button");
+
+  observeAuth((user) => {
+    if (adminLink) {
+      adminLink.hidden = !isAdmin(user);
+    }
+    if (authLink) {
+      if (user) {
+        authLink.textContent = "Profile";
+        authLink.href = "profile.html";
+      } else {
+        authLink.textContent = "Sign in";
+        authLink.href = "signin.html";
+      }
+    }
+  });
+}
+
+async function loadFirestoreResources(listEl) {
+  if (!configured || !db || !listEl) return null;
+  try {
+    const snap = await getDocs(query(collection(db, "resources"), orderBy("createdAt", "desc")));
+    if (snap.empty) return null;
+    snap.forEach((doc) => {
+      const item = doc.data();
+      const card = document.createElement("article");
+      card.className = "card resource-card";
+      card.dataset.type = item.type || "Notes";
+      card.dataset.search = `${item.title || ""} ${item.type || ""} ${item.price || ""}`.toLowerCase();
+
+      const meta = document.createElement("div");
+      meta.className = "card-meta";
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = (item.type || "RESOURCE").toUpperCase();
+      const price = document.createElement("span");
+      price.className = "price";
+      price.textContent = item.price || "Free";
+      meta.append(tag, price);
+
+      const h3 = document.createElement("h3");
+      h3.textContent = item.title || "Untitled resource";
+
+      const p = document.createElement("p");
+      p.textContent = item.link ? `Resource link: ${item.link}` : "Study material";
+
+      const linkBtn = document.createElement("a");
+      linkBtn.className = "button secondary";
+      linkBtn.href = item.link || "#library";
+      linkBtn.target = "_blank";
+      linkBtn.rel = "noopener noreferrer";
+      linkBtn.textContent = "Open resource";
+      linkBtn.style.marginTop = "auto";
+
+      card.append(meta, h3, p, linkBtn);
+      listEl.prepend(card);
+    });
+    return true;
+  } catch (err) {
+    console.warn("Could not load Firestore resources:", err);
+    return null;
+  }
+}
+
+async function initLibrary() {
   const search = byId("resource-search");
   if (!search) return;
+  const listEl = byId("resource-list");
+  await loadFirestoreResources(listEl);
+
   const cards = [...document.querySelectorAll(".resource-card")];
   const count = byId("resource-count");
   const empty = byId("resource-empty");
@@ -52,6 +126,45 @@ function initLibrary() {
   render();
 }
 
+async function initClasses() {
+  const container = byId("classes-list");
+  if (!container || !configured || !db) return;
+  try {
+    const snap = await getDocs(query(collection(db, "classes"), orderBy("createdAt", "desc")));
+    if (snap.empty) return;
+    container.innerHTML = "";
+    container.className = "card-grid";
+    snap.forEach((doc) => {
+      const item = doc.data();
+      const card = document.createElement("article");
+      card.className = "card resource-card";
+
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = "LIVE SESSION";
+
+      const h3 = document.createElement("h3");
+      h3.textContent = item.topic || "Chemistry Session";
+
+      const p = document.createElement("p");
+      p.textContent = item.time || "Schedule TBA";
+
+      const link = document.createElement("a");
+      link.className = "button primary";
+      link.href = item.link || "#";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Join class";
+      link.style.marginTop = "auto";
+
+      card.append(tag, h3, p, link);
+      container.appendChild(card);
+    });
+  } catch (err) {
+    console.warn("Could not load Firestore classes:", err);
+  }
+}
+
 function initBlog() {
   const search = byId("blog-search");
   if (!search) return;
@@ -78,8 +191,8 @@ function initAuthForms() {
     submit.disabled = true;
     status.textContent = "Signing in…";
     try {
-      await signIn(byId("signin-email").value.trim(), byId("signin-password").value);
-      location.href = "profile.html";
+      const cred = await signIn(byId("signin-email").value.trim(), byId("signin-password").value);
+      location.href = isAdmin(cred.user) ? "admin.html" : "profile.html";
     } catch (error) {
       console.error(error);
       status.textContent = error.code === "auth/invalid-credential" ? "Email or password is incorrect." : "Sign-in failed. Check Firebase Authentication setup.";
@@ -97,8 +210,8 @@ function initAuthForms() {
     submit.disabled = true;
     status.textContent = "Creating account…";
     try {
-      await createAccount(byId("signup-email").value.trim(), password, byId("signup-name").value.trim());
-      location.href = "profile.html";
+      const cred = await createAccount(byId("signup-email").value.trim(), password, byId("signup-name").value.trim());
+      location.href = isAdmin(cred.user) ? "admin.html" : "profile.html";
     } catch (error) {
       console.error(error);
       status.textContent = error.code === "auth/email-already-in-use" ? "That email already has an account." : "Sign-up failed. Check Firebase Authentication setup.";
@@ -115,7 +228,9 @@ function initProfile() {
     return;
   }
   observeAuth((user) => {
-    status.textContent = user ? `Signed in as ${user.displayName || "ChemVibe student"}.` : "Not signed in.";
+    status.textContent = user
+      ? `Signed in as ${user.displayName || "ChemVibe student"}${isAdmin(user) ? " (Admin)" : ""}.`
+      : "Not signed in.";
     email.textContent = user?.email || "";
   });
   byId("signout-button")?.addEventListener("click", async () => {
@@ -125,7 +240,9 @@ function initProfile() {
 }
 
 initMenu();
+initAuthNav();
 initLibrary();
+initClasses();
 initBlog();
 initAuthForms();
 initProfile();
