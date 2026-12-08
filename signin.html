@@ -1,80 +1,158 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>Sign in — ChemVibe</title>
-  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Main website stylesheet -->
+  <link rel="stylesheet" href="./styles.css" />
 </head>
+
 <body class="auth-page">
+
   <header id="site-header" class="site-header">
-    <a class="brand" href="index.html">ChemVibe</a>
-    <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle navigation">
+    <a class="brand" href="index.html">
+      <span class="logo-mark" aria-hidden="true">
+        <span></span>
+        <i></i>
+        <b></b>
+      </span>
+      <span>ChemVibe</span>
+    </a>
+
+    <button
+      id="menu-toggle"
+      class="menu-toggle"
+      type="button"
+      aria-label="Toggle navigation"
+    >
       Menu
     </button>
+
     <nav id="main-nav" class="main-nav">
       <a href="index.html">Library</a>
       <a href="classes.html">Classes</a>
       <a href="blog.html">Blog</a>
       <a href="notifications.html">Updates</a>
       <a href="admin.html" hidden>Admin</a>
-      <a id="nav-auth-link" class="nav-button" href="signin.html">Sign in</a>
+      <a id="nav-auth-link" class="nav-button" href="signin.html">
+        Sign in
+      </a>
     </nav>
   </header>
 
   <main class="auth-layout">
+
+    <!-- LEFT SIDE: WELCOME SECTION -->
     <section class="auth-hero">
-      <p class="eyebrow">YOUR CHEMISTRY STUDY SPACE</p>
-      <h1>Welcome back to <span class="accent">ChemVibe.</span></h1>
-      <p>Sign in to access your study profile and student space.</p>
-      <p class="auth-credit">Independent student project</p>
+
+      <p class="eyebrow">
+        YOUR CHEMISTRY STUDY SPACE
+      </p>
+
+      <h1>
+        Welcome back to
+        <span class="accent">ChemVibe.</span>
+      </h1>
+
+      <p class="auth-description">
+        Sign in to access your study profile and student space.
+      </p>
+
+      <p class="auth-credit">
+        Independent student project
+      </p>
+
     </section>
 
+
+    <!-- RIGHT SIDE: SIGN IN FORM -->
     <section class="auth-panel">
+
       <div class="auth-card">
+
         <h2>Sign in</h2>
-        <p class="muted">Enter your email and password.</p>
+
+        <p class="muted">
+          Enter your email and password.
+        </p>
 
         <form id="signin-form" class="auth-form">
+
           <div class="field">
-            <label for="signin-email">Email</label>
+
+            <label for="signin-email">
+              Email
+            </label>
+
             <input
               id="signin-email"
               name="email"
               type="email"
+              placeholder="Enter your email address"
               autocomplete="email"
               required
             />
+
           </div>
 
+
           <div class="field">
-            <label for="signin-password">Password</label>
+
+            <label for="signin-password">
+              Password
+            </label>
+
             <input
               id="signin-password"
               name="password"
               type="password"
+              placeholder="Enter your password"
               autocomplete="current-password"
               required
             />
+
           </div>
 
-          <button id="signin-submit" class="button primary auth-submit" type="submit">
+
+          <button
+            id="signin-submit"
+            class="button primary auth-submit"
+            type="submit"
+          >
             Sign in
           </button>
 
-          <p id="signin-status" class="status-text" role="status" aria-live="polite"></p>
+          <p
+            id="signin-status"
+            class="status-text"
+            role="status"
+            aria-live="polite"
+          ></p>
+
         </form>
 
+
         <p class="auth-switch">
-          New to ChemVibe? <a href="signup.html">Create account</a>
+          New to ChemVibe?
+          <a href="signup.html">Create account</a>
         </p>
+
         <p class="auth-back">
           <a href="index.html">← Back to library</a>
         </p>
+
       </div>
+
     </section>
+
   </main>
 
-  <script type="module" src="app.js"></script>
+  <!-- KEEP YOUR EXISTING JAVASCRIPT AND FIREBASE INTEGRATION -->
+  <script type="module" src="./app.js"></script>
+
 </body>
 </html>
