@@ -1,4 +1,12 @@
-import { collection, getDocs, orderBy, query } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+  collection,
+  addDoc,
+  getDocs,
+  orderBy,
+  query,
+  where,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   configured,
   db,
@@ -283,6 +291,108 @@ function initAuthForms() {
   });
 }
 
+async function loadStudentMessages(uid) {
+  const listEl = byId("student-messages-list");
+  if (!listEl || !db || !uid) return;
+  listEl.innerHTML = `<p class="muted">Loading your messages…</p>`;
+  try {
+    const snap = await getDocs(
+      query(collection(db, "messages"), where("studentUid", "==", uid), orderBy("createdAt", "desc"))
+    );
+    listEl.innerHTML = "";
+    if (snap.empty) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.style.gridColumn = "1 / -1";
+      empty.textContent = "You have not sent any messages yet.";
+      listEl.appendChild(empty);
+      return;
+    }
+
+    snap.forEach((docSnap) => {
+      const item = docSnap.data();
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = item.reply ? "REPLIED" : "SENT";
+
+      const h3 = document.createElement("h3");
+      h3.textContent = item.subject || "Message";
+
+      const p = document.createElement("p");
+      p.textContent = item.message || "";
+
+      const replyEl = document.createElement("p");
+      replyEl.style.marginTop = "10px";
+      replyEl.textContent = item.reply ? `Admin reply: ${item.reply}` : "Awaiting admin reply.";
+
+      card.append(tag, h3, p, replyEl);
+      listEl.appendChild(card);
+    });
+  } catch (err) {
+    console.warn("Could not load student messages:", err);
+    listEl.innerHTML = `<p class="muted">Could not load your messages right now.</p>`;
+  }
+}
+
+function initStudentMessaging() {
+  const form = byId("student-message-form");
+  const authNote = byId("message-auth-note");
+  const submitBtn = byId("msg-submit");
+  const statusEl = byId("message-status");
+  const listEl = byId("student-messages-list");
+  if (!form) return;
+
+  let currentUser = null;
+
+  observeAuth((user) => {
+    currentUser = user;
+    if (!configured || !user) {
+      if (submitBtn) submitBtn.disabled = true;
+      if (authNote) authNote.hidden = false;
+      if (listEl) {
+        listEl.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Sign in to view your sent messages and admin replies.</div>`;
+      }
+      return;
+    }
+    if (submitBtn) submitBtn.disabled = false;
+    if (authNote) authNote.hidden = true;
+    loadStudentMessages(user.uid);
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!configured || !db || !currentUser) {
+      if (statusEl) statusEl.textContent = "Please sign in first to send a message.";
+      return;
+    }
+    if (submitBtn) submitBtn.disabled = true;
+    if (statusEl) statusEl.textContent = "Sending message…";
+
+    try {
+      await addDoc(collection(db, "messages"), {
+        studentUid: currentUser.uid,
+        studentName: currentUser.displayName || "ChemVibe student",
+        studentEmail: currentUser.email || "",
+        subject: byId("msg-subject").value.trim(),
+        message: byId("msg-body").value.trim(),
+        reply: "",
+        createdAt: serverTimestamp()
+      });
+      form.reset();
+      if (statusEl) statusEl.textContent = "Message sent to the administrator.";
+      await loadStudentMessages(currentUser.uid);
+    } catch (err) {
+      console.error(err);
+      if (statusEl) statusEl.textContent = `Could not send message: ${err.message}`;
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+}
+
 function initProfile() {
   if (!byId("profile-status")) return;
   const status = byId("profile-status");
@@ -311,3 +421,4 @@ initBlog();
 initNotifications();
 initAuthForms();
 initProfile();
+initStudentMessaging();
