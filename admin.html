@@ -1,3 +1,5 @@
+2. `admin.html`
+```html
 <!doctype html>
 <html lang="en">
 <head>
@@ -122,11 +124,31 @@
       <div class="section" style="margin-top: 40px;">
         <div class="section-heading">
           <div>
-            <h2>Student messages inbox</h2>
-            <p>Read messages from students, save replies, or delete resolved threads.</p>
+            <h2>Student messages inbox &amp; direct send</h2>
+            <p>Updates live: send messages to a student or all students, reply to threads, or delete messages.</p>
           </div>
-          <button class="button secondary" id="refresh-messages-btn" type="button">Refresh inbox</button>
         </div>
+
+        <div class="panel form-panel" style="margin-top: 0;">
+          <span class="tag">SEND TO STUDENT</span>
+          <h3 style="margin-top: 12px;">Send a message to students</h3>
+          <form id="admin-send-form">
+            <label class="field-label" for="admin-recipient">Recipient
+              <select class="field" id="admin-recipient" required>
+                <option value="ALL">All students (Broadcast)</option>
+              </select>
+            </label>
+            <label class="field-label" for="admin-msg-subject">Subject
+              <input class="field" id="admin-msg-subject" type="text" placeholder="e.g., Lab Reminder or Study Tip" required>
+            </label>
+            <label class="field-label" for="admin-msg-body">Message
+              <textarea class="field textarea-field" id="admin-msg-body" placeholder="Write your message to students..." required></textarea>
+            </label>
+            <button class="button primary" type="submit">Send message</button>
+            <p class="status" id="admin-send-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
         <div class="card-grid" id="manage-messages"></div>
         <p class="status" id="inbox-status" role="status" aria-live="polite"></p>
       </div>
@@ -180,6 +202,7 @@
       deleteDoc,
       orderBy,
       query,
+      onSnapshot,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { configured, db, observeAuth, isAdmin } from "./firebase.js";
@@ -193,6 +216,7 @@
     const inboxStatus = document.getElementById("inbox-status");
 
     let activeEdit = null;
+    let unsubscribeMessages = null;
 
     const SCHEMAS = {
       resources: {
@@ -250,101 +274,181 @@
       }
     };
 
-    async function loadMessagesInbox() {
-      const container = document.getElementById("manage-messages");
-      if (!container || !db) return;
-      container.innerHTML = `<p class="muted">Loading student messages…</p>`;
-      try {
-        const snap = await getDocs(query(collection(db, "messages"), orderBy("createdAt", "desc")));
-        container.innerHTML = "";
-        if (snap.empty) {
-          const empty = document.createElement("div");
-          empty.className = "empty-state";
-          empty.style.gridColumn = "1 / -1";
-          empty.textContent = "No student messages yet.";
-          container.appendChild(empty);
-          return;
+    function syncRecipientOptions(docs) {
+      const select = document.getElementById("admin-recipient");
+      if (!select) return;
+      const prevValue = select.value;
+      const seen = new Map();
+
+      docs.forEach((d) => {
+        if (d.senderRole !== "admin" && d.studentUid) {
+          const label = `${d.studentName || "Student"} (${d.studentEmail || d.studentUid})`;
+          seen.set(d.studentUid, label);
         }
+      });
 
-        snap.forEach((docSnap) => {
-          const item = docSnap.data();
-          const card = document.createElement("article");
-          card.className = "card resource-card";
+      select.innerHTML = `<option value="ALL">All students (Broadcast)</option>`;
+      seen.forEach((label, uid) => {
+        const opt = document.createElement("option");
+        opt.value = uid;
+        opt.textContent = label;
+        select.appendChild(opt);
+      });
 
-          const tag = document.createElement("span");
-          tag.className = "tag";
-          tag.textContent = item.reply ? "REPLIED" : "NEW MESSAGE";
-
-          const h3 = document.createElement("h3");
-          h3.textContent = item.subject || "Student Message";
-
-          const sender = document.createElement("p");
-          sender.textContent = `From: ${item.studentName || "Student"} (${item.studentEmail || ""})`;
-
-          const body = document.createElement("p");
-          body.style.marginTop = "8px";
-          body.textContent = item.message || "";
-
-          const replyLabel = document.createElement("label");
-          replyLabel.className = "field-label";
-          replyLabel.style.width = "100%";
-          replyLabel.textContent = "Admin reply";
-
-          const replyBox = document.createElement("textarea");
-          replyBox.className = "field textarea-field";
-          replyBox.placeholder = "Write a reply to this student...";
-          replyBox.value = item.reply || "";
-          replyLabel.appendChild(replyBox);
-
-          const actions = document.createElement("div");
-          actions.className = "button-row";
-          actions.style.marginTop = "auto";
-          actions.style.paddingTop = "12px";
-
-          const saveReplyBtn = document.createElement("button");
-          saveReplyBtn.type = "button";
-          saveReplyBtn.className = "button primary";
-          saveReplyBtn.textContent = "Save reply";
-          saveReplyBtn.addEventListener("click", async () => {
-            inboxStatus.textContent = "Saving reply…";
-            try {
-              await updateDoc(doc(db, "messages", docSnap.id), {
-                reply: replyBox.value.trim(),
-                repliedAt: serverTimestamp()
-              });
-              inboxStatus.textContent = "Reply saved.";
-              await loadMessagesInbox();
-            } catch (err) {
-              console.error(err);
-              inboxStatus.textContent = `Error saving reply: ${err.message}`;
-            }
-          });
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "button danger";
-          delBtn.textContent = "Delete";
-          delBtn.addEventListener("click", async () => {
-            if (!confirm("Delete this student message?")) return;
-            try {
-              await deleteDoc(doc(db, "messages", docSnap.id));
-              inboxStatus.textContent = "Message deleted.";
-              await loadMessagesInbox();
-            } catch (err) {
-              console.error(err);
-              inboxStatus.textContent = `Error deleting message: ${err.message}`;
-            }
-          });
-
-          actions.append(saveReplyBtn, delBtn);
-          card.append(tag, h3, sender, body, replyLabel, actions);
-          container.appendChild(card);
-        });
-      } catch (err) {
-        console.error(err);
-        container.innerHTML = `<p class="muted">Could not load messages: ${err.message}</p>`;
+      if ([...select.options].some((o) => o.value === prevValue)) {
+        select.value = prevValue;
       }
     }
+
+    function listenMessagesInbox() {
+      const container = document.getElementById("manage-messages");
+      if (!container || !db) return;
+      if (unsubscribeMessages) unsubscribeMessages();
+
+      const q = query(collection(db, "messages"), orderBy("createdAt", "desc"));
+      unsubscribeMessages = onSnapshot(
+        q,
+        (snap) => {
+          const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          syncRecipientOptions(items);
+
+          container.innerHTML = "";
+          if (items.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            empty.style.gridColumn = "1 / -1";
+            empty.textContent = "No student messages yet.";
+            container.appendChild(empty);
+            return;
+          }
+
+          items.forEach((item) => {
+            const card = document.createElement("article");
+            card.className = "card resource-card";
+
+            const tag = document.createElement("span");
+            tag.className = "tag";
+            if (item.senderRole === "admin") {
+              tag.textContent = item.recipientUid === "ALL" ? "ADMIN BROADCAST" : "SENT BY ADMIN";
+            } else {
+              tag.textContent = item.reply ? "REPLIED" : "NEW MESSAGE";
+            }
+
+            const h3 = document.createElement("h3");
+            h3.textContent = item.subject || "Message";
+
+            const metaLine = document.createElement("p");
+            if (item.senderRole === "admin") {
+              metaLine.textContent =
+                item.recipientUid === "ALL"
+                  ? "To: All students"
+                  : `To: ${item.recipientLabel || item.recipientUid}`;
+            } else {
+              metaLine.textContent = `From: ${item.studentName || "Student"} (${item.studentEmail || ""})`;
+            }
+
+            const body = document.createElement("p");
+            body.style.marginTop = "8px";
+            body.textContent = item.message || "";
+
+            const actions = document.createElement("div");
+            actions.className = "button-row";
+            actions.style.marginTop = "auto";
+            actions.style.paddingTop = "12px";
+
+            if (item.senderRole !== "admin") {
+              const replyLabel = document.createElement("label");
+              replyLabel.className = "field-label";
+              replyLabel.style.width = "100%";
+              replyLabel.textContent = "Admin reply";
+
+              const replyBox = document.createElement("textarea");
+              replyBox.className = "field textarea-field";
+              replyBox.placeholder = "Write a reply to this student...";
+              replyBox.value = item.reply || "";
+              replyLabel.appendChild(replyBox);
+
+              const saveReplyBtn = document.createElement("button");
+              saveReplyBtn.type = "button";
+              saveReplyBtn.className = "button primary";
+              saveReplyBtn.textContent = "Save reply";
+              saveReplyBtn.addEventListener("click", async () => {
+                inboxStatus.textContent = "Saving reply…";
+                try {
+                  await updateDoc(doc(db, "messages", item.id), {
+                    reply: replyBox.value.trim(),
+                    repliedAt: serverTimestamp()
+                  });
+                  inboxStatus.textContent = "Reply saved.";
+                } catch (err) {
+                  console.error(err);
+                  inboxStatus.textContent = `Error saving reply: ${err.message}`;
+                }
+              });
+
+              card.append(tag, h3, metaLine, body, replyLabel);
+              actions.appendChild(saveReplyBtn);
+            } else {
+              card.append(tag, h3, metaLine, body);
+            }
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "button danger";
+            delBtn.textContent = "Delete";
+            delBtn.addEventListener("click", async () => {
+              if (!confirm("Delete this message?")) return;
+              try {
+                await deleteDoc(doc(db, "messages", item.id));
+                inboxStatus.textContent = "Message deleted.";
+              } catch (err) {
+                console.error(err);
+                inboxStatus.textContent = `Error deleting message: ${err.message}`;
+              }
+            });
+
+            actions.appendChild(delBtn);
+            card.appendChild(actions);
+            container.appendChild(card);
+          });
+        },
+        (err) => {
+          console.error(err);
+          container.innerHTML = `<p class="muted">Could not load messages: ${err.message}</p>`;
+        }
+      );
+    }
+
+    document.getElementById("admin-send-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const sendStatus = document.getElementById("admin-send-status");
+      const recipientSelect = document.getElementById("admin-recipient");
+      const recipientUid = recipientSelect.value;
+      const recipientLabel =
+        recipientUid === "ALL"
+          ? "All students"
+          : recipientSelect.options[recipientSelect.selectedIndex]?.textContent || recipientUid;
+
+      sendStatus.textContent = "Sending message…";
+      try {
+        await addDoc(collection(db, "messages"), {
+          senderRole: "admin",
+          senderEmail: "muhumuzatrevormbabazi@gmail.com",
+          recipientUid,
+          recipientLabel,
+          studentUid: recipientUid === "ALL" ? "" : recipientUid,
+          subject: document.getElementById("admin-msg-subject").value.trim(),
+          message: document.getElementById("admin-msg-body").value.trim(),
+          reply: "",
+          createdAt: serverTimestamp()
+        });
+        sendStatus.textContent = "Message sent.";
+        e.target.reset();
+      } catch (err) {
+        console.error(err);
+        sendStatus.textContent = `Error sending message: ${err.message}`;
+      }
+    });
 
     function openEditor(colName, id, data) {
       const schema = SCHEMAS[colName];
@@ -480,14 +584,10 @@
     }
 
     async function loadAllManagedContent() {
-      await Promise.all([
-        ...Object.keys(SCHEMAS).map((colName) => loadCollectionManager(colName)),
-        loadMessagesInbox()
-      ]);
+      await Promise.all(Object.keys(SCHEMAS).map((colName) => loadCollectionManager(colName)));
     }
 
     document.getElementById("refresh-content-btn")?.addEventListener("click", loadAllManagedContent);
-    document.getElementById("refresh-messages-btn")?.addEventListener("click", loadMessagesInbox);
 
     if (!configured) {
       controls.hidden = true;
@@ -500,7 +600,12 @@
         denied.hidden = authorized;
         if (authorized) {
           loadAllManagedContent();
+          listenMessagesInbox();
         } else {
+          if (unsubscribeMessages) {
+            unsubscribeMessages();
+            unsubscribeMessages = null;
+          }
           deniedReason.textContent = user
             ? `Signed in as ${user.email}. Only muhumuzatrevormbabazi@gmail.com has admin access.`
             : "You must sign in with muhumuzatrevormbabazi@gmail.com to access the admin dashboard.";
