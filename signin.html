@@ -1,31 +1,77 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sign in — ChemVibe</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="auth-page">
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">ChemVibe</a>
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle navigation">
+      Menu
+    </button>
+    <nav id="main-nav" class="main-nav">
+      <a href="index.html">Library</a>
+      <a href="classes.html">Classes</a>
+      <a href="blog.html">Blog</a>
+      <a href="notifications.html">Updates</a>
+      <a href="admin.html" hidden>Admin</a>
+      <a id="nav-auth-link" class="nav-button" href="signin.html">Sign in</a>
+    </nav>
+  </header>
+
   <main class="auth-layout">
-    <section class="auth-intro">
-      <a class="brand brand-light" href="index.html"><span class="logo-mark"><span></span><i></i><b></b></span>ChemVibe</a>
-      <div><span class="eyebrow">YOUR CHEMISTRY STUDY SPACE</span><h1>Welcome back to<br><span>ChemVibe.</span></h1><p>Sign in to access your study profile and student space.</p></div>
-      <small>Independent student project</small>
+    <section class="auth-hero">
+      <p class="eyebrow">YOUR CHEMISTRY STUDY SPACE</p>
+      <h1>Welcome back to <span class="accent">ChemVibe.</span></h1>
+      <p>Sign in to access your study profile and student space.</p>
     </section>
-    <section class="auth-side">
-      <form class="auth-card" id="signin-form">
-        <h2>Sign in</h2>
-        <p class="muted">Enter your email and password.</p>
-        <label class="field-label">Email<input class="field" id="signin-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-        <label class="field-label">Password<input class="field" id="signin-password" type="password" autocomplete="current-password" required placeholder="Enter your password"></label>
-        <button class="button primary full" id="signin-submit" type="submit">Sign in</button>
-        <p class="status" id="signin-status" role="status" aria-live="polite"></p>
-        <p class="auth-foot">New to ChemVibe? <a href="signup.html">Create account</a></p>
-        <a class="back-link" href="index.html">← Back to library</a>
+
+    <section class="auth-card">
+      <h2>Sign in</h2>
+      <p class="muted">Enter your email and password.</p>
+
+      <form id="signin-form" class="auth-form">
+        <div class="field">
+          <label for="signin-email">Email</label>
+          <input
+            id="signin-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="signin-password">Password</label>
+          <input
+            id="signin-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <button id="signin-submit" class="button primary" type="submit">
+          Sign in
+        </button>
+
+        <p id="signin-status" class="status-text" role="status" aria-live="polite"></p>
       </form>
+
+      <p class="auth-switch">
+        New to ChemVibe? <a href="signup.html">Create account</a>
+      </p>
+      <p class="auth-back">
+        <a href="index.html">← Back to library</a>
+      </p>
     </section>
   </main>
+
   <script type="module" src="app.js"></script>
 </body>
 </html>
