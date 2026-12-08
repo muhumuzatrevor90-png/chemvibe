@@ -21,7 +21,7 @@ function initAuthNav() {
   const nav = byId("main-nav");
   if (!nav) return;
 
-  let adminLink = nav.querySelector('a[href="admin.html"]');
+  const adminLink = nav.querySelector('a[href="admin.html"]');
   const authLink = byId("nav-auth-link") || nav.querySelector(".nav-button");
 
   observeAuth((user) => {
@@ -165,8 +165,41 @@ async function initClasses() {
   }
 }
 
-function initBlog() {
+async function loadFirestorePosts(blogList) {
+  if (!configured || !db || !blogList) return;
+  try {
+    const snap = await getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc")));
+    if (snap.empty) return;
+    snap.forEach((doc) => {
+      const item = doc.data();
+      const article = document.createElement("article");
+      article.className = "card blog-card";
+      article.dataset.search = `${item.tag || ""} ${item.title || ""} ${item.summary || ""}`.toLowerCase();
+
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = (item.tag || "ARTICLE").toUpperCase();
+
+      const h2 = document.createElement("h2");
+      h2.textContent = item.title || "Untitled article";
+
+      const p = document.createElement("p");
+      p.textContent = item.summary || "";
+
+      article.append(tag, h2, p);
+      blogList.prepend(article);
+    });
+  } catch (err) {
+    console.warn("Could not load Firestore blog posts:", err);
+  }
+}
+
+async function initBlog() {
   const search = byId("blog-search");
+  const blogList = byId("blog-list");
+  if (blogList) {
+    await loadFirestorePosts(blogList);
+  }
   if (!search) return;
   const cards = [...document.querySelectorAll(".blog-card")];
   const empty = byId("blog-empty");
@@ -179,6 +212,37 @@ function initBlog() {
     });
     if (empty) empty.hidden = shown > 0;
   });
+}
+
+async function initNotifications() {
+  const listEl = byId("notifications-list");
+  if (!listEl || !configured || !db) return;
+  try {
+    const snap = await getDocs(query(collection(db, "notifications"), orderBy("createdAt", "desc")));
+    if (snap.empty) return;
+    listEl.innerHTML = "";
+    listEl.className = "card-grid";
+    snap.forEach((doc) => {
+      const item = doc.data();
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = (item.tag || "UPDATE").toUpperCase();
+
+      const h3 = document.createElement("h3");
+      h3.textContent = item.title || "Update";
+
+      const p = document.createElement("p");
+      p.textContent = item.message || "";
+
+      card.append(tag, h3, p);
+      listEl.appendChild(card);
+    });
+  } catch (err) {
+    console.warn("Could not load Firestore notifications:", err);
+  }
 }
 
 function initAuthForms() {
@@ -244,5 +308,6 @@ initAuthNav();
 initLibrary();
 initClasses();
 initBlog();
+initNotifications();
 initAuthForms();
 initProfile();
