@@ -1,166 +1,227 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard - ChemVibe</title>
-  <link rel="icon" type="image/png" href="logo.png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard — ChemVibe</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
-    <a href="index.html" class="brand">
-      <img src="logo.png" alt="ChemVibe Logo" class="site-logo">
-      <span>ChemVibe</span>
-    </a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
-    <nav class="nav" id="navMenu">
-      <a href="index.html">Home</a>
-      <a href="library.html">Library</a>
+    <a class="brand" href="index.html"><span class="logo-mark" aria-hidden="true"><span></span><i></i><b></b></span>ChemVibe</a>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
+    <nav class="nav" id="main-nav">
+      <a href="index.html">Library</a>
       <a href="blog.html">Blog</a>
-      <a href="classes.html">Live Classes</a>
-      <a href="about.html">About Us</a>
+      <a href="classes.html">Live classes</a>
+      <a href="notifications.html">Notifications</a>
       <a href="profile.html">Profile</a>
-      <a href="admin.html" id="adminLink" class="active">Admin</a>
-      <a href="signin.html" id="authBtn">Sign In</a>
+      <a href="about.html">About</a>
+      <a class="active" href="admin.html">Admin</a>
+      <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
     </nav>
   </header>
 
   <main class="container">
-    <section class="page-hero">
-      <div>
-        <span class="eyebrow">Restricted Access</span>
-        <h1>ChemVibe Admin Control Panel</h1>
-        <p>Authorized Administrator: Muhumuza Trevor Mbabazi (muhumuzatrevormbabazi@gmail.com)</p>
-      </div>
-      <img src="images/microscope-lab.jpg" alt="Admin lab control and microscopy" class="hero-img">
+    <section class="page-hero compact">
+      <span class="eyebrow">RESTRICTED ACCESS</span>
+      <h1>ChemVibe admin<br><span>control panel.</span></h1>
+      <p>Authorized administrator: Muhumuza Trevor Mbabazi (muhumuzatrevormbabazi@gmail.com).</p>
     </section>
 
-    <div id="adminAccessDenied" class="card" style="display: none;">
-      <div>
-        <span class="tag">Restricted</span>
-        <h2>Access Restricted</h2>
-        <p style="margin-top: 12px;">You must be signed in with the authorized administrator account (muhumuzatrevormbabazi@gmail.com) to publish notes, schedule classes, or manage blog posts.</p>
-      </div>
-      <a href="signin.html" class="button primary" style="margin-top: 20px;">Go to Sign In</a>
-    </div>
-
-    <div id="adminControls" class="grid">
-      <div class="card">
-        <div>
-          <span class="tag">Library Manager</span>
-          <h2>Upload New Study Resource</h2>
-          <form id="resourceForm">
-            <label class="field-label" for="resTitle">Resource Title</label>
-            <input type="text" id="resTitle" class="field" placeholder="e.g., Organic Synthesis Summary" required>
-
-            <label class="field-label" for="resCategory">Category</label>
-            <input type="text" id="resCategory" class="field" placeholder="Organic / Physical / Inorganic" required>
-
-            <label class="field-label" for="resLink">PDF / File Link</label>
-            <input type="url" id="resLink" class="field" placeholder="https://..." required>
-
-            <button type="submit" class="button primary" style="width: 100%; margin-top: 20px;">Publish Resource</button>
-          </form>
+    <section class="section" id="admin-denied" hidden>
+      <div class="panel form-panel">
+        <span class="tag">RESTRICTED</span>
+        <h2 style="margin-top: 14px;">Access restricted</h2>
+        <p class="muted" id="admin-denied-reason">Sign in with muhumuzatrevormbabazi@gmail.com to publish study resources, schedule live classes, write blog posts, or post notifications.</p>
+        <div class="button-row" style="margin-top: 18px;">
+          <a class="button primary" href="signin.html">Sign in</a>
+          <a class="button secondary" href="index.html">Back to library</a>
         </div>
       </div>
+    </section>
 
-      <div class="card">
-        <div>
-          <span class="tag">Live Class Scheduler</span>
-          <h2>Schedule a Live Session</h2>
-          <form id="classForm">
-            <label class="field-label" for="classTopic">Session Topic</label>
-            <input type="text" id="classTopic" class="field" placeholder="e.g., Chemical Equilibrium Q&A" required>
-
-            <label class="field-label" for="classTime">Date &amp; Time</label>
-            <input type="text" id="classTime" class="field" placeholder="e.g., Saturday, 4:00 PM EAT" required>
-
-            <label class="field-label" for="classLink">Meeting URL</label>
-            <input type="url" id="classLink" class="field" placeholder="https://meet.google.com/..." required>
-
-            <button type="submit" class="button primary" style="width: 100%; margin-top: 20px;">Post Class Schedule</button>
+    <section class="section" id="admin-controls" hidden>
+      <div class="card-grid">
+        <article class="card">
+          <span class="tag">LIBRARY MANAGER</span>
+          <h2>Upload new study resource</h2>
+          <form id="resource-form">
+            <label class="field-label" for="res-title">Resource title
+              <input class="field" id="res-title" type="text" placeholder="e.g., Organic Synthesis Summary" required>
+            </label>
+            <label class="field-label" for="res-type">Resource type
+              <input class="field" id="res-type" type="text" placeholder="Notes / Practice / Past paper / Guide" required>
+            </label>
+            <label class="field-label" for="res-price">Price label
+              <input class="field" id="res-price" type="text" placeholder="e.g., UGX 5,000 or Free" required>
+            </label>
+            <label class="field-label" for="res-link">PDF / File link
+              <input class="field" id="res-link" type="url" placeholder="https://..." required>
+            </label>
+            <button class="button primary full" type="submit">Publish resource</button>
+            <p class="status" id="resource-status" role="status" aria-live="polite"></p>
           </form>
-        </div>
+        </article>
+
+        <article class="card">
+          <span class="tag">LIVE CLASS SCHEDULER</span>
+          <h2>Schedule a live session</h2>
+          <form id="class-form">
+            <label class="field-label" for="class-topic">Session topic
+              <input class="field" id="class-topic" type="text" placeholder="e.g., Chemical Equilibrium Q&A" required>
+            </label>
+            <label class="field-label" for="class-time">Date &amp; time
+              <input class="field" id="class-time" type="text" placeholder="e.g., Saturday, 4:00 PM EAT" required>
+            </label>
+            <label class="field-label" for="class-link">Meeting URL
+              <input class="field" id="class-link" type="url" placeholder="https://meet.google.com/..." required>
+            </label>
+            <button class="button primary full" type="submit">Post class schedule</button>
+            <p class="status" id="class-status" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+
+        <article class="card">
+          <span class="tag">BLOG PUBLISHER</span>
+          <h2>Publish a blog article</h2>
+          <form id="blog-form">
+            <label class="field-label" for="blog-tag">Topic tag
+              <input class="field" id="blog-tag" type="text" placeholder="e.g., ORGANIC / PHYSICAL / INORGANIC" required>
+            </label>
+            <label class="field-label" for="blog-title">Article title
+              <input class="field" id="blog-title" type="text" placeholder="e.g., Understanding Reaction Rates" required>
+            </label>
+            <label class="field-label" for="blog-summary">Article summary
+              <textarea class="field textarea-field" id="blog-summary" placeholder="Write a clear explanation for students..." required></textarea>
+            </label>
+            <button class="button primary full" type="submit">Publish blog post</button>
+            <p class="status" id="blog-status" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+
+        <article class="card">
+          <span class="tag">NOTIFICATIONS PUBLISHER</span>
+          <h2>Post a student notification</h2>
+          <form id="notification-form">
+            <label class="field-label" for="notif-tag">Update badge
+              <input class="field" id="notif-tag" type="text" placeholder="e.g., ANNOUNCEMENT / NEW NOTES" required>
+            </label>
+            <label class="field-label" for="notif-title">Notification title
+              <input class="field" id="notif-title" type="text" placeholder="e.g., Weekend Organic Q&A Session" required>
+            </label>
+            <label class="field-label" for="notif-message">Message
+              <textarea class="field textarea-field" id="notif-message" placeholder="Write the update to show on Notifications..." required></textarea>
+            </label>
+            <button class="button primary full" type="submit">Publish notification</button>
+            <p class="status" id="notification-status" role="status" aria-live="polite"></p>
+          </form>
+        </article>
       </div>
-    </div>
+    </section>
   </main>
 
-  <footer class="footer">
-    <div class="footer-container">
-      <div class="footer-col">
-        <h3>ChemVibe</h3>
-        <p>Vibrant chemistry insights, lab experiments, and structured study guides for ambitious students.</p>
-      </div>
-      <div class="footer-col">
-        <h3>Quick Links</h3>
-        <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="library.html">Library</a></li>
-          <li><a href="blog.html">Blog</a></li>
-          <li><a href="classes.html">Live Classes</a></li>
-          <li><a href="about.html">About Us</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h3>Admin Portal</h3>
-        <p>Authorized Administrator: Muhumuza Trevor Mbabazi</p>
-        <a href="admin.html" class="button secondary" style="margin-top: 12px; padding: 10px 18px; font-size: 0.85rem;">Admin Dashboard</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p>&copy; 2026 ChemVibe. All Rights Reserved.</p>
-    </div>
-  </footer>
+  <footer class="footer">ChemVibe admin portal — authorized access only.</footer>
 
   <script type="module">
-    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { auth, db } from "./firebase-config.js";
+    import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { configured, db, observeAuth, isAdmin } from "./firebase.js";
 
-    const ADMIN_EMAIL = "muhumuzatrevormbabazi@gmail.com";
+    const controls = document.getElementById("admin-controls");
+    const denied = document.getElementById("admin-denied");
+    const deniedReason = document.getElementById("admin-denied-reason");
 
-    onAuthStateChanged(auth, (user) => {
-      const controls = document.getElementById("adminControls");
-      const denied = document.getElementById("adminAccessDenied");
-      if (user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-        controls.style.display = "grid";
-        denied.style.display = "none";
-      } else {
-        controls.style.display = "none";
-        denied.style.display = "block";
-      }
-    });
+    if (!configured) {
+      controls.hidden = true;
+      denied.hidden = false;
+      deniedReason.textContent = "Firebase is not configured yet.";
+    } else {
+      observeAuth((user) => {
+        const authorized = isAdmin(user);
+        controls.hidden = !authorized;
+        denied.hidden = authorized;
+        if (!authorized) {
+          deniedReason.textContent = user
+            ? `Signed in as ${user.email}. Only muhumuzatrevormbabazi@gmail.com has admin access.`
+            : "You must sign in with muhumuzatrevormbabazi@gmail.com to access the admin dashboard.";
+        }
+      });
+    }
 
-    document.getElementById("resourceForm").addEventListener("submit", async (e) => {
+    document.getElementById("resource-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const status = document.getElementById("resource-status");
+      status.textContent = "Publishing resource…";
       try {
         await addDoc(collection(db, "resources"), {
-          title: document.getElementById("resTitle").value,
-          category: document.getElementById("resCategory").value,
-          link: document.getElementById("resLink").value,
+          title: document.getElementById("res-title").value.trim(),
+          type: document.getElementById("res-type").value.trim(),
+          price: document.getElementById("res-price").value.trim(),
+          link: document.getElementById("res-link").value.trim(),
           createdAt: serverTimestamp()
         });
-        alert("Study resource published to Firestore!");
+        status.textContent = "Study resource published to Firestore.";
         e.target.reset();
       } catch (err) {
-        alert("Error saving resource: " + err.message);
+        console.error(err);
+        status.textContent = `Error saving resource: ${err.message}`;
       }
     });
 
-    document.getElementById("classForm").addEventListener("submit", async (e) => {
+    document.getElementById("class-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const status = document.getElementById("class-status");
+      status.textContent = "Posting class schedule…";
       try {
         await addDoc(collection(db, "classes"), {
-          topic: document.getElementById("classTopic").value,
-          time: document.getElementById("classTime").value,
-          link: document.getElementById("classLink").value,
+          topic: document.getElementById("class-topic").value.trim(),
+          time: document.getElementById("class-time").value.trim(),
+          link: document.getElementById("class-link").value.trim(),
           createdAt: serverTimestamp()
         });
-        alert("Live class scheduled in Firestore!");
+        status.textContent = "Live class scheduled in Firestore.";
         e.target.reset();
       } catch (err) {
-        alert("Error scheduling class: " + err.message);
+        console.error(err);
+        status.textContent = `Error scheduling class: ${err.message}`;
+      }
+    });
+
+    document.getElementById("blog-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("blog-status");
+      status.textContent = "Publishing blog post…";
+      try {
+        await addDoc(collection(db, "posts"), {
+          tag: document.getElementById("blog-tag").value.trim(),
+          title: document.getElementById("blog-title").value.trim(),
+          summary: document.getElementById("blog-summary").value.trim(),
+          createdAt: serverTimestamp()
+        });
+        status.textContent = "Blog post published to Firestore.";
+        e.target.reset();
+      } catch (err) {
+        console.error(err);
+        status.textContent = `Error publishing blog post: ${err.message}`;
+      }
+    });
+
+    document.getElementById("notification-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("notification-status");
+      status.textContent = "Publishing notification…";
+      try {
+        await addDoc(collection(db, "notifications"), {
+          tag: document.getElementById("notif-tag").value.trim(),
+          title: document.getElementById("notif-title").value.trim(),
+          message: document.getElementById("notif-message").value.trim(),
+          createdAt: serverTimestamp()
+        });
+        status.textContent = "Notification published to Firestore.";
+        e.target.reset();
+      } catch (err) {
+        console.error(err);
+        status.textContent = `Error publishing notification: ${err.message}`;
       }
     });
   </script>
