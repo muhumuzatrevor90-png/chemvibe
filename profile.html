@@ -11,9 +11,9 @@
     <section class="panel form-panel"><h2>Account</h2><p id="profile-status" class="muted">Not signed in.</p><p id="profile-email" class="muted"></p><div class="button-row"><a class="button primary" href="signin.html">Sign in</a><a class="button secondary" href="signup.html">Create account</a><button class="button danger" id="signout-button" type="button">Sign out</button></div></section>
 
     <section class="panel form-panel" id="student-message-panel">
-      <span class="tag">DIRECT MESSAGING</span>
+      <span class="tag">INSTANT MESSAGING</span>
       <h2 style="margin-top: 12px;">Message the administrator</h2>
-      <p class="muted">Send a question or note to Muhumuza Trevor Mbabazi (muhumuzatrevormbabazi@gmail.com) and view replies below.</p>
+      <p class="muted">Send a question or note to Muhumuza Trevor Mbabazi (muhumuzatrevormbabazi@gmail.com) and see messages and replies live.</p>
       <p class="status" id="message-auth-note" hidden>Please sign in to send and track direct messages.</p>
       <form id="student-message-form">
         <label class="field-label" for="msg-subject">Subject
@@ -27,12 +27,117 @@
       </form>
 
       <div style="margin-top: 24px;">
-        <h3>Your sent messages &amp; replies</h3>
+        <h3>Your messages, admin messages &amp; replies</h3>
         <div class="card-grid" id="student-messages-list">
-          <div class="empty-state" style="grid-column: 1 / -1;">Sign in to view your sent messages and admin replies.</div>
+          <div class="empty-state" style="grid-column: 1 / -1;">Sign in to view your messages and admin replies.</div>
         </div>
       </div>
     </section>
   </main><footer class="footer">Keep your account credentials private.</footer><script type="module" src="app.js"></script>
 </body>
 </html>
+```[cite: 7]
+
+---
+
+### 2. `admin.html`
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard — ChemVibe</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="logo-mark" aria-hidden="true"><span></span><i></i><b></b></span>ChemVibe</a>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
+    <nav class="nav" id="main-nav">
+      <a href="index.html">Library</a>
+      <a href="blog.html">Blog</a>
+      <a href="classes.html">Live classes</a>
+      <a href="notifications.html">Notifications</a>
+      <a href="profile.html">Profile</a>
+      <a href="about.html">About</a>
+      <a class="active" href="admin.html">Admin</a>
+      <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="page-hero compact">
+      <span class="eyebrow">RESTRICTED ACCESS</span>
+      <h1>ChemVibe admin<br><span>control panel.</span></h1>
+      <p>Authorized administrator: Muhumuza Trevor Mbabazi (muhumuzatrevormbabazi@gmail.com).</p>
+    </section>
+
+    <section class="section" id="admin-denied" hidden>
+      <div class="panel form-panel">
+        <span class="tag">RESTRICTED</span>
+        <h2 style="margin-top: 14px;">Access restricted</h2>
+        <p class="muted" id="admin-denied-reason">Sign in with muhumuzatrevormbabazi@gmail.com to publish study resources, schedule live classes, write blog posts, or post notifications.</p>
+        <div class="button-row" style="margin-top: 18px;">
+          <a class="button primary" href="signin.html">Sign in</a>
+          <a class="button secondary" href="index.html">Back to library</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="admin-controls" hidden>
+      <div class="card-grid">
+        <article class="card">
+          <span class="tag">LIBRARY MANAGER</span>
+          <h2>Upload new study resource</h2>
+          <form id="resource-form">
+            <label class="field-label" for="res-title">Resource title
+              <input class="field" id="res-title" type="text" placeholder="e.g., Organic Synthesis Summary" required>
+            </label>
+            <label class="field-label" for="res-type">Resource type
+              <input class="field" id="res-type" type="text" placeholder="Notes / Practice / Past paper / Guide" required>
+            </label>
+            <label class="field-label" for="res-price">Price label
+              <input class="field" id="res-price" type="text" placeholder="e.g., UGX 5,000 or Free" required>
+            </label>
+            <label class="field-label" for="res-link">PDF / File link
+              <input class="field" id="res-link" type="url" placeholder="https://..." required>
+            </label>
+            <button class="button primary full" type="submit">Publish resource</button>
+            <p class="status" id="resource-status" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+
+        <article class="card">
+          <span class="tag">LIVE CLASS SCHEDULER</span>
+          <h2>Schedule a live session</h2>
+          <form id="class-form">
+            <label class="field-label" for="class-topic">Session topic
+              <input class="field" id="class-topic" type="text" placeholder="e.g., Chemical Equilibrium Q&A" required>
+            </label>
+            <label class="field-label" for="class-time">Date &amp; time
+              <input class="field" id="class-time" type="text" placeholder="e.g., Saturday, 4:00 PM EAT" required>
+            </label>
+            <label class="field-label" for="class-link">Meeting URL
+              <input class="field" id="class-link" type="url" placeholder="https://meet.google.com/..." required>
+            </label>
+            <button class="button primary full" type="submit">Post class schedule</button>
+            <p class="status" id="class-status" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+
+        <article class="card">
+          <span class="tag">BLOG PUBLISHER</span>
+          <h2>Publish a blog article</h2>
+          <form id="blog-form">
+            <label class="field-label" for="blog-tag">Topic tag
+              <input class="field" id="blog-tag" type="text" placeholder="e.g., ORGANIC / PHYSICAL / INORGANIC" required>
+            </label>
+            <label class="field-label" for="blog-title">Article title
+              <input class="field" id="blog-title" type="text" placeholder="e.g., Understanding Reaction Rates" required>
+            </label>
+            <label class="field-label" for="blog-summary">Article summary
+              <textarea class="field textarea-field" id="blog-summary" placeholder="Write a clear explanation for students..." required></textarea>
+            </label>
+            <button class="button primary full" type="submit">Publish blog post</button>
+            <p class="status" id="blog-status" role="status" aria-live="polite
