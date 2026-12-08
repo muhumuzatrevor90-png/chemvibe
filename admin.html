@@ -108,7 +108,7 @@
               <input class="field" id="notif-tag" type="text" placeholder="e.g., ANNOUNCEMENT / NEW NOTES" required>
             </label>
             <label class="field-label" for="notif-title">Notification title
-              <input class="field" id="notif-title" type="text" placeholder="e.g., Weekend Organic Q&A Session" required>
+              <input class="field" id="notif-title" type="text" placeholder="e.g., Weekend Organic Q&amp;A Session" required>
             </label>
             <label class="field-label" for="notif-message">Message
               <textarea class="field textarea-field" id="notif-message" placeholder="Write the update to show on Notifications..." required></textarea>
@@ -117,6 +117,18 @@
             <p class="status" id="notification-status" role="status" aria-live="polite"></p>
           </form>
         </article>
+      </div>
+
+      <div class="section" style="margin-top: 40px;">
+        <div class="section-heading">
+          <div>
+            <h2>Student messages inbox</h2>
+            <p>Read messages from students, save replies, or delete resolved threads.</p>
+          </div>
+          <button class="button secondary" id="refresh-messages-btn" type="button">Refresh inbox</button>
+        </div>
+        <div class="card-grid" id="manage-messages"></div>
+        <p class="status" id="inbox-status" role="status" aria-live="polite"></p>
       </div>
 
       <div class="section" style="margin-top: 40px;">
@@ -178,6 +190,7 @@
     const editPanel = document.getElementById("edit-panel");
     const editFieldsContainer = document.getElementById("edit-fields");
     const editStatus = document.getElementById("edit-status");
+    const inboxStatus = document.getElementById("inbox-status");
 
     let activeEdit = null;
 
@@ -237,6 +250,102 @@
       }
     };
 
+    async function loadMessagesInbox() {
+      const container = document.getElementById("manage-messages");
+      if (!container || !db) return;
+      container.innerHTML = `<p class="muted">Loading student messages…</p>`;
+      try {
+        const snap = await getDocs(query(collection(db, "messages"), orderBy("createdAt", "desc")));
+        container.innerHTML = "";
+        if (snap.empty) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.style.gridColumn = "1 / -1";
+          empty.textContent = "No student messages yet.";
+          container.appendChild(empty);
+          return;
+        }
+
+        snap.forEach((docSnap) => {
+          const item = docSnap.data();
+          const card = document.createElement("article");
+          card.className = "card resource-card";
+
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = item.reply ? "REPLIED" : "NEW MESSAGE";
+
+          const h3 = document.createElement("h3");
+          h3.textContent = item.subject || "Student Message";
+
+          const sender = document.createElement("p");
+          sender.textContent = `From: ${item.studentName || "Student"} (${item.studentEmail || ""})`;
+
+          const body = document.createElement("p");
+          body.style.marginTop = "8px";
+          body.textContent = item.message || "";
+
+          const replyLabel = document.createElement("label");
+          replyLabel.className = "field-label";
+          replyLabel.style.width = "100%";
+          replyLabel.textContent = "Admin reply";
+
+          const replyBox = document.createElement("textarea");
+          replyBox.className = "field textarea-field";
+          replyBox.placeholder = "Write a reply to this student...";
+          replyBox.value = item.reply || "";
+          replyLabel.appendChild(replyBox);
+
+          const actions = document.createElement("div");
+          actions.className = "button-row";
+          actions.style.marginTop = "auto";
+          actions.style.paddingTop = "12px";
+
+          const saveReplyBtn = document.createElement("button");
+          saveReplyBtn.type = "button";
+          saveReplyBtn.className = "button primary";
+          saveReplyBtn.textContent = "Save reply";
+          saveReplyBtn.addEventListener("click", async () => {
+            inboxStatus.textContent = "Saving reply…";
+            try {
+              await updateDoc(doc(db, "messages", docSnap.id), {
+                reply: replyBox.value.trim(),
+                repliedAt: serverTimestamp()
+              });
+              inboxStatus.textContent = "Reply saved.";
+              await loadMessagesInbox();
+            } catch (err) {
+              console.error(err);
+              inboxStatus.textContent = `Error saving reply: ${err.message}`;
+            }
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "button danger";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", async () => {
+            if (!confirm("Delete this student message?")) return;
+            try {
+              await deleteDoc(doc(db, "messages", docSnap.id));
+              inboxStatus.textContent = "Message deleted.";
+              await loadMessagesInbox();
+            } catch (err) {
+              console.error(err);
+              inboxStatus.textContent = `Error deleting message: ${err.message}`;
+            }
+          });
+
+          actions.append(saveReplyBtn, delBtn);
+          card.append(tag, h3, sender, body, replyLabel, actions);
+          container.appendChild(card);
+        });
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = `<p class="muted">Could not load messages: ${err.message}</p>`;
+      }
+    }
+
     function openEditor(colName, id, data) {
       const schema = SCHEMAS[colName];
       activeEdit = { colName, id };
@@ -274,7 +383,8 @@
       e.preventDefault();
       if (!activeEdit || !db) return;
       editStatus.textContent = "Saving changes…";
-      const schema = SCHEMAS[activeEdit.colName];
+      const currentEdit = { ...activeEdit };
+      const schema = SCHEMAS[currentEdit.colName];
       const updates = {};
       schema.fields.forEach((f) => {
         const el = editFieldsContainer.querySelector(`[name="${f.key}"]`);
@@ -282,15 +392,14 @@
       });
 
       try {
-        await updateDoc(doc(db, activeEdit.colName, activeEdit.id), {
+        await updateDoc(doc(db, currentEdit.colName, currentEdit.id), {
           ...updates,
           updatedAt: serverTimestamp()
         });
         editStatus.textContent = "Changes saved.";
         editPanel.hidden = true;
         activeEdit = null;
-        await loadCollectionManager(schema.colName || activeEdit?.colName);
-        await loadAllManagedContent();
+        await loadCollectionManager(currentEdit.colName);
       } catch (err) {
         console.error(err);
         editStatus.textContent = `Error updating item: ${err.message}`;
@@ -371,10 +480,14 @@
     }
 
     async function loadAllManagedContent() {
-      await Promise.all(Object.keys(SCHEMAS).map((colName) => loadCollectionManager(colName)));
+      await Promise.all([
+        ...Object.keys(SCHEMAS).map((colName) => loadCollectionManager(colName)),
+        loadMessagesInbox()
+      ]);
     }
 
     document.getElementById("refresh-content-btn")?.addEventListener("click", loadAllManagedContent);
+    document.getElementById("refresh-messages-btn")?.addEventListener("click", loadMessagesInbox);
 
     if (!configured) {
       controls.hidden = true;
