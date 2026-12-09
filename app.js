@@ -1,3 +1,4 @@
+
 import {
   collection,
   addDoc,
@@ -7,6 +8,7 @@ import {
   onSnapshot,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
 import {
   configured,
   db,
@@ -19,11 +21,21 @@ import {
 
 const byId = (id) => document.getElementById(id);
 
+
+/* =========================================
+   MOBILE MENU
+========================================= */
+
 function initMenu() {
   byId("menu-toggle")?.addEventListener("click", () => {
     byId("main-nav")?.classList.toggle("open");
   });
 }
+
+
+/* =========================================
+   AUTHENTICATION NAVIGATION
+========================================= */
 
 function initAuthNav() {
   const nav = byId("main-nav");
@@ -36,6 +48,7 @@ function initAuthNav() {
     if (adminLink) {
       adminLink.hidden = !isAdmin(user);
     }
+
     if (authLink) {
       if (user) {
         authLink.textContent = "Profile";
@@ -48,102 +61,227 @@ function initAuthNav() {
   });
 }
 
+
+/* =========================================
+   LIBRARY
+   LOAD ONLY REAL FIRESTORE RESOURCES
+========================================= */
+
 async function loadFirestoreResources(listEl) {
-  if (!configured || !db || !listEl) return null;
+  if (!listEl) return false;
+
+  // Always remove old or hardcoded cards first.
+  listEl.innerHTML = "";
+
+  const count = byId("resource-count");
+  const empty = byId("resource-empty");
+
+  if (count) count.textContent = "Loading resources...";
+  if (empty) {
+    empty.hidden = true;
+    empty.textContent = "No resources have been published yet.";
+  }
+
+  if (!configured || !db) {
+    if (count) count.textContent = "0 resources";
+    if (empty) {
+      empty.textContent = "The resource library is temporarily unavailable.";
+      empty.hidden = false;
+    }
+    return false;
+  }
+
   try {
-    const snap = await getDocs(query(collection(db, "resources"), orderBy("createdAt", "desc")));
-    if (snap.empty) return null;
-    snap.forEach((doc) => {
-      const item = doc.data();
+    const resourcesQuery = query(
+      collection(db, "resources"),
+      orderBy("createdAt", "desc")
+    );
+
+    const snap = await getDocs(resourcesQuery);
+
+    // Do not display sample content when Firestore has no resources.
+    if (snap.empty) {
+      if (count) count.textContent = "0 resources";
+      if (empty) {
+        empty.textContent = "No resources have been published yet.";
+        empty.hidden = false;
+      }
+      return true;
+    }
+
+    snap.forEach((resourceDoc) => {
+      const item = resourceDoc.data();
+
       const card = document.createElement("article");
       card.className = "card resource-card";
-      card.dataset.type = item.type || "Notes";
-      card.dataset.search = `${item.title || ""} ${item.type || ""} ${item.price || ""}`.toLowerCase();
+
+      const resourceType = item.type || "Resource";
+
+      card.dataset.type = resourceType;
+      card.dataset.search = [
+        item.title || "",
+        resourceType,
+        item.price || "",
+        item.link || ""
+      ].join(" ").toLowerCase();
 
       const meta = document.createElement("div");
       meta.className = "card-meta";
+
       const tag = document.createElement("span");
       tag.className = "tag";
-      tag.textContent = (item.type || "RESOURCE").toUpperCase();
+      tag.textContent = resourceType.toUpperCase();
+
       const price = document.createElement("span");
       price.className = "price";
       price.textContent = item.price || "Free";
+
       meta.append(tag, price);
 
-      const h3 = document.createElement("h3");
-      h3.textContent = item.title || "Untitled resource";
+      const heading = document.createElement("h3");
+      heading.textContent = item.title || "Untitled resource";
 
-      const p = document.createElement("p");
-      p.textContent = item.link ? `Resource link: ${item.link}` : "Study material";
+      const description = document.createElement("p");
+      description.textContent = item.description || "Study resource published by ChemVibe.";
 
-      const linkBtn = document.createElement("a");
-      linkBtn.className = "button secondary";
-      linkBtn.href = item.link || "#library";
-      linkBtn.target = "_blank";
-      linkBtn.rel = "noopener noreferrer";
-      linkBtn.textContent = "Open resource";
-      linkBtn.style.marginTop = "auto";
+      const linkButton = document.createElement("a");
+      linkButton.className = "button secondary";
+      linkButton.textContent = "View resource";
+      linkButton.style.marginTop = "auto";
 
-      card.append(meta, h3, p, linkBtn);
-      listEl.prepend(card);
+      if (item.link) {
+        linkButton.href = item.link;
+        linkButton.target = "_blank";
+        linkButton.rel = "noopener noreferrer";
+      } else {
+        linkButton.href = "#library";
+        linkButton.addEventListener("click", (event) => {
+          event.preventDefault();
+          alert("This resource does not have a file link yet. Please contact the administrator.");
+        });
+      }
+
+      card.append(meta, heading, description, linkButton);
+      listEl.appendChild(card);
     });
+
+    if (count) {
+      count.textContent = `${snap.size} resources`;
+    }
+
     return true;
+
   } catch (err) {
-    console.warn("Could not load Firestore resources:", err);
-    return null;
+    console.error("Could not load Firestore resources:", err);
+
+    if (count) count.textContent = "Unable to load resources";
+
+    if (empty) {
+      empty.textContent = "Could not load resources. Please refresh the page.";
+      empty.hidden = false;
+    }
+
+    return false;
   }
 }
 
+
 async function initLibrary() {
   const search = byId("resource-search");
-  if (!search) return;
   const listEl = byId("resource-list");
-  await loadFirestoreResources(listEl);
 
-  const cards = [...document.querySelectorAll(".resource-card")];
+  if (!listEl) return;
+
+  const loaded = await loadFirestoreResources(listEl);
+
+  const cards = [...listEl.querySelectorAll(".resource-card")];
   const count = byId("resource-count");
   const empty = byId("resource-empty");
-  let type = "all";
+
+  let selectedType = "all";
 
   function render() {
-    const term = search.value.trim().toLowerCase();
+    const term = search ? search.value.trim().toLowerCase() : "";
     let visible = 0;
+
     cards.forEach((card) => {
-      const matchesType = type === "all" || card.dataset.type === type;
-      const matchesText = !term || `${card.dataset.search} ${card.innerText}`.toLowerCase().includes(term);
-      card.hidden = !(matchesType && matchesText);
+      const cardType = card.dataset.type || "";
+      const searchText = `${card.dataset.search || ""} ${card.innerText}`.toLowerCase();
+
+      const matchesType =
+        selectedType === "all" || cardType === selectedType;
+
+      const matchesSearch =
+        !term || searchText.includes(term);
+
+      card.hidden = !(matchesType && matchesSearch);
+
       if (!card.hidden) visible++;
     });
-    if (count) count.textContent = `${visible} resources`;
-    if (empty) empty.hidden = visible > 0;
+
+    if (count && loaded) {
+      count.textContent = `${visible} resources`;
+    }
+
+    if (empty && loaded) {
+      if (cards.length === 0) {
+        empty.textContent = "No resources have been published yet.";
+        empty.hidden = false;
+      } else if (visible === 0) {
+        empty.textContent = "No matching resources found.";
+        empty.hidden = false;
+      } else {
+        empty.hidden = true;
+      }
+    }
   }
 
   document.querySelectorAll("#resource-filters .chip").forEach((button) => {
     button.addEventListener("click", () => {
-      document.querySelectorAll("#resource-filters .chip").forEach((item) => item.classList.remove("active"));
+      document.querySelectorAll("#resource-filters .chip").forEach((item) => {
+        item.classList.remove("active");
+      });
+
       button.classList.add("active");
-      type = button.dataset.type;
+      selectedType = button.dataset.type || "all";
       render();
     });
   });
 
-  search.addEventListener("input", render);
-  document.querySelectorAll(".purchase-button").forEach((button) => {
-    button.addEventListener("click", () => alert("Demo listing only. Secure checkout and file delivery will be added after backend setup."));
-  });
+  search?.addEventListener("input", render);
+
   render();
 }
 
+
+/* =========================================
+   LIVE CLASSES
+========================================= */
+
 async function initClasses() {
   const container = byId("classes-list");
+
   if (!container || !configured || !db) return;
+
   try {
-    const snap = await getDocs(query(collection(db, "classes"), orderBy("createdAt", "desc")));
-    if (snap.empty) return;
+    const snap = await getDocs(
+      query(collection(db, "classes"), orderBy("createdAt", "desc"))
+    );
+
     container.innerHTML = "";
     container.className = "card-grid";
-    snap.forEach((doc) => {
-      const item = doc.data();
+
+    if (snap.empty) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "No live classes have been scheduled yet.";
+      container.appendChild(empty);
+      return;
+    }
+
+    snap.forEach((docSnap) => {
+      const item = docSnap.data();
+
       const card = document.createElement("article");
       card.className = "card resource-card";
 
@@ -151,11 +289,11 @@ async function initClasses() {
       tag.className = "tag";
       tag.textContent = "LIVE SESSION";
 
-      const h3 = document.createElement("h3");
-      h3.textContent = item.topic || "Chemistry Session";
+      const heading = document.createElement("h3");
+      heading.textContent = item.topic || "Chemistry Session";
 
-      const p = document.createElement("p");
-      p.textContent = item.time || "Schedule TBA";
+      const description = document.createElement("p");
+      description.textContent = item.time || "Schedule TBA";
 
       const link = document.createElement("a");
       link.className = "button primary";
@@ -165,73 +303,127 @@ async function initClasses() {
       link.textContent = "Join class";
       link.style.marginTop = "auto";
 
-      card.append(tag, h3, p, link);
+      card.append(tag, heading, description, link);
       container.appendChild(card);
     });
+
   } catch (err) {
     console.warn("Could not load Firestore classes:", err);
   }
 }
 
+
+/* =========================================
+   BLOG POSTS
+========================================= */
+
 async function loadFirestorePosts(blogList) {
   if (!configured || !db || !blogList) return;
+
   try {
-    const snap = await getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc")));
-    if (snap.empty) return;
-    snap.forEach((doc) => {
-      const item = doc.data();
+    const snap = await getDocs(
+      query(collection(db, "posts"), orderBy("createdAt", "desc"))
+    );
+
+    blogList.innerHTML = "";
+
+    if (snap.empty) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "No blog articles have been published yet.";
+      blogList.appendChild(empty);
+      return;
+    }
+
+    snap.forEach((docSnap) => {
+      const item = docSnap.data();
+
       const article = document.createElement("article");
       article.className = "card blog-card";
-      article.dataset.search = `${item.tag || ""} ${item.title || ""} ${item.summary || ""}`.toLowerCase();
+
+      article.dataset.search = [
+        item.tag || "",
+        item.title || "",
+        item.summary || ""
+      ].join(" ").toLowerCase();
 
       const tag = document.createElement("span");
       tag.className = "tag";
       tag.textContent = (item.tag || "ARTICLE").toUpperCase();
 
-      const h2 = document.createElement("h2");
-      h2.textContent = item.title || "Untitled article";
+      const heading = document.createElement("h2");
+      heading.textContent = item.title || "Untitled article";
 
-      const p = document.createElement("p");
-      p.textContent = item.summary || "";
+      const description = document.createElement("p");
+      description.textContent = item.summary || "";
 
-      article.append(tag, h2, p);
-      blogList.prepend(article);
+      article.append(tag, heading, description);
+      blogList.appendChild(article);
     });
+
   } catch (err) {
     console.warn("Could not load Firestore blog posts:", err);
   }
 }
 
+
 async function initBlog() {
   const search = byId("blog-search");
   const blogList = byId("blog-list");
+
   if (blogList) {
     await loadFirestorePosts(blogList);
   }
-  if (!search) return;
-  const cards = [...document.querySelectorAll(".blog-card")];
+
+  if (!search || !blogList) return;
+
+  const cards = [...blogList.querySelectorAll(".blog-card")];
   const empty = byId("blog-empty");
+
   search.addEventListener("input", () => {
     const term = search.value.trim().toLowerCase();
     let shown = 0;
+
     cards.forEach((card) => {
-      card.hidden = Boolean(term) && !`${card.dataset.search} ${card.innerText}`.toLowerCase().includes(term);
+      card.hidden = Boolean(term) &&
+        !`${card.dataset.search} ${card.innerText}`.toLowerCase().includes(term);
+
       if (!card.hidden) shown++;
     });
+
     if (empty) empty.hidden = shown > 0;
   });
 }
 
+
+/* =========================================
+   NOTIFICATIONS
+========================================= */
+
 async function initNotifications() {
   const listEl = byId("notifications-list");
+
   if (!listEl || !configured || !db) return;
+
   try {
-    const snap = await getDocs(query(collection(db, "notifications"), orderBy("createdAt", "desc")));
-    if (snap.empty) return;
+    const snap = await getDocs(
+      query(collection(db, "notifications"), orderBy("createdAt", "desc"))
+    );
+
     listEl.innerHTML = "";
     listEl.className = "card-grid";
-    snap.forEach((doc) => {
-      const item = doc.data();
+
+    if (snap.empty) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "No notifications have been published yet.";
+      listEl.appendChild(empty);
+      return;
+    }
+
+    snap.forEach((docSnap) => {
+      const item = docSnap.data();
+
       const card = document.createElement("article");
       card.className = "card";
 
@@ -239,73 +431,131 @@ async function initNotifications() {
       tag.className = "tag";
       tag.textContent = (item.tag || "UPDATE").toUpperCase();
 
-      const h3 = document.createElement("h3");
-      h3.textContent = item.title || "Update";
+      const heading = document.createElement("h3");
+      heading.textContent = item.title || "Update";
 
-      const p = document.createElement("p");
-      p.textContent = item.message || "";
+      const description = document.createElement("p");
+      description.textContent = item.message || "";
 
-      card.append(tag, h3, p);
+      card.append(tag, heading, description);
       listEl.appendChild(card);
     });
+
   } catch (err) {
     console.warn("Could not load Firestore notifications:", err);
   }
 }
 
+
+/* =========================================
+   SIGN-IN AND SIGN-UP FORMS
+========================================= */
+
 function initAuthForms() {
   const signInForm = byId("signin-form");
+
   signInForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
+
     const status = byId("signin-status");
     const submit = byId("signin-submit");
-    if (!configured) { status.textContent = "Firebase setup is not finished. Add your web app config first."; return; }
+
+    if (!configured) {
+      status.textContent = "Firebase setup is not finished. Add your web app config first.";
+      return;
+    }
+
     submit.disabled = true;
     status.textContent = "Signing in…";
+
     try {
-      const cred = await signIn(byId("signin-email").value.trim(), byId("signin-password").value);
+      const cred = await signIn(
+        byId("signin-email").value.trim(),
+        byId("signin-password").value
+      );
+
       location.href = isAdmin(cred.user) ? "admin.html" : "profile.html";
+
     } catch (error) {
       console.error(error);
-      status.textContent = error.code === "auth/invalid-credential" ? "Email or password is incorrect." : "Sign-in failed. Check Firebase Authentication setup.";
-    } finally { submit.disabled = false; }
+
+      status.textContent =
+        error.code === "auth/invalid-credential"
+          ? "Email or password is incorrect."
+          : "Sign-in failed. Check Firebase Authentication setup.";
+
+    } finally {
+      submit.disabled = false;
+    }
   });
 
+
   const signUpForm = byId("signup-form");
+
   signUpForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
+
     const status = byId("signup-status");
     const submit = byId("signup-submit");
     const password = byId("signup-password").value;
-    if (password !== byId("signup-confirm").value) { status.textContent = "Passwords do not match."; return; }
-    if (!configured) { status.textContent = "Firebase setup is not finished. Add your web app config first."; return; }
+
+    if (password !== byId("signup-confirm").value) {
+      status.textContent = "Passwords do not match.";
+      return;
+    }
+
+    if (!configured) {
+      status.textContent = "Firebase setup is not finished. Add your web app config first.";
+      return;
+    }
+
     submit.disabled = true;
     status.textContent = "Creating account…";
+
     try {
-      const cred = await createAccount(byId("signup-email").value.trim(), password, byId("signup-name").value.trim());
+      const cred = await createAccount(
+        byId("signup-email").value.trim(),
+        password,
+        byId("signup-name").value.trim()
+      );
+
       location.href = isAdmin(cred.user) ? "admin.html" : "profile.html";
+
     } catch (error) {
       console.error(error);
-      status.textContent = error.code === "auth/email-already-in-use" ? "That email already has an account." : "Sign-up failed. Check Firebase Authentication setup.";
-    } finally { submit.disabled = false; }
+
+      status.textContent =
+        error.code === "auth/email-already-in-use"
+          ? "That email already has an account."
+          : "Sign-up failed. Check Firebase Authentication setup.";
+
+    } finally {
+      submit.disabled = false;
+    }
   });
 }
 
+
+/* =========================================
+   STUDENT MESSAGES
+========================================= */
+
 function listenStudentMessages(uid) {
   const listEl = byId("student-messages-list");
+
   if (!listEl || !db || !uid) return () => {};
 
   const q = query(collection(db, "messages"));
+
   return onSnapshot(
     q,
     (snap) => {
       const visibleItems = snap.docs
         .map((d) => ({ id: d.id, ...d.data() }))
-        .filter(
-          (item) =>
-            item.studentUid === uid ||
-            item.recipientUid === uid ||
-            item.recipientUid === "ALL"
+        .filter((item) =>
+          item.studentUid === uid ||
+          item.recipientUid === uid ||
+          item.recipientUid === "ALL"
         )
         .sort((a, b) => {
           const aSec = a.createdAt?.seconds ?? Date.now() / 1000;
@@ -314,6 +564,7 @@ function listenStudentMessages(uid) {
         });
 
       listEl.innerHTML = "";
+
       if (visibleItems.length === 0) {
         const empty = document.createElement("div");
         empty.className = "empty-state";
@@ -329,24 +580,31 @@ function listenStudentMessages(uid) {
 
         const tag = document.createElement("span");
         tag.className = "tag";
+
         if (item.senderRole === "admin") {
-          tag.textContent = item.recipientUid === "ALL" ? "ADMIN ANNOUNCEMENT" : "FROM ADMIN";
+          tag.textContent =
+            item.recipientUid === "ALL"
+              ? "ADMIN ANNOUNCEMENT"
+              : "FROM ADMIN";
         } else {
           tag.textContent = item.reply ? "REPLIED" : "SENT";
         }
 
-        const h3 = document.createElement("h3");
-        h3.textContent = item.subject || "Message";
+        const heading = document.createElement("h3");
+        heading.textContent = item.subject || "Message";
 
-        const p = document.createElement("p");
-        p.textContent = item.message || "";
+        const description = document.createElement("p");
+        description.textContent = item.message || "";
 
-        card.append(tag, h3, p);
+        card.append(tag, heading, description);
 
         if (item.senderRole !== "admin") {
           const replyEl = document.createElement("p");
           replyEl.style.marginTop = "10px";
-          replyEl.textContent = item.reply ? `Admin reply: ${item.reply}` : "Awaiting admin reply.";
+          replyEl.textContent = item.reply
+            ? `Admin reply: ${item.reply}`
+            : "Awaiting admin reply.";
+
           card.appendChild(replyEl);
         }
 
@@ -355,10 +613,12 @@ function listenStudentMessages(uid) {
     },
     (err) => {
       console.warn("Could not listen to student messages:", err);
-      listEl.innerHTML = `<p class="muted">Could not load your messages right now.</p>`;
+      listEl.innerHTML =
+        '<p class="muted">Could not load your messages right now.</p>';
     }
   );
 }
+
 
 function initStudentMessaging() {
   const form = byId("student-message-form");
@@ -366,6 +626,7 @@ function initStudentMessaging() {
   const submitBtn = byId("msg-submit");
   const statusEl = byId("message-status");
   const listEl = byId("student-messages-list");
+
   if (!form) return;
 
   let currentUser = null;
@@ -373,6 +634,7 @@ function initStudentMessaging() {
 
   observeAuth((user) => {
     currentUser = user;
+
     if (unsubscribe) {
       unsubscribe();
       unsubscribe = null;
@@ -381,23 +643,32 @@ function initStudentMessaging() {
     if (!configured || !user) {
       if (submitBtn) submitBtn.disabled = true;
       if (authNote) authNote.hidden = false;
+
       if (listEl) {
-        listEl.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Sign in to view your messages and admin replies.</div>`;
+        listEl.innerHTML =
+          '<div class="empty-state" style="grid-column: 1 / -1;">Sign in to view your messages and admin replies.</div>';
       }
+
       return;
     }
 
     if (submitBtn) submitBtn.disabled = false;
     if (authNote) authNote.hidden = true;
+
     unsubscribe = listenStudentMessages(user.uid);
   });
 
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+
     if (!configured || !db || !currentUser) {
-      if (statusEl) statusEl.textContent = "Please sign in first to send a message.";
+      if (statusEl) {
+        statusEl.textContent = "Please sign in first to send a message.";
+      }
       return;
     }
+
     if (submitBtn) submitBtn.disabled = true;
     if (statusEl) statusEl.textContent = "Sending message…";
 
@@ -413,36 +684,58 @@ function initStudentMessaging() {
         reply: "",
         createdAt: serverTimestamp()
       });
+
       form.reset();
+
       if (statusEl) statusEl.textContent = "Message sent.";
+
     } catch (err) {
       console.error(err);
-      if (statusEl) statusEl.textContent = `Could not send message: ${err.message}`;
+
+      if (statusEl) {
+        statusEl.textContent = `Could not send message: ${err.message}`;
+      }
+
     } finally {
       if (submitBtn) submitBtn.disabled = false;
     }
   });
 }
 
+
+/* =========================================
+   STUDENT PROFILE
+========================================= */
+
 function initProfile() {
   if (!byId("profile-status")) return;
+
   const status = byId("profile-status");
   const email = byId("profile-email");
+
   if (!configured) {
     status.textContent = "Firebase is not connected yet.";
     return;
   }
+
   observeAuth((user) => {
     status.textContent = user
       ? `Signed in as ${user.displayName || "ChemVibe student"}${isAdmin(user) ? " (Admin)" : ""}.`
       : "Not signed in.";
+
     email.textContent = user?.email || "";
   });
+
   byId("signout-button")?.addEventListener("click", async () => {
     await signOutCurrentUser();
     location.href = "index.html";
   });
 }
+
+
+/* =========================================
+   START WEBSITE FEATURES
+========================================= */
 
 initMenu();
 initAuthNav();
