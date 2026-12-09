@@ -1,0 +1,596 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="description" content="Practise university chemistry with ChemVibe quizzes.">
+  <title>Chemistry Quizzes — ChemVibe</title>
+
+  <!-- Existing ChemVibe stylesheet -->
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* Quiz page styles are scoped to avoid changing other pages. */
+
+    .quiz-page {
+      min-height: 100vh;
+      background: #f4f8fc;
+      color: #172b4d;
+    }
+
+    .quiz-page * {
+      box-sizing: border-box;
+    }
+
+    .quiz-nav {
+      background: #102b50;
+      color: white;
+      padding: 15px 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-brand {
+      color: white;
+      font-size: 23px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .quiz-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-nav-links a {
+      color: #e8f3ff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .quiz-nav-links a:hover {
+      color: #48d6d0;
+    }
+
+    .quiz-hero {
+      background: linear-gradient(120deg, #102b50, #087e91);
+      color: white;
+      padding: 48px 20px 65px;
+      text-align: center;
+    }
+
+    .quiz-hero h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      margin: 0 0 12px;
+    }
+
+    .quiz-hero p {
+      max-width: 650px;
+      margin: auto;
+      line-height: 1.7;
+      color: #e3f6ff;
+    }
+
+    .quiz-container {
+      width: min(1050px, 92%);
+      margin: -28px auto 50px;
+      position: relative;
+    }
+
+    .quiz-card {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 28px rgba(16, 43, 80, 0.08);
+      border: 1px solid #e5edf5;
+    }
+
+    .quiz-card h2 {
+      margin: 0 0 8px;
+      color: #102b50;
+      font-size: 22px;
+    }
+
+    .quiz-description {
+      color: #68788c;
+      line-height: 1.6;
+      margin: 0 0 24px;
+      font-size: 14px;
+    }
+
+    .quiz-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .quiz-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-field label {
+      color: #243b59;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .quiz-field select,
+    .quiz-field input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #d6e1ec;
+      border-radius: 9px;
+      background: #fff;
+      color: #243b59;
+      font: inherit;
+      outline: none;
+    }
+
+    .quiz-field select:focus,
+    .quiz-field input:focus {
+      border-color: #0799a8;
+      box-shadow: 0 0 0 3px rgba(7, 153, 168, 0.12);
+    }
+
+    .quiz-check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      color: #40536b;
+      font-size: 14px;
+    }
+
+    .quiz-check-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: #078d9c;
+    }
+
+    .quiz-button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      border: none;
+      border-radius: 9px;
+      padding: 13px 22px;
+      background: #078d9c;
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .quiz-button:hover {
+      background: #066d7c;
+      transform: translateY(-1px);
+    }
+
+    .quiz-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .quiz-start-row {
+      margin-top: 25px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-note {
+      color: #748398;
+      font-size: 12px;
+    }
+
+    .quiz-info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .quiz-info {
+      background: #f1f8fb;
+      border: 1px solid #e1edf3;
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .quiz-info strong {
+      display: block;
+      color: #087e91;
+      font-size: 23px;
+      margin-bottom: 5px;
+    }
+
+    .quiz-info span {
+      font-size: 12px;
+      color: #65768b;
+    }
+
+    .quiz-status {
+      color: #68788c;
+      font-size: 14px;
+      margin-top: 14px;
+      min-height: 20px;
+    }
+
+    .quiz-status.error {
+      color: #c0392b;
+    }
+
+    .quiz-status.success {
+      color: #16834b;
+    }
+
+    /* Question area: prepared for the quiz engine. */
+
+    #quiz-session,
+    #quiz-results {
+      display: none;
+    }
+
+    .quiz-session-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .quiz-progress-track {
+      height: 9px;
+      background: #e7eef5;
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 14px 0 24px;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #08a5a5;
+      border-radius: 20px;
+    }
+
+    .quiz-question {
+      font-size: 19px;
+      line-height: 1.6;
+      color: #172b4d;
+      font-weight: 700;
+      margin: 18px 0;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 15px;
+      border: 1px solid #dce6ef;
+      border-radius: 10px;
+      background: white;
+      color: #243b59;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .quiz-option:hover {
+      border-color: #078d9c;
+      background: #f0fbfc;
+    }
+
+    .quiz-session-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 25px;
+    }
+
+    .quiz-timer {
+      background: #eaf7f8;
+      color: #087e91;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+    }
+
+    .quiz-result-score {
+      font-size: 38px;
+      font-weight: 800;
+      color: #078d9c;
+      margin: 15px 0;
+    }
+
+    .quiz-footer {
+      text-align: center;
+      padding: 25px 15px;
+      color: #738297;
+      font-size: 13px;
+    }
+
+    @media (max-width: 650px) {
+      .quiz-nav {
+        justify-content: center;
+      }
+
+      .quiz-nav-links {
+        justify-content: center;
+        gap: 15px;
+      }
+
+      .quiz-hero {
+        padding: 38px 18px 55px;
+      }
+
+      .quiz-card {
+        padding: 20px;
+      }
+
+      .quiz-form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .quiz-info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .quiz-start-row .quiz-button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body class="quiz-page">
+
+  <!-- Navigation -->
+  <header class="quiz-nav">
+    <a href="index.html" class="quiz-brand">ChemVibe</a>
+
+    <nav class="quiz-nav-links">
+      <a href="index.html">Home</a>
+      <a href="profile.html">My Profile</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="quizzes.html">Quizzes</a>
+    </nav>
+  </header>
+
+  <!-- Introduction -->
+  <section class="quiz-hero">
+    <h1>Test Your Chemistry Knowledge</h1>
+    <p>
+      Practise, challenge yourself and strengthen your understanding
+      of university chemistry through interactive quizzes.
+    </p>
+  </section>
+
+  <main class="quiz-container">
+
+    <!-- Quiz setup -->
+    <section class="quiz-card" id="quiz-setup">
+
+      <h2>Build Your Practice Quiz</h2>
+
+      <p class="quiz-description">
+        Choose your academic year, curriculum, topic and difficulty
+        to create a chemistry practice session.
+      </p>
+
+      <div class="quiz-form-grid">
+
+        <div class="quiz-field">
+          <label for="quiz-year">Academic Year</label>
+          <select id="quiz-year">
+            <option value="all">All Years</option>
+            <option value="1">Year 1</option>
+            <option value="2">Year 2</option>
+            <option value="3">Year 3</option>
+            <option value="4">Year 4</option>
+          </select>
+        </div>
+
+        <div class="quiz-field">
+          <label for="quiz-curriculum">Curriculum</label>
+          <select id="quiz-curriculum">
+            <option value="both">International + Ugandan</option>
+            <option value="international">International</option>
+            <option value="uganda">Ugandan</option>
+          </select>
+        </div>
+
+        <div class="quiz-field">
+          <label for="quiz-topic">Chemistry Topic</label>
+          <select id="quiz-topic">
+            <option value="all">All Topics</option>
+            <option value="general">General Chemistry</option>
+            <option value="physical">Physical Chemistry</option>
+            <option value="organic">Organic Chemistry</option>
+            <option value="inorganic">Inorganic Chemistry</option>
+            <option value="analytical">Analytical Chemistry</option>
+            <option value="instrumental">Instrumental Chemistry</option>
+            <option value="biochemistry">Biochemistry</option>
+            <option value="environmental">Environmental Chemistry</option>
+            <option value="research">Research and Advanced Chemistry</option>
+          </select>
+        </div>
+
+        <div class="quiz-field">
+          <label for="quiz-difficulty">Difficulty</label>
+          <select id="quiz-difficulty">
+            <option value="all">Mixed Difficulty</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+
+        <div class="quiz-field">
+          <label for="quiz-count">Number of Questions</label>
+          <select id="quiz-count">
+            <option value="5">5 Questions</option>
+            <option value="10" selected>10 Questions</option>
+            <option value="15">15 Questions</option>
+            <option value="20">20 Questions</option>
+            <option value="30">30 Questions</option>
+          </select>
+        </div>
+
+        <div class="quiz-field">
+          <label for="quiz-duration">Time Limit</label>
+          <select id="quiz-duration">
+            <option value="0">No Time Limit</option>
+            <option value="10">10 Minutes</option>
+            <option value="20" selected>20 Minutes</option>
+            <option value="30">30 Minutes</option>
+            <option value="45">45 Minutes</option>
+            <option value="60">60 Minutes</option>
+          </select>
+        </div>
+
+      </div>
+
+      <label class="quiz-check-row">
+        <input type="checkbox" id="quiz-shuffle" checked>
+        Shuffle questions and answer options
+      </label>
+
+      <div class="quiz-start-row">
+        <button type="button" class="quiz-button" id="start-quiz">
+          Start Practice Quiz
+        </button>
+
+        <span class="quiz-note">
+          Your practice progress will be saved when the quiz engine is connected.
+        </span>
+      </div>
+
+      <p id="quiz-setup-status" class="quiz-status" aria-live="polite"></p>
+
+    </section>
+
+    <!-- Quiz information -->
+    <section class="quiz-card">
+      <h2>Your Chemistry Learning Journey</h2>
+
+      <p class="quiz-description">
+        Practise across all four university years, from foundational
+        chemistry to advanced and specialised topics.
+      </p>
+
+      <div class="quiz-info-grid">
+
+        <div class="quiz-info">
+          <strong>4</strong>
+          <span>University Years</span>
+        </div>
+
+        <div class="quiz-info">
+          <strong>9+</strong>
+          <span>Chemistry Topic Areas</span>
+        </div>
+
+        <div class="quiz-info">
+          <strong>3</strong>
+          <span>Difficulty Levels</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Question session: populated by quiz.js -->
+    <section class="quiz-card" id="quiz-session">
+
+      <div class="quiz-session-top">
+        <div>
+          <h2>Practice Session</h2>
+          <p id="quiz-question-counter" class="quiz-description">
+            Question 1
+          </p>
+        </div>
+
+        <div class="quiz-timer" id="quiz-timer">
+          No time limit
+        </div>
+      </div>
+
+      <div class="quiz-progress-track">
+        <div class="quiz-progress-fill" id="quiz-progress"></div>
+      </div>
+
+      <div id="quiz-question-text" class="quiz-question"></div>
+
+      <div id="quiz-options" class="quiz-options"></div>
+
+      <p id="quiz-question-status" class="quiz-status" aria-live="polite"></p>
+
+      <div class="quiz-session-actions">
+        <button type="button" class="quiz-button" id="previous-question">
+          Previous
+        </button>
+
+        <button type="button" class="quiz-button" id="next-question">
+          Next Question
+        </button>
+
+        <button type="button" class="quiz-button" id="submit-quiz">
+          Submit Quiz
+        </button>
+      </div>
+
+    </section>
+
+    <!-- Results: populated by quiz.js -->
+    <section class="quiz-card" id="quiz-results">
+
+      <h2>Quiz Completed!</h2>
+
+      <p class="quiz-description">
+        Here is your practice result.
+      </p>
+
+      <div class="quiz-result-score" id="quiz-score">0%</div>
+
+      <p id="quiz-result-summary"></p>
+
+      <div id="quiz-review"></div>
+
+      <div class="quiz-start-row">
+        <button type="button" class="quiz-button" id="try-again">
+          Try Another Quiz
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="quiz-footer">
+    <p>© 2026 ChemVibe. Learn Chemistry. Build Confidence.</p>
+  </footer>
+
+</body>
+</html>
