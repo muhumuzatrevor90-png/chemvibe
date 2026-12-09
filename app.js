@@ -572,8 +572,6 @@ function listenStudentMessages(uid) {
 
   if (!listEl || !db || !uid) return () => {};
 
-  // Separate collections prevent duplicate messages and
-  // allow each listener to update independently.
   const studentMessages = new Map();
   const directMessages = new Map();
   const announcements = new Map();
@@ -682,14 +680,8 @@ function listenStudentMessages(uid) {
 
   const messagesRef = collection(db, "messages");
 
-  // QUERY 1:
-  // Student's own messages, including admin replies
-  // saved on the same message documents.
   const unsubscribeStudent = onSnapshot(
-    query(
-      messagesRef,
-      where("studentUid", "==", uid)
-    ),
+    query(messagesRef, where("studentUid", "==", uid)),
     (snapshot) => {
       handleSnapshot(snapshot, studentMessages, "student");
     },
@@ -699,13 +691,8 @@ function listenStudentMessages(uid) {
   );
 
 
-  // QUERY 2:
-  // Messages sent directly to this student's UID.
   const unsubscribeDirect = onSnapshot(
-    query(
-      messagesRef,
-      where("recipientUid", "==", uid)
-    ),
+    query(messagesRef, where("recipientUid", "==", uid)),
     (snapshot) => {
       handleSnapshot(snapshot, directMessages, "direct");
     },
@@ -715,13 +702,8 @@ function listenStudentMessages(uid) {
   );
 
 
-  // QUERY 3:
-  // Announcements sent to all students.
   const unsubscribeAnnouncements = onSnapshot(
-    query(
-      messagesRef,
-      where("recipientUid", "==", "ALL")
-    ),
+    query(messagesRef, where("recipientUid", "==", "ALL")),
     (snapshot) => {
       handleSnapshot(snapshot, announcements, "announcements");
     },
@@ -731,7 +713,6 @@ function listenStudentMessages(uid) {
   );
 
 
-  // Stop every listener when the user signs out.
   return () => {
     unsubscribeStudent();
     unsubscribeDirect();
@@ -886,6 +867,326 @@ function initProfile() {
 
 
 /* =========================================
+   STUDENT DASHBOARD
+========================================= */
+
+function initDashboard() {
+  const content = byId("dashboard-content");
+  const authNote = byId("dashboard-auth-note");
+
+  // Do nothing on pages that are not the dashboard.
+  if (!content || !authNote) return;
+
+  const userName = byId("dashboard-user");
+  const userEmail = byId("dashboard-email");
+
+  const resourceCount = byId("dashboard-resource-count");
+  const classCount = byId("dashboard-class-count");
+  const messageCount = byId("dashboard-message-count");
+
+  const resourceList = byId("dashboard-resource-list");
+  const classList = byId("dashboard-class-list");
+
+  const signoutButton = byId("dashboard-signout");
+  const status = byId("dashboard-status");
+
+  let unsubscribeMessages = [];
+
+  function stopMessageListeners() {
+    unsubscribeMessages.forEach((unsubscribe) => unsubscribe());
+    unsubscribeMessages = [];
+  }
+
+  function showEmpty(container, message) {
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = message;
+
+    container.appendChild(empty);
+  }
+
+
+  /* LOAD DASHBOARD RESOURCES */
+
+  async function loadDashboardResources() {
+    if (!configured || !db) {
+      if (resourceCount) resourceCount.textContent = "Unavailable";
+
+      showEmpty(resourceList, "The resource library is unavailable.");
+      return;
+    }
+
+    try {
+      const snapshot = await getDocs(
+        query(
+          collection(db, "resources"),
+          orderBy("createdAt", "desc")
+        )
+      );
+
+      if (resourceCount) {
+        resourceCount.textContent = snapshot.size;
+      }
+
+      if (snapshot.empty) {
+        showEmpty(
+          resourceList,
+          "No study resources have been published yet."
+        );
+        return;
+      }
+
+      resourceList.innerHTML = "";
+
+      snapshot.docs.slice(0, 3).forEach((resourceDoc) => {
+        const item = resourceDoc.data();
+
+        const card = document.createElement("article");
+        card.className = "card dashboard-item";
+
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = (item.type || "RESOURCE").toUpperCase();
+
+        const heading = document.createElement("h3");
+        heading.textContent = item.title || "Untitled resource";
+
+        const description = document.createElement("p");
+        description.textContent =
+          item.description || "Study resource published by ChemVibe.";
+
+        card.append(tag, heading, description);
+
+        if (item.link) {
+          const link = document.createElement("a");
+          link.className = "button secondary";
+          link.href = item.link;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "View resource";
+
+          card.appendChild(link);
+        }
+
+        resourceList.appendChild(card);
+      });
+
+    } catch (error) {
+      console.error("Dashboard resources failed to load:", error);
+
+      if (resourceCount) resourceCount.textContent = "Unavailable";
+
+      showEmpty(
+        resourceList,
+        "Could not load resources. Please try again."
+      );
+    }
+  }
+
+
+  /* LOAD DASHBOARD LIVE CLASSES */
+
+  async function loadDashboardClasses() {
+    if (!configured || !db) {
+      if (classCount) classCount.textContent = "Unavailable";
+
+      showEmpty(classList, "Live classes are unavailable.");
+      return;
+    }
+
+    try {
+      const snapshot = await getDocs(
+        query(
+          collection(db, "classes"),
+          orderBy("createdAt", "desc")
+        )
+      );
+
+      if (classCount) {
+        classCount.textContent = snapshot.size;
+      }
+
+      if (snapshot.empty) {
+        showEmpty(
+          classList,
+          "No live classes have been scheduled yet."
+        );
+        return;
+      }
+
+      classList.innerHTML = "";
+
+      snapshot.docs.slice(0, 3).forEach((classDoc) => {
+        const item = classDoc.data();
+
+        const card = document.createElement("article");
+        card.className = "card dashboard-item";
+
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = "LIVE SESSION";
+
+        const heading = document.createElement("h3");
+        heading.textContent = item.topic || "Chemistry Session";
+
+        const description = document.createElement("p");
+        description.textContent = item.time || "Schedule TBA";
+
+        card.append(tag, heading, description);
+
+        if (item.link) {
+          const link = document.createElement("a");
+          link.className = "button primary";
+          link.href = item.link;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Join class";
+
+          card.appendChild(link);
+        }
+
+        classList.appendChild(card);
+      });
+
+    } catch (error) {
+      console.error("Dashboard classes failed to load:", error);
+
+      if (classCount) classCount.textContent = "Unavailable";
+
+      showEmpty(
+        classList,
+        "Could not load classes. Please try again."
+      );
+    }
+  }
+
+
+  /* REAL-TIME DASHBOARD MESSAGE COUNT */
+
+  function listenForDashboardMessages(uid) {
+    stopMessageListeners();
+
+    if (!db || !uid || !messageCount) return;
+
+    const messagesRef = collection(db, "messages");
+
+    const messageGroups = [
+      new Map(),
+      new Map(),
+      new Map()
+    ];
+
+    function updateMessageCount() {
+      const allMessages = new Map();
+
+      messageGroups.forEach((group) => {
+        group.forEach((item, id) => {
+          allMessages.set(id, item);
+        });
+      });
+
+      messageCount.textContent = allMessages.size;
+    }
+
+    const messageQueries = [
+      query(messagesRef, where("studentUid", "==", uid)),
+      query(messagesRef, where("recipientUid", "==", uid)),
+      query(messagesRef, where("recipientUid", "==", "ALL"))
+    ];
+
+    messageQueries.forEach((messageQuery, index) => {
+      const unsubscribe = onSnapshot(
+        messageQuery,
+        (snapshot) => {
+          messageGroups[index].clear();
+
+          snapshot.docs.forEach((messageDoc) => {
+            messageGroups[index].set(
+              messageDoc.id,
+              messageDoc.data()
+            );
+          });
+
+          updateMessageCount();
+        },
+        (error) => {
+          console.error("Dashboard message count failed:", error);
+
+          if (messageCount) {
+            messageCount.textContent = "Unavailable";
+          }
+        }
+      );
+
+      unsubscribeMessages.push(unsubscribe);
+    });
+  }
+
+
+  /* CHECK SIGN-IN STATUS */
+
+  observeAuth((user) => {
+    stopMessageListeners();
+
+    if (!user) {
+      content.hidden = true;
+      authNote.hidden = false;
+      return;
+    }
+
+    authNote.hidden = true;
+    content.hidden = false;
+
+    if (userName) {
+      userName.textContent =
+        `Welcome, ${user.displayName || "ChemVibe student"}!`;
+    }
+
+    if (userEmail) {
+      userEmail.textContent = user.email || "";
+    }
+
+    if (resourceCount) resourceCount.textContent = "Loading...";
+    if (classCount) classCount.textContent = "Loading...";
+    if (messageCount) messageCount.textContent = "Loading...";
+
+    loadDashboardResources();
+    loadDashboardClasses();
+    listenForDashboardMessages(user.uid);
+  });
+
+
+  /* DASHBOARD SIGN OUT */
+
+  signoutButton?.addEventListener("click", async () => {
+    signoutButton.disabled = true;
+
+    if (status) {
+      status.textContent = "Signing out...";
+    }
+
+    try {
+      await signOutCurrentUser();
+      location.href = "index.html";
+
+    } catch (error) {
+      console.error("Dashboard sign-out failed:", error);
+
+      if (status) {
+        status.textContent = "Could not sign out. Please try again.";
+      }
+
+      signoutButton.disabled = false;
+    }
+  });
+}
+
+
+/* =========================================
    START WEBSITE FEATURES
 ========================================= */
 
@@ -898,3 +1199,4 @@ initNotifications();
 initAuthForms();
 initProfile();
 initStudentMessaging();
+initDashboard();
