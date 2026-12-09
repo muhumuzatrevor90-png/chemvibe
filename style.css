@@ -38,7 +38,8 @@ a {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
 }
 
@@ -241,6 +242,11 @@ button {
   border: 0;
   border-radius: 10px;
   font-weight: 800;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.button:hover {
+  transform: translateY(-1px);
 }
 
 .button.primary {
@@ -257,9 +263,17 @@ button {
   background: #eaf3f7;
 }
 
+.button.secondary:hover {
+  background: #dcebf1;
+}
+
 .button.danger {
   color: #aa2c40;
   background: #ffedf0;
+}
+
+.button.danger:hover {
+  background: #ffdae1;
 }
 
 .button.full,
@@ -420,6 +434,8 @@ button {
 }
 
 .tag {
+  display: inline-block;
+  width: fit-content;
   padding: 5px 9px;
   border-radius: 999px;
   color: #087e77;
@@ -433,6 +449,12 @@ button {
   font-weight: 850;
   color: #177d68;
   font-size: .86rem;
+}
+
+.card h2 {
+  margin: 13px 0 10px;
+  font-size: 1.25rem;
+  line-height: 1.3;
 }
 
 .card h3 {
@@ -1014,60 +1036,283 @@ button {
 
 }
 
+
 /* =========================================
    ADMIN FORMS - READABILITY IMPROVEMENTS
+   Keeps the existing ChemVibe design.
 ========================================= */
 
-.form-panel .field-label,
-.note-panel .field-label,
-.panel .field-label {
-  color: #1b2639;
-  font-weight: 800;
+/* Admin page spacing */
+
+.admin-page .admin-subsection {
+  margin-top: 40px;
 }
 
-.form-panel input,
-.form-panel textarea,
-.form-panel select,
-.note-panel input,
-.note-panel textarea,
-.note-panel select,
-.panel form input,
-.panel form textarea,
-.panel form select {
+.admin-page .admin-form-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.admin-page .admin-form-card h2 {
+  margin: 13px 0 8px;
+  color: var(--navy);
+}
+
+.admin-page .admin-form-card form {
   width: 100%;
-  min-height: 42px;
+  margin-top: 4px;
+}
+
+/* Make labels readable on white cards and panels */
+
+.admin-page .card .field-label,
+.admin-page .form-panel .field-label,
+.admin-page .note-panel .field-label,
+.admin-page .panel .field-label {
+  display: block;
+  width: 100%;
+  margin: 14px 0 7px;
+  color: #1b2639;
+  font-size: .88rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+/* Consistent input styling */
+
+.admin-page .card .field,
+.admin-page .form-panel .field,
+.admin-page .note-panel .field,
+.admin-page .panel .field,
+.admin-page .card input,
+.admin-page .card textarea,
+.admin-page .card select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 6px;
   padding: 10px 12px;
+
   border: 1px solid #cbd5e1;
   border-radius: 8px;
+
   background: #fff;
   color: #1b2639;
+
   font: inherit;
+  font-size: .94rem;
+
+  box-shadow: none;
+  transition:
+    border-color .2s ease,
+    box-shadow .2s ease,
+    background .2s ease;
 }
 
-.form-panel textarea,
-.note-panel textarea,
-.panel form textarea {
+/* Text areas */
+
+.admin-page .card textarea.field,
+.admin-page .form-panel textarea.field,
+.admin-page .note-panel textarea.field,
+.admin-page .panel textarea.field,
+.admin-page .card textarea {
   min-height: 110px;
   resize: vertical;
+  line-height: 1.5;
 }
 
-.form-panel input:focus,
-.form-panel textarea:focus,
-.form-panel select:focus,
-.note-panel input:focus,
-.note-panel textarea:focus,
-.note-panel select:focus,
-.panel form input:focus,
-.panel form textarea:focus,
-.panel form select:focus {
+/* Select fields */
+
+.admin-page .card select,
+.admin-page .form-panel select,
+.admin-page .panel select {
+  cursor: pointer;
+}
+
+/* Placeholder contrast */
+
+.admin-page .card .field::placeholder,
+.admin-page .form-panel .field::placeholder,
+.admin-page .note-panel .field::placeholder,
+.admin-page .panel .field::placeholder {
+  color: #8491a3;
+  opacity: 1;
+}
+
+/* Focus visibility */
+
+.admin-page .card .field:focus,
+.admin-page .form-panel .field:focus,
+.admin-page .note-panel .field:focus,
+.admin-page .panel .field:focus,
+.admin-page .card input:focus,
+.admin-page .card textarea:focus,
+.admin-page .card select:focus {
   outline: none;
   border-color: #078eae;
+  background: #fff;
   box-shadow: 0 0 0 3px #35c4e822;
 }
 
-.form-panel input::placeholder,
-.form-panel textarea::placeholder,
-.panel form input::placeholder,
-.panel form textarea::placeholder {
-  color: #8491a3;
+/* Form buttons and status messages */
+
+.admin-page form .button {
+  margin-top: 12px;
+}
+
+.admin-page .card .status,
+.admin-page .panel .status {
+  min-height: 20px;
+  margin-top: 10px;
+  color: #087e9f;
+  font-size: .86rem;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+/* Message inbox cards */
+
+.admin-page .admin-message-card,
+.admin-page .admin-content-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-page .admin-message-card h3,
+.admin-page .admin-content-card h3 {
+  color: var(--navy);
+}
+
+.admin-page .admin-message-body {
+  margin-top: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-page .admin-reply-label {
+  margin-top: 16px;
+}
+
+.admin-page .admin-message-actions,
+.admin-page .admin-content-actions {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.admin-page .admin-message-actions .button,
+.admin-page .admin-content-actions .button {
+  margin-top: 0;
+}
+
+.admin-page .admin-list-heading {
+  margin: 28px 0 14px;
+  color: var(--navy);
+  font-size: 1.2rem;
+  letter-spacing: -.025em;
+}
+
+/* Edit panel */
+
+.admin-page #edit-panel {
+  margin: 24px 0;
+  padding: 24px;
+}
+
+.admin-page #edit-panel h3 {
+  margin: 12px 0;
+  color: var(--navy);
+}
+
+.admin-page .admin-edit-actions {
+  margin-top: 16px;
+}
+
+/* Inbox and manager spacing */
+
+.admin-page #manage-messages,
+.admin-page #manage-resources,
+.admin-page #manage-classes,
+.admin-page #manage-posts,
+.admin-page #manage-notifications {
+  margin-top: 14px;
+}
+
+.admin-page #inbox-status {
+  margin-top: 12px;
+}
+
+/* Keyboard accessibility */
+
+.admin-page button:focus-visible,
+.admin-page a:focus-visible {
+  outline: 3px solid #35c4e8;
+  outline-offset: 3px;
+}
+
+/* Prevent long links and text from breaking card layouts */
+
+.admin-page .card p,
+.admin-page .panel p {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Admin mobile layout */
+
+@media (max-width: 680px) {
+
+  .admin-page .page-hero.compact {
+    padding: 28px 22px;
+  }
+
+  .admin-page .admin-subsection {
+    margin-top: 32px;
+  }
+
+  .admin-page .admin-form-card,
+  .admin-page .form-panel {
+    padding: 20px;
+  }
+
+  .admin-page .section-heading {
+    align-items: flex-start;
+  }
+
+  .admin-page .section-heading .button {
+    width: 100%;
+  }
+
+  .admin-page .admin-message-actions .button,
+  .admin-page .admin-content-actions .button {
+    flex: 1 1 auto;
+  }
+
+  .admin-page #edit-panel {
+    padding: 20px;
+  }
+
+}
+
+/* Very small screens */
+
+@media (max-width: 380px) {
+
+  .admin-page .admin-form-card,
+  .admin-page .form-panel {
+    padding: 17px;
+  }
+
+  .admin-page .admin-message-actions,
+  .admin-page .admin-content-actions {
+    flex-direction: column;
+  }
+
+  .admin-page .admin-message-actions .button,
+  .admin-page .admin-content-actions .button {
+    width: 100%;
+  }
+
 }
