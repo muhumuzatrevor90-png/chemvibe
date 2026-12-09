@@ -1,33 +1,350 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <title>Create account — ChemVibe</title>
+
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* SIGN-UP PAGE LAYOUT */
+
+    .auth-layout {
+      min-height: calc(100vh - 80px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 60px;
+      padding: 55px 7%;
+      max-width: 1250px;
+      margin: 0 auto;
+    }
+
+    .auth-intro {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-self: stretch;
+      padding: 20px 0;
+    }
+
+    .auth-intro > div {
+      margin: auto 0;
+      padding: 45px 0;
+    }
+
+    .auth-intro h1 {
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      line-height: 1.08;
+      margin: 18px 0;
+    }
+
+    .auth-intro h1 span {
+      color: var(--accent, #39d5e8);
+    }
+
+    .auth-intro p {
+      max-width: 430px;
+      line-height: 1.8;
+    }
+
+    .auth-intro small {
+      opacity: 0.7;
+      margin-top: 25px;
+    }
+
+    .auth-side {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 470px;
+      padding: 38px;
+      box-sizing: border-box;
+    }
+
+    .auth-card h2 {
+      margin: 0 0 10px;
+      font-size: 1.9rem;
+    }
+
+    .auth-card > .muted {
+      margin-bottom: 27px;
+      line-height: 1.6;
+    }
+
+    .auth-card .field-label {
+      display: block;
+      margin-bottom: 17px;
+      font-weight: 600;
+    }
+
+    .auth-card .field-label input {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 8px;
+      padding: 13px 15px;
+      border-radius: 9px;
+      font: inherit;
+    }
+
+    .auth-card .button {
+      width: 100%;
+      margin-top: 8px;
+      min-height: 48px;
+    }
+
+    .auth-card .status {
+      min-height: 20px;
+      margin: 12px 0;
+      line-height: 1.5;
+    }
+
+    .auth-foot {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 17px;
+    }
+
+    /* TABLET AND MOBILE */
+
+    @media (max-width: 800px) {
+      .auth-layout {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        padding: 35px 20px;
+      }
+
+      .auth-intro {
+        text-align: center;
+        align-items: center;
+      }
+
+      .auth-intro > div {
+        padding: 30px 0 15px;
+      }
+
+      .auth-intro h1 {
+        font-size: clamp(2.3rem, 8vw, 3.4rem);
+      }
+
+      .auth-intro p {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .auth-intro small {
+        margin-top: 10px;
+      }
+
+      .auth-card {
+        max-width: 520px;
+        padding: 28px 22px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .auth-layout {
+        padding: 25px 14px;
+      }
+
+      .auth-card {
+        padding: 24px 17px;
+      }
+
+      .auth-card h2 {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
 </head>
+
 <body class="auth-page">
+
   <main class="auth-layout">
+
+    <!-- LEFT: WELCOME SECTION -->
+
     <section class="auth-intro">
-      <a class="brand brand-light" href="index.html"><span class="logo-mark"><span></span><i></i><b></b></span>ChemVibe</a>
-      <div><span class="eyebrow">YOUR CHEMISTRY STUDY SPACE</span><h1>Start your<br><span>ChemVibe era.</span></h1><p>Create your account to make your study experience yours.</p></div>
-      <small>Independent student project</small>
+
+      <a class="brand brand-light" href="index.html">
+        <span class="logo-mark" aria-hidden="true">
+          <span></span>
+          <i></i>
+          <b></b>
+        </span>
+        ChemVibe
+      </a>
+
+      <div>
+
+        <span class="eyebrow">
+          YOUR CHEMISTRY STUDY SPACE
+        </span>
+
+        <h1>
+          Start your
+          <br>
+          <span>ChemVibe era.</span>
+        </h1>
+
+        <p>
+          Create your account to access chemistry study
+          resources, learning updates, live classes and
+          your personal student space.
+        </p>
+
+      </div>
+
+      <small>
+        Independent student project
+      </small>
+
     </section>
+
+
+    <!-- RIGHT: REGISTRATION FORM -->
+
     <section class="auth-side">
+
       <form class="auth-card" id="signup-form">
+
         <h2>Create account</h2>
-        <p class="muted">Use your email and create a password.</p>
-        <label class="field-label">Display name<input class="field" id="signup-name" type="text" maxlength="60" autocomplete="name" required placeholder="Your name"></label>
-        <label class="field-label">Email<input class="field" id="signup-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-        <label class="field-label">Password<input class="field" id="signup-password" type="password" minlength="6" autocomplete="new-password" required placeholder="At least 6 characters"></label>
-        <label class="field-label">Confirm password<input class="field" id="signup-confirm" type="password" minlength="6" autocomplete="new-password" required placeholder="Enter password again"></label>
-        <button class="button primary full" id="signup-submit" type="submit">Create account</button>
-        <p class="status" id="signup-status" role="status" aria-live="polite"></p>
-        <p class="auth-foot">Already registered? <a href="signin.html">Sign in</a></p>
-        <a class="back-link" href="index.html">← Back to library</a>
+
+        <p class="muted">
+          Join ChemVibe and make your study experience yours.
+        </p>
+
+
+        <!-- DISPLAY NAME -->
+
+        <label class="field-label" for="signup-name">
+          Display name
+
+          <input
+            class="field"
+            id="signup-name"
+            name="name"
+            type="text"
+            maxlength="60"
+            autocomplete="name"
+            required
+            placeholder="Enter your name"
+          >
+        </label>
+
+
+        <!-- EMAIL -->
+
+        <label class="field-label" for="signup-email">
+          Email address
+
+          <input
+            class="field"
+            id="signup-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            placeholder="you@example.com"
+          >
+        </label>
+
+
+        <!-- PASSWORD -->
+
+        <label class="field-label" for="signup-password">
+          Password
+
+          <input
+            class="field"
+            id="signup-password"
+            name="password"
+            type="password"
+            minlength="6"
+            autocomplete="new-password"
+            required
+            placeholder="At least 6 characters"
+          >
+        </label>
+
+
+        <!-- CONFIRM PASSWORD -->
+
+        <label class="field-label" for="signup-confirm">
+          Confirm password
+
+          <input
+            class="field"
+            id="signup-confirm"
+            name="confirm-password"
+            type="password"
+            minlength="6"
+            autocomplete="new-password"
+            required
+            placeholder="Enter your password again"
+          >
+        </label>
+
+
+        <!-- CREATE ACCOUNT BUTTON -->
+
+        <button
+          class="button primary full"
+          id="signup-submit"
+          type="submit"
+        >
+          Create account
+        </button>
+
+
+        <!-- FORM STATUS -->
+
+        <p
+          class="status"
+          id="signup-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+
+        <!-- SIGN-IN LINK -->
+
+        <p class="auth-foot">
+          Already registered?
+          <a href="signin.html">Sign in</a>
+        </p>
+
+
+        <!-- BACK LINK -->
+
+        <a class="back-link" href="index.html">
+          ← Back to library
+        </a>
+
       </form>
+
     </section>
+
   </main>
+
+
+  <!-- EXISTING FIREBASE AND WEBSITE JAVASCRIPT -->
+
   <script type="module" src="app.js"></script>
+
 </body>
 </html>
