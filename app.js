@@ -5,6 +5,7 @@ import {
   getDocs,
   orderBy,
   query,
+  where,
   onSnapshot,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -70,13 +71,13 @@ function initAuthNav() {
 async function loadFirestoreResources(listEl) {
   if (!listEl) return false;
 
-  // Always remove old or hardcoded cards first.
   listEl.innerHTML = "";
 
   const count = byId("resource-count");
   const empty = byId("resource-empty");
 
   if (count) count.textContent = "Loading resources...";
+
   if (empty) {
     empty.hidden = true;
     empty.textContent = "No resources have been published yet.";
@@ -84,10 +85,12 @@ async function loadFirestoreResources(listEl) {
 
   if (!configured || !db) {
     if (count) count.textContent = "0 resources";
+
     if (empty) {
       empty.textContent = "The resource library is temporarily unavailable.";
       empty.hidden = false;
     }
+
     return false;
   }
 
@@ -99,13 +102,14 @@ async function loadFirestoreResources(listEl) {
 
     const snap = await getDocs(resourcesQuery);
 
-    // Do not display sample content when Firestore has no resources.
     if (snap.empty) {
       if (count) count.textContent = "0 resources";
+
       if (empty) {
         empty.textContent = "No resources have been published yet.";
         empty.hidden = false;
       }
+
       return true;
     }
 
@@ -142,7 +146,8 @@ async function loadFirestoreResources(listEl) {
       heading.textContent = item.title || "Untitled resource";
 
       const description = document.createElement("p");
-      description.textContent = item.description || "Study resource published by ChemVibe.";
+      description.textContent =
+        item.description || "Study resource published by ChemVibe.";
 
       const linkButton = document.createElement("a");
       linkButton.className = "button secondary";
@@ -155,9 +160,13 @@ async function loadFirestoreResources(listEl) {
         linkButton.rel = "noopener noreferrer";
       } else {
         linkButton.href = "#library";
+
         linkButton.addEventListener("click", (event) => {
           event.preventDefault();
-          alert("This resource does not have a file link yet. Please contact the administrator.");
+
+          alert(
+            "This resource does not have a file link yet. Please contact the administrator."
+          );
         });
       }
 
@@ -206,7 +215,8 @@ async function initLibrary() {
 
     cards.forEach((card) => {
       const cardType = card.dataset.type || "";
-      const searchText = `${card.dataset.search || ""} ${card.innerText}`.toLowerCase();
+      const searchText =
+        `${card.dataset.search || ""} ${card.innerText}`.toLowerCase();
 
       const matchesType =
         selectedType === "all" || cardType === selectedType;
@@ -244,6 +254,7 @@ async function initLibrary() {
 
       button.classList.add("active");
       selectedType = button.dataset.type || "all";
+
       render();
     });
   });
@@ -275,6 +286,7 @@ async function initClasses() {
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.textContent = "No live classes have been scheduled yet.";
+
       container.appendChild(empty);
       return;
     }
@@ -331,6 +343,7 @@ async function loadFirestorePosts(blogList) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.textContent = "No blog articles have been published yet.";
+
       blogList.appendChild(empty);
       return;
     }
@@ -386,7 +399,9 @@ async function initBlog() {
 
     cards.forEach((card) => {
       card.hidden = Boolean(term) &&
-        !`${card.dataset.search} ${card.innerText}`.toLowerCase().includes(term);
+        !`${card.dataset.search} ${card.innerText}`
+          .toLowerCase()
+          .includes(term);
 
       if (!card.hidden) shown++;
     });
@@ -417,6 +432,7 @@ async function initNotifications() {
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.textContent = "No notifications have been published yet.";
+
       listEl.appendChild(empty);
       return;
     }
@@ -461,12 +477,15 @@ function initAuthForms() {
     const submit = byId("signin-submit");
 
     if (!configured) {
-      status.textContent = "Firebase setup is not finished. Add your web app config first.";
+      if (status) {
+        status.textContent =
+          "Firebase setup is not finished. Add your web app config first.";
+      }
       return;
     }
 
-    submit.disabled = true;
-    status.textContent = "Signing in…";
+    if (submit) submit.disabled = true;
+    if (status) status.textContent = "Signing in…";
 
     try {
       const cred = await signIn(
@@ -479,13 +498,15 @@ function initAuthForms() {
     } catch (error) {
       console.error(error);
 
-      status.textContent =
-        error.code === "auth/invalid-credential"
-          ? "Email or password is incorrect."
-          : "Sign-in failed. Check Firebase Authentication setup.";
+      if (status) {
+        status.textContent =
+          error.code === "auth/invalid-credential"
+            ? "Email or password is incorrect."
+            : "Sign-in failed. Check Firebase Authentication setup.";
+      }
 
     } finally {
-      submit.disabled = false;
+      if (submit) submit.disabled = false;
     }
   });
 
@@ -500,17 +521,20 @@ function initAuthForms() {
     const password = byId("signup-password").value;
 
     if (password !== byId("signup-confirm").value) {
-      status.textContent = "Passwords do not match.";
+      if (status) status.textContent = "Passwords do not match.";
       return;
     }
 
     if (!configured) {
-      status.textContent = "Firebase setup is not finished. Add your web app config first.";
+      if (status) {
+        status.textContent =
+          "Firebase setup is not finished. Add your web app config first.";
+      }
       return;
     }
 
-    submit.disabled = true;
-    status.textContent = "Creating account…";
+    if (submit) submit.disabled = true;
+    if (status) status.textContent = "Creating account…";
 
     try {
       const cred = await createAccount(
@@ -524,13 +548,15 @@ function initAuthForms() {
     } catch (error) {
       console.error(error);
 
-      status.textContent =
-        error.code === "auth/email-already-in-use"
-          ? "That email already has an account."
-          : "Sign-up failed. Check Firebase Authentication setup.";
+      if (status) {
+        status.textContent =
+          error.code === "auth/email-already-in-use"
+            ? "That email already has an account."
+            : "Sign-up failed. Check Firebase Authentication setup.";
+      }
 
     } finally {
-      submit.disabled = false;
+      if (submit) submit.disabled = false;
     }
   });
 }
@@ -538,6 +564,7 @@ function initAuthForms() {
 
 /* =========================================
    STUDENT MESSAGES
+   REAL-TIME FIRESTORE LISTENERS
 ========================================= */
 
 function listenStudentMessages(uid) {
@@ -545,78 +572,171 @@ function listenStudentMessages(uid) {
 
   if (!listEl || !db || !uid) return () => {};
 
-  const q = query(collection(db, "messages"));
+  // Separate collections prevent duplicate messages and
+  // allow each listener to update independently.
+  const studentMessages = new Map();
+  const directMessages = new Map();
+  const announcements = new Map();
 
-  return onSnapshot(
-    q,
-    (snap) => {
-      const visibleItems = snap.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .filter((item) =>
-          item.studentUid === uid ||
-          item.recipientUid === uid ||
+  const queryErrors = new Set();
+
+  function renderMessages() {
+    const allMessages = new Map([
+      ...studentMessages,
+      ...directMessages,
+      ...announcements
+    ]);
+
+    const visibleItems = [...allMessages.values()].sort((a, b) => {
+      const aSec = a.createdAt?.seconds ?? 0;
+      const bSec = b.createdAt?.seconds ?? 0;
+
+      return bSec - aSec;
+    });
+
+    listEl.innerHTML = "";
+
+    if (queryErrors.size > 0) {
+      const errorNotice = document.createElement("p");
+      errorNotice.className = "muted";
+      errorNotice.textContent =
+        "Some messages could not be loaded. Please check your connection or contact the administrator.";
+
+      listEl.appendChild(errorNotice);
+    }
+
+    if (visibleItems.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.style.gridColumn = "1 / -1";
+      empty.textContent = queryErrors.size > 0
+        ? "Messages are temporarily unavailable."
+        : "No messages yet.";
+
+      listEl.appendChild(empty);
+      return;
+    }
+
+    visibleItems.forEach((item) => {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const tag = document.createElement("span");
+      tag.className = "tag";
+
+      if (item.senderRole === "admin") {
+        tag.textContent =
           item.recipientUid === "ALL"
-        )
-        .sort((a, b) => {
-          const aSec = a.createdAt?.seconds ?? Date.now() / 1000;
-          const bSec = b.createdAt?.seconds ?? Date.now() / 1000;
-          return bSec - aSec;
-        });
-
-      listEl.innerHTML = "";
-
-      if (visibleItems.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.style.gridColumn = "1 / -1";
-        empty.textContent = "No messages yet.";
-        listEl.appendChild(empty);
-        return;
+            ? "ADMIN ANNOUNCEMENT"
+            : "FROM ADMIN";
+      } else {
+        tag.textContent = item.reply ? "REPLIED" : "SENT";
       }
 
-      visibleItems.forEach((item) => {
-        const card = document.createElement("article");
-        card.className = "card";
+      const heading = document.createElement("h3");
+      heading.textContent = item.subject || "Message";
 
-        const tag = document.createElement("span");
-        tag.className = "tag";
+      const description = document.createElement("p");
+      description.textContent = item.message || "";
 
-        if (item.senderRole === "admin") {
-          tag.textContent =
-            item.recipientUid === "ALL"
-              ? "ADMIN ANNOUNCEMENT"
-              : "FROM ADMIN";
-        } else {
-          tag.textContent = item.reply ? "REPLIED" : "SENT";
-        }
+      card.append(tag, heading, description);
 
-        const heading = document.createElement("h3");
-        heading.textContent = item.subject || "Message";
+      if (item.senderRole !== "admin") {
+        const replyEl = document.createElement("p");
+        replyEl.style.marginTop = "10px";
 
-        const description = document.createElement("p");
-        description.textContent = item.message || "";
+        replyEl.textContent = item.reply
+          ? `Admin reply: ${item.reply}`
+          : "Awaiting admin reply.";
 
-        card.append(tag, heading, description);
+        card.appendChild(replyEl);
+      }
 
-        if (item.senderRole !== "admin") {
-          const replyEl = document.createElement("p");
-          replyEl.style.marginTop = "10px";
-          replyEl.textContent = item.reply
-            ? `Admin reply: ${item.reply}`
-            : "Awaiting admin reply.";
+      listEl.appendChild(card);
+    });
+  }
 
-          card.appendChild(replyEl);
-        }
 
-        listEl.appendChild(card);
+  function handleSnapshot(snapshot, targetMap, errorKey) {
+    targetMap.clear();
+
+    snapshot.docs.forEach((document) => {
+      targetMap.set(document.id, {
+        id: document.id,
+        ...document.data()
       });
+    });
+
+    queryErrors.delete(errorKey);
+    renderMessages();
+  }
+
+
+  function handleQueryError(error, errorKey) {
+    console.error(`Student messages listener (${errorKey}) failed:`, error);
+
+    queryErrors.add(errorKey);
+    renderMessages();
+  }
+
+
+  const messagesRef = collection(db, "messages");
+
+  // QUERY 1:
+  // Student's own messages, including admin replies
+  // saved on the same message documents.
+  const unsubscribeStudent = onSnapshot(
+    query(
+      messagesRef,
+      where("studentUid", "==", uid)
+    ),
+    (snapshot) => {
+      handleSnapshot(snapshot, studentMessages, "student");
     },
-    (err) => {
-      console.warn("Could not listen to student messages:", err);
-      listEl.innerHTML =
-        '<p class="muted">Could not load your messages right now.</p>';
+    (error) => {
+      handleQueryError(error, "student");
     }
   );
+
+
+  // QUERY 2:
+  // Messages sent directly to this student's UID.
+  const unsubscribeDirect = onSnapshot(
+    query(
+      messagesRef,
+      where("recipientUid", "==", uid)
+    ),
+    (snapshot) => {
+      handleSnapshot(snapshot, directMessages, "direct");
+    },
+    (error) => {
+      handleQueryError(error, "direct");
+    }
+  );
+
+
+  // QUERY 3:
+  // Announcements sent to all students.
+  const unsubscribeAnnouncements = onSnapshot(
+    query(
+      messagesRef,
+      where("recipientUid", "==", "ALL")
+    ),
+    (snapshot) => {
+      handleSnapshot(snapshot, announcements, "announcements");
+    },
+    (error) => {
+      handleQueryError(error, "announcements");
+    }
+  );
+
+
+  // Stop every listener when the user signs out.
+  return () => {
+    unsubscribeStudent();
+    unsubscribeDirect();
+    unsubscribeAnnouncements();
+  };
 }
 
 
@@ -669,6 +789,26 @@ function initStudentMessaging() {
       return;
     }
 
+    const subjectEl = byId("msg-subject");
+    const messageEl = byId("msg-body");
+
+    if (!subjectEl || !messageEl) {
+      if (statusEl) {
+        statusEl.textContent = "The message form is incomplete.";
+      }
+      return;
+    }
+
+    const subject = subjectEl.value.trim();
+    const message = messageEl.value.trim();
+
+    if (!subject || !message) {
+      if (statusEl) {
+        statusEl.textContent = "Please enter both a subject and a message.";
+      }
+      return;
+    }
+
     if (submitBtn) submitBtn.disabled = true;
     if (statusEl) statusEl.textContent = "Sending message…";
 
@@ -679,25 +819,30 @@ function initStudentMessaging() {
         studentName: currentUser.displayName || "ChemVibe student",
         studentEmail: currentUser.email || "",
         recipientUid: "ADMIN",
-        subject: byId("msg-subject").value.trim(),
-        message: byId("msg-body").value.trim(),
+        subject,
+        message,
         reply: "",
         createdAt: serverTimestamp()
       });
 
       form.reset();
 
-      if (statusEl) statusEl.textContent = "Message sent.";
+      if (statusEl) {
+        statusEl.textContent = "Message sent successfully.";
+      }
 
     } catch (err) {
-      console.error(err);
+      console.error("Could not send student message:", err);
 
       if (statusEl) {
-        statusEl.textContent = `Could not send message: ${err.message}`;
+        statusEl.textContent =
+          `Could not send message: ${err.message}`;
       }
 
     } finally {
-      if (submitBtn) submitBtn.disabled = false;
+      if (submitBtn) {
+        submitBtn.disabled = !currentUser;
+      }
     }
   });
 }
@@ -723,12 +868,19 @@ function initProfile() {
       ? `Signed in as ${user.displayName || "ChemVibe student"}${isAdmin(user) ? " (Admin)" : ""}.`
       : "Not signed in.";
 
-    email.textContent = user?.email || "";
+    if (email) {
+      email.textContent = user?.email || "";
+    }
   });
 
   byId("signout-button")?.addEventListener("click", async () => {
-    await signOutCurrentUser();
-    location.href = "index.html";
+    try {
+      await signOutCurrentUser();
+      location.href = "index.html";
+    } catch (error) {
+      console.error("Sign-out failed:", error);
+      alert("Could not sign out. Please try again.");
+    }
   });
 }
 
