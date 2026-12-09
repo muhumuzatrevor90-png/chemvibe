@@ -1,17 +1,17 @@
-2. `admin.html`
-```html
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a2c">
   <title>Admin Dashboard — ChemVibe</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="admin-page">
   <header class="site-header">
     <a class="brand" href="index.html"><span class="logo-mark" aria-hidden="true"><span></span><i></i><b></b></span>ChemVibe</a>
-    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
     <nav class="nav" id="main-nav">
       <a href="index.html">Library</a>
       <a href="blog.html">Blog</a>
@@ -45,7 +45,7 @@
 
     <section class="section" id="admin-controls" hidden>
       <div class="card-grid">
-        <article class="card">
+        <article class="card admin-form-card">
           <span class="tag">LIBRARY MANAGER</span>
           <h2>Upload new study resource</h2>
           <form id="resource-form">
@@ -66,12 +66,12 @@
           </form>
         </article>
 
-        <article class="card">
+        <article class="card admin-form-card">
           <span class="tag">LIVE CLASS SCHEDULER</span>
           <h2>Schedule a live session</h2>
           <form id="class-form">
             <label class="field-label" for="class-topic">Session topic
-              <input class="field" id="class-topic" type="text" placeholder="e.g., Chemical Equilibrium Q&A" required>
+              <input class="field" id="class-topic" type="text" placeholder="e.g., Chemical Equilibrium Q&amp;A" required>
             </label>
             <label class="field-label" for="class-time">Date &amp; time
               <input class="field" id="class-time" type="text" placeholder="e.g., Saturday, 4:00 PM EAT" required>
@@ -84,7 +84,7 @@
           </form>
         </article>
 
-        <article class="card">
+        <article class="card admin-form-card">
           <span class="tag">BLOG PUBLISHER</span>
           <h2>Publish a blog article</h2>
           <form id="blog-form">
@@ -102,7 +102,7 @@
           </form>
         </article>
 
-        <article class="card">
+        <article class="card admin-form-card">
           <span class="tag">NOTIFICATIONS PUBLISHER</span>
           <h2>Post a student notification</h2>
           <form id="notification-form">
@@ -121,7 +121,7 @@
         </article>
       </div>
 
-      <div class="section" style="margin-top: 40px;">
+      <div class="section admin-subsection">
         <div class="section-heading">
           <div>
             <h2>Student messages inbox &amp; direct send</h2>
@@ -129,9 +129,9 @@
           </div>
         </div>
 
-        <div class="panel form-panel" style="margin-top: 0;">
+        <div class="panel form-panel admin-send-panel">
           <span class="tag">SEND TO STUDENT</span>
-          <h3 style="margin-top: 12px;">Send a message to students</h3>
+          <h3>Send a message to students</h3>
           <form id="admin-send-form">
             <label class="field-label" for="admin-recipient">Recipient
               <select class="field" id="admin-recipient" required>
@@ -153,7 +153,7 @@
         <p class="status" id="inbox-status" role="status" aria-live="polite"></p>
       </div>
 
-      <div class="section" style="margin-top: 40px;">
+      <div class="section admin-subsection">
         <div class="section-heading">
           <div>
             <h2>Manage published content</h2>
@@ -164,10 +164,10 @@
 
         <div class="panel form-panel" id="edit-panel" hidden>
           <span class="tag">EDITING ITEM</span>
-          <h3 id="edit-panel-title" style="margin-top: 12px;">Update entry</h3>
+          <h3 id="edit-panel-title">Update entry</h3>
           <form id="edit-item-form">
             <div id="edit-fields"></div>
-            <div class="button-row" style="margin-top: 16px;">
+            <div class="button-row admin-edit-actions">
               <button class="button primary" type="submit">Save changes</button>
               <button class="button secondary" id="cancel-edit-btn" type="button">Cancel</button>
             </div>
@@ -175,16 +175,16 @@
           </form>
         </div>
 
-        <h3 style="margin-top: 24px;">Published study resources</h3>
+        <h3 class="admin-list-heading">Published study resources</h3>
         <div class="card-grid" id="manage-resources"></div>
 
-        <h3 style="margin-top: 28px;">Scheduled live classes</h3>
+        <h3 class="admin-list-heading">Scheduled live classes</h3>
         <div class="card-grid" id="manage-classes"></div>
 
-        <h3 style="margin-top: 28px;">Published blog posts</h3>
+        <h3 class="admin-list-heading">Published blog posts</h3>
         <div class="card-grid" id="manage-posts"></div>
 
-        <h3 style="margin-top: 28px;">Published notifications</h3>
+        <h3 class="admin-list-heading">Published notifications</h3>
         <div class="card-grid" id="manage-notifications"></div>
       </div>
     </section>
@@ -277,6 +277,7 @@
     function syncRecipientOptions(docs) {
       const select = document.getElementById("admin-recipient");
       if (!select) return;
+
       const prevValue = select.value;
       const seen = new Map();
 
@@ -288,6 +289,7 @@
       });
 
       select.innerHTML = `<option value="ALL">All students (Broadcast)</option>`;
+
       seen.forEach((label, uid) => {
         const opt = document.createElement("option");
         opt.value = uid;
@@ -303,9 +305,11 @@
     function listenMessagesInbox() {
       const container = document.getElementById("manage-messages");
       if (!container || !db) return;
+
       if (unsubscribeMessages) unsubscribeMessages();
 
       const q = query(collection(db, "messages"), orderBy("createdAt", "desc"));
+
       unsubscribeMessages = onSnapshot(
         q,
         (snap) => {
@@ -313,6 +317,7 @@
           syncRecipientOptions(items);
 
           container.innerHTML = "";
+
           if (items.length === 0) {
             const empty = document.createElement("div");
             empty.className = "empty-state";
@@ -324,10 +329,11 @@
 
           items.forEach((item) => {
             const card = document.createElement("article");
-            card.className = "card resource-card";
+            card.className = "card resource-card admin-message-card";
 
             const tag = document.createElement("span");
             tag.className = "tag";
+
             if (item.senderRole === "admin") {
               tag.textContent = item.recipientUid === "ALL" ? "ADMIN BROADCAST" : "SENT BY ADMIN";
             } else {
@@ -348,18 +354,15 @@
             }
 
             const body = document.createElement("p");
-            body.style.marginTop = "8px";
+            body.className = "admin-message-body";
             body.textContent = item.message || "";
 
             const actions = document.createElement("div");
-            actions.className = "button-row";
-            actions.style.marginTop = "auto";
-            actions.style.paddingTop = "12px";
+            actions.className = "button-row admin-message-actions";
 
             if (item.senderRole !== "admin") {
               const replyLabel = document.createElement("label");
-              replyLabel.className = "field-label";
-              replyLabel.style.width = "100%";
+              replyLabel.className = "field-label admin-reply-label";
               replyLabel.textContent = "Admin reply";
 
               const replyBox = document.createElement("textarea");
@@ -372,8 +375,10 @@
               saveReplyBtn.type = "button";
               saveReplyBtn.className = "button primary";
               saveReplyBtn.textContent = "Save reply";
+
               saveReplyBtn.addEventListener("click", async () => {
                 inboxStatus.textContent = "Saving reply…";
+
                 try {
                   await updateDoc(doc(db, "messages", item.id), {
                     reply: replyBox.value.trim(),
@@ -396,8 +401,10 @@
             delBtn.type = "button";
             delBtn.className = "button danger";
             delBtn.textContent = "Delete";
+
             delBtn.addEventListener("click", async () => {
               if (!confirm("Delete this message?")) return;
+
               try {
                 await deleteDoc(doc(db, "messages", item.id));
                 inboxStatus.textContent = "Message deleted.";
@@ -421,15 +428,18 @@
 
     document.getElementById("admin-send-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+
       const sendStatus = document.getElementById("admin-send-status");
       const recipientSelect = document.getElementById("admin-recipient");
       const recipientUid = recipientSelect.value;
+
       const recipientLabel =
         recipientUid === "ALL"
           ? "All students"
           : recipientSelect.options[recipientSelect.selectedIndex]?.textContent || recipientUid;
 
       sendStatus.textContent = "Sending message…";
+
       try {
         await addDoc(collection(db, "messages"), {
           senderRole: "admin",
@@ -442,6 +452,7 @@
           reply: "",
           createdAt: serverTimestamp()
         });
+
         sendStatus.textContent = "Message sent.";
         e.target.reset();
       } catch (err) {
@@ -454,7 +465,10 @@
       const schema = SCHEMAS[colName];
       activeEdit = { colName, id };
       editStatus.textContent = "";
-      document.getElementById("edit-panel-title").textContent = `Edit ${schema.label}: ${schema.heading(data)}`;
+
+      document.getElementById("edit-panel-title").textContent =
+        `Edit ${schema.label}: ${schema.heading(data)}`;
+
       editFieldsContainer.innerHTML = "";
 
       schema.fields.forEach((f) => {
@@ -464,7 +478,9 @@
 
         const input = document.createElement(f.type === "textarea" ? "textarea" : "input");
         input.className = f.type === "textarea" ? "field textarea-field" : "field";
+
         if (f.type !== "textarea") input.type = f.type;
+
         input.name = f.key;
         input.required = Boolean(f.required);
         input.value = data[f.key] || "";
@@ -485,11 +501,15 @@
 
     document.getElementById("edit-item-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+
       if (!activeEdit || !db) return;
+
       editStatus.textContent = "Saving changes…";
+
       const currentEdit = { ...activeEdit };
       const schema = SCHEMAS[currentEdit.colName];
       const updates = {};
+
       schema.fields.forEach((f) => {
         const el = editFieldsContainer.querySelector(`[name="${f.key}"]`);
         updates[f.key] = (el?.value || "").trim();
@@ -500,9 +520,11 @@
           ...updates,
           updatedAt: serverTimestamp()
         });
+
         editStatus.textContent = "Changes saved.";
         editPanel.hidden = true;
         activeEdit = null;
+
         await loadCollectionManager(currentEdit.colName);
       } catch (err) {
         console.error(err);
@@ -513,12 +535,18 @@
     async function loadCollectionManager(colName) {
       const schema = SCHEMAS[colName];
       const container = document.getElementById(schema.containerId);
+
       if (!container || !db) return;
 
       container.innerHTML = `<p class="muted">Loading ${schema.label.toLowerCase()}s…</p>`;
+
       try {
-        const snap = await getDocs(query(collection(db, colName), orderBy("createdAt", "desc")));
+        const snap = await getDocs(
+          query(collection(db, colName), orderBy("createdAt", "desc"))
+        );
+
         container.innerHTML = "";
+
         if (snap.empty) {
           const empty = document.createElement("div");
           empty.className = "empty-state";
@@ -530,8 +558,9 @@
 
         snap.forEach((docSnap) => {
           const item = docSnap.data();
+
           const card = document.createElement("article");
-          card.className = "card resource-card";
+          card.className = "card resource-card admin-content-card";
 
           const tag = document.createElement("span");
           tag.className = "tag";
@@ -544,9 +573,7 @@
           p.textContent = schema.meta(item);
 
           const actions = document.createElement("div");
-          actions.className = "button-row";
-          actions.style.marginTop = "auto";
-          actions.style.paddingTop = "14px";
+          actions.className = "button-row admin-content-actions";
 
           const editBtn = document.createElement("button");
           editBtn.type = "button";
@@ -558,14 +585,22 @@
           delBtn.type = "button";
           delBtn.className = "button danger";
           delBtn.textContent = "Delete";
+
           delBtn.addEventListener("click", async () => {
             if (!confirm(`Delete this ${schema.label.toLowerCase()}?`)) return;
+
             try {
               await deleteDoc(doc(db, colName, docSnap.id));
-              if (activeEdit && activeEdit.colName === colName && activeEdit.id === docSnap.id) {
+
+              if (
+                activeEdit &&
+                activeEdit.colName === colName &&
+                activeEdit.id === docSnap.id
+              ) {
                 activeEdit = null;
                 editPanel.hidden = true;
               }
+
               await loadCollectionManager(colName);
             } catch (err) {
               console.error(err);
@@ -579,15 +614,21 @@
         });
       } catch (err) {
         console.error(err);
-        container.innerHTML = `<p class="muted">Could not load ${schema.label.toLowerCase()}s: ${err.message}</p>`;
+        container.innerHTML =
+          `<p class="muted">Could not load ${schema.label.toLowerCase()}s: ${err.message}</p>`;
       }
     }
 
     async function loadAllManagedContent() {
-      await Promise.all(Object.keys(SCHEMAS).map((colName) => loadCollectionManager(colName)));
+      await Promise.all(
+        Object.keys(SCHEMAS).map((colName) => loadCollectionManager(colName))
+      );
     }
 
-    document.getElementById("refresh-content-btn")?.addEventListener("click", loadAllManagedContent);
+    document.getElementById("refresh-content-btn")?.addEventListener(
+      "click",
+      loadAllManagedContent
+    );
 
     if (!configured) {
       controls.hidden = true;
@@ -596,8 +637,10 @@
     } else {
       observeAuth((user) => {
         const authorized = isAdmin(user);
+
         controls.hidden = !authorized;
         denied.hidden = authorized;
+
         if (authorized) {
           loadAllManagedContent();
           listenMessagesInbox();
@@ -606,6 +649,7 @@
             unsubscribeMessages();
             unsubscribeMessages = null;
           }
+
           deniedReason.textContent = user
             ? `Signed in as ${user.email}. Only muhumuzatrevormbabazi@gmail.com has admin access.`
             : "You must sign in with muhumuzatrevormbabazi@gmail.com to access the admin dashboard.";
@@ -615,8 +659,10 @@
 
     document.getElementById("resource-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+
       const status = document.getElementById("resource-status");
       status.textContent = "Publishing resource…";
+
       try {
         await addDoc(collection(db, "resources"), {
           title: document.getElementById("res-title").value.trim(),
@@ -625,6 +671,7 @@
           link: document.getElementById("res-link").value.trim(),
           createdAt: serverTimestamp()
         });
+
         status.textContent = "Study resource published to Firestore.";
         e.target.reset();
         await loadCollectionManager("resources");
@@ -636,8 +683,10 @@
 
     document.getElementById("class-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+
       const status = document.getElementById("class-status");
       status.textContent = "Posting class schedule…";
+
       try {
         await addDoc(collection(db, "classes"), {
           topic: document.getElementById("class-topic").value.trim(),
@@ -645,6 +694,7 @@
           link: document.getElementById("class-link").value.trim(),
           createdAt: serverTimestamp()
         });
+
         status.textContent = "Live class scheduled in Firestore.";
         e.target.reset();
         await loadCollectionManager("classes");
@@ -656,8 +706,10 @@
 
     document.getElementById("blog-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+
       const status = document.getElementById("blog-status");
       status.textContent = "Publishing blog post…";
+
       try {
         await addDoc(collection(db, "posts"), {
           tag: document.getElementById("blog-tag").value.trim(),
@@ -665,6 +717,7 @@
           summary: document.getElementById("blog-summary").value.trim(),
           createdAt: serverTimestamp()
         });
+
         status.textContent = "Blog post published to Firestore.";
         e.target.reset();
         await loadCollectionManager("posts");
@@ -676,8 +729,10 @@
 
     document.getElementById("notification-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+
       const status = document.getElementById("notification-status");
       status.textContent = "Publishing notification…";
+
       try {
         await addDoc(collection(db, "notifications"), {
           tag: document.getElementById("notif-tag").value.trim(),
@@ -685,6 +740,7 @@
           message: document.getElementById("notif-message").value.trim(),
           createdAt: serverTimestamp()
         });
+
         status.textContent = "Notification published to Firestore.";
         e.target.reset();
         await loadCollectionManager("notifications");
@@ -694,6 +750,7 @@
       }
     });
   </script>
+
   <script type="module" src="app.js"></script>
 </body>
 </html>
