@@ -1,0 +1,241 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your personal ChemVibe student dashboard.">
+  <title>Student Dashboard — ChemVibe</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .dashboard-section {
+      margin: 25px 0;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin: 24px 0;
+    }
+
+    .dashboard-stat {
+      padding: 22px;
+      border: 1px solid #e1e8f0;
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    .dashboard-stat h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .dashboard-stat strong {
+      display: block;
+      color: #087f72;
+      font-size: 27px;
+    }
+
+    .dashboard-stat p {
+      margin: 7px 0 0;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .dashboard-section > h2 {
+      margin-bottom: 8px;
+    }
+
+    .dashboard-section > p {
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    .dashboard-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .dashboard-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dashboard-item p {
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    #dashboard-auth-note {
+      text-align: center;
+      padding: 30px;
+    }
+
+    @media (max-width: 600px) {
+      .dashboard-stat {
+        padding: 17px;
+      }
+
+      .dashboard-actions .button {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="logo-mark"><span></span><i></i><b></b></span>
+      ChemVibe
+    </a>
+
+    <button class="menu-toggle" id="menu-toggle"
+      aria-label="Toggle menu">☰</button>
+
+    <nav class="nav" id="main-nav">
+      <a href="index.html">Library</a>
+      <a href="blog.html">Blog</a>
+      <a href="classes.html">Live classes</a>
+      <a href="notifications.html">Notifications</a>
+      <a class="active" href="dashboard.html">Dashboard</a>
+      <a href="profile.html">Profile</a>
+      <a href="about.html">About</a>
+      <a href="admin.html">Admin</a>
+      <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <section class="page-hero compact">
+      <span class="eyebrow">YOUR LEARNING SPACE</span>
+      <h1>Student Dashboard</h1>
+      <p>Keep track of your chemistry learning and stay connected with ChemVibe.</p>
+    </section>
+
+    <section class="panel form-panel" id="dashboard-auth-note" hidden>
+      <h2>Sign in to access your dashboard</h2>
+      <p class="muted">
+        Your personal learning information is available after signing in.
+      </p>
+      <a class="button primary" href="signin.html">Sign in</a>
+    </section>
+
+    <div id="dashboard-content" hidden>
+
+      <section class="panel form-panel">
+        <span class="eyebrow">WELCOME BACK</span>
+        <h2 id="dashboard-user">ChemVibe student</h2>
+        <p class="muted" id="dashboard-email"></p>
+
+        <div class="dashboard-actions">
+          <a class="button primary" href="index.html">Explore library</a>
+          <a class="button secondary" href="profile.html">
+            My messages
+          </a>
+          <a class="button secondary" href="profile.html">
+            Account settings
+          </a>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="dashboard-stat">
+          <h3>Study resources</h3>
+          <strong id="dashboard-resource-count">—</strong>
+          <p>Published learning materials</p>
+        </article>
+
+        <article class="dashboard-stat">
+          <h3>Live classes</h3>
+          <strong id="dashboard-class-count">—</strong>
+          <p>Published class sessions</p>
+        </article>
+
+        <article class="dashboard-stat">
+          <h3>Messages</h3>
+          <strong id="dashboard-message-count">—</strong>
+          <p>Your conversations and announcements</p>
+        </article>
+
+        <article class="dashboard-stat">
+          <h3>Quizzes</h3>
+          <strong>Coming soon</strong>
+          <p>Your chemistry practice area is being prepared.</p>
+        </article>
+      </section>
+
+      <section class="dashboard-section">
+        <h2>Recently published resources</h2>
+        <p>Explore the latest study materials added to ChemVibe.</p>
+
+        <div class="card-grid" id="dashboard-resource-list">
+          <div class="empty-state">Loading resources...</div>
+        </div>
+
+        <div class="dashboard-actions">
+          <a class="button secondary" href="index.html">
+            View all resources
+          </a>
+        </div>
+      </section>
+
+      <section class="dashboard-section">
+        <h2>Available live classes</h2>
+        <p>Keep up with published chemistry learning sessions.</p>
+
+        <div class="card-grid" id="dashboard-class-list">
+          <div class="empty-state">Loading classes...</div>
+        </div>
+
+        <div class="dashboard-actions">
+          <a class="button secondary" href="classes.html">
+            View all classes
+          </a>
+        </div>
+      </section>
+
+      <section class="panel form-panel dashboard-section">
+        <h2>Stay connected</h2>
+        <p>
+          Have a question or need help? Contact the ChemVibe administrator
+          and check your conversations for replies.
+        </p>
+        <div class="dashboard-actions">
+          <a class="button primary" href="profile.html">
+            Open my messages
+          </a>
+          <a class="button secondary" href="notifications.html">
+            View notifications
+          </a>
+        </div>
+      </section>
+
+      <section class="panel form-panel">
+        <h2>Account</h2>
+        <p class="muted">
+          Keep your account details secure and sign out when using a shared device.
+        </p>
+        <button class="button danger" id="dashboard-signout"
+          type="button">Sign out</button>
+        <p id="dashboard-status" class="status" role="status"
+          aria-live="polite"></p>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    Keep learning. Keep exploring. Keep discovering with ChemVibe.
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
