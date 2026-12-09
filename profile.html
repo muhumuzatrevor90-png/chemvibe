@@ -1,38 +1,278 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Profile — ChemVibe</title><link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Manage your ChemVibe account and communicate with the administrator.">
+  <title>Profile — ChemVibe</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* Profile messaging improvements */
+    #student-message-panel {
+      max-width: 900px;
+      margin: 28px auto;
+      padding: 32px;
+      border: 1px solid #e1e8f0;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 8px 28px rgba(20, 40, 70, 0.06);
+    }
+
+    #student-message-panel .tag {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 30px;
+      background: #e5f8f5;
+      color: #087f72;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    #student-message-panel h2 {
+      margin: 15px 0 10px;
+      color: #17263c;
+      font-size: 25px;
+    }
+
+    #student-message-panel .message-intro {
+      max-width: 680px;
+      margin-bottom: 25px;
+      color: #64748b;
+      line-height: 1.7;
+    }
+
+    #student-message-panel .message-form {
+      padding: 24px;
+      border: 1px solid #e5edf4;
+      border-radius: 14px;
+      background: #f8fafc;
+    }
+
+    #student-message-panel .field-label {
+      display: block;
+      margin: 0 0 18px;
+      color: #24344b;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    #student-message-panel .field {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      margin-top: 8px;
+      padding: 13px 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #fff;
+      color: #17263c;
+      font: inherit;
+      font-size: 14px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    #student-message-panel input.field {
+      min-height: 48px;
+    }
+
+    #student-message-panel textarea.field {
+      min-height: 160px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    #student-message-panel .field:focus {
+      outline: none;
+      border-color: #0795b1;
+      box-shadow: 0 0 0 3px rgba(7, 149, 177, .13);
+    }
+
+    #student-message-panel .field::placeholder {
+      color: #94a3b8;
+    }
+
+    #student-message-panel .send-button {
+      min-width: 165px;
+      min-height: 46px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    #student-message-panel .message-status {
+      min-height: 20px;
+      margin: 12px 0 0;
+      color: #087f72;
+      font-size: 13px;
+    }
+
+    #student-message-panel .conversation-heading {
+      margin: 30px 0 15px;
+      padding-top: 24px;
+      border-top: 1px solid #e8edf3;
+    }
+
+    #student-message-panel .conversation-heading h3 {
+      margin: 0 0 6px;
+      color: #17263c;
+      font-size: 19px;
+    }
+
+    #student-message-panel .conversation-heading p {
+      margin: 0;
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    #student-messages-list {
+      margin-top: 16px;
+    }
+
+    @media (max-width: 600px) {
+      #student-message-panel {
+        margin: 18px auto;
+        padding: 19px;
+      }
+
+      #student-message-panel .message-form {
+        padding: 16px;
+      }
+
+      #student-message-panel h2 {
+        font-size: 22px;
+      }
+
+      #student-message-panel .send-button {
+        width: 100%;
+      }
+    }
+  </style>
 </head>
+
 <body>
-  <header class="site-header"><a class="brand" href="index.html"><span class="logo-mark"><span></span><i></i><b></b></span>ChemVibe</a><button class="menu-toggle" id="menu-toggle">☰</button><nav class="nav" id="main-nav"><a href="index.html">Library</a><a href="blog.html">Blog</a><a href="classes.html">Live classes</a><a href="notifications.html">Notifications</a><a class="active" href="profile.html">Profile</a><a href="about.html">About</a><a href="admin.html">Admin</a><a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a></nav></header>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="logo-mark"><span></span><i></i><b></b></span>
+      ChemVibe
+    </a>
+
+    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
+
+    <nav class="nav" id="main-nav">
+      <a href="index.html">Library</a>
+      <a href="blog.html">Blog</a>
+      <a href="classes.html">Live classes</a>
+      <a href="notifications.html">Notifications</a>
+      <a class="active" href="profile.html">Profile</a>
+      <a href="about.html">About</a>
+      <a href="admin.html">Admin</a>
+      <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
+    </nav>
+  </header>
+
   <main class="container">
-    <section class="page-hero compact"><span class="eyebrow">YOUR ACCOUNT</span><h1>Profile settings</h1><p>Sign in to manage your account and message the ChemVibe administrator.</p></section>
-    <section class="panel form-panel"><h2>Account</h2><p id="profile-status" class="muted">Not signed in.</p><p id="profile-email" class="muted"></p><div class="button-row"><a class="button primary" href="signin.html">Sign in</a><a class="button secondary" href="signup.html">Create account</a><button class="button danger" id="signout-button" type="button">Sign out</button></div></section>
 
-    <section class="panel form-panel" id="student-message-panel">
-      <span class="tag">INSTANT MESSAGING</span>
-      <h2 style="margin-top: 12px;">Message the administrator</h2>
-      <p class="muted">Send a question or note to Muhumuza Trevor Mbabazi (muhumuzatrevormbabazi@gmail.com) and see messages and replies live.</p>
-      <p class="status" id="message-auth-note" hidden>Please sign in to send and track direct messages.</p>
-      <form id="student-message-form">
-        <label class="field-label" for="msg-subject">Subject
-          <input class="field" id="msg-subject" type="text" placeholder="e.g., Question on Stoichiometry practice" required>
-        </label>
-        <label class="field-label" for="msg-body">Message
-          <textarea class="field textarea-field" id="msg-body" placeholder="Write your message here..." required></textarea>
-        </label>
-        <button class="button primary" id="msg-submit" type="submit">Send message</button>
-        <p class="status" id="message-status" role="status" aria-live="polite"></p>
-      </form>
+    <section class="page-hero compact">
+      <span class="eyebrow">YOUR ACCOUNT</span>
+      <h1>Profile settings</h1>
+      <p>Manage your ChemVibe account and stay connected with the administrator.</p>
+    </section>
 
-      <div style="margin-top: 24px;">
-        <h3>Your messages, admin messages &amp; replies</h3>
-        <div class="card-grid" id="student-messages-list">
-          <div class="empty-state" style="grid-column: 1 / -1;">Sign in to view your messages and admin replies.</div>
-        </div>
+    <section class="panel form-panel">
+      <h2>Account</h2>
+      <p id="profile-status" class="muted">Not signed in.</p>
+      <p id="profile-email" class="muted"></p>
+
+      <div class="button-row">
+        <a class="button primary" href="signin.html">Sign in</a>
+        <a class="button secondary" href="signup.html">Create account</a>
+        <button class="button danger" id="signout-button" type="button">Sign out</button>
       </div>
     </section>
-  </main><footer class="footer">Keep your account credentials private.</footer><script type="module" src="app.js"></script>
+
+    <section class="panel form-panel" id="student-message-panel">
+
+      <span class="tag">INSTANT MESSAGING</span>
+
+      <h2>Message the administrator</h2>
+
+      <p class="message-intro">
+        Have a question about chemistry, study materials or your ChemVibe
+        account? Send the administrator a message below. You can also
+        return here to view replies.
+      </p>
+
+      <p class="status" id="message-auth-note" hidden>
+        Please sign in to send and track direct messages.
+      </p>
+
+      <form id="student-message-form" class="message-form">
+
+        <label class="field-label" for="msg-subject">
+          Subject
+          <input
+            class="field"
+            id="msg-subject"
+            type="text"
+            placeholder="What is your question about?"
+            required
+          >
+        </label>
+
+        <label class="field-label" for="msg-body">
+          Your message
+          <textarea
+            class="field textarea-field"
+            id="msg-body"
+            placeholder="Write your question or message here..."
+            required
+          ></textarea>
+        </label>
+
+        <button
+          class="button primary send-button"
+          id="msg-submit"
+          type="submit"
+        >
+          Send message
+        </button>
+
+        <p
+          class="status message-status"
+          id="message-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+      </form>
+
+      <div class="conversation-heading">
+        <h3>Your conversations</h3>
+        <p>
+          View messages you have sent and responses from the ChemVibe administrator.
+        </p>
+      </div>
+
+      <div class="card-grid" id="student-messages-list">
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          Sign in to view your messages and administrator replies.
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="footer">
+    Keep your account credentials private.
+  </footer>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>
