@@ -1013,3 +1013,61 @@ button {
   }
 
 }
+
+/* =========================================
+   ADMIN FORMS - READABILITY IMPROVEMENTS
+========================================= */
+
+.form-panel .field-label,
+.note-panel .field-label,
+.panel .field-label {
+  color: #1b2639;
+  font-weight: 800;
+}
+
+.form-panel input,
+.form-panel textarea,
+.form-panel select,
+.note-panel input,
+.note-panel textarea,
+.note-panel select,
+.panel form input,
+.panel form textarea,
+.panel form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #1b2639;
+  font: inherit;
+}
+
+.form-panel textarea,
+.note-panel textarea,
+.panel form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.form-panel input:focus,
+.form-panel textarea:focus,
+.form-panel select:focus,
+.note-panel input:focus,
+.note-panel textarea:focus,
+.note-panel select:focus,
+.panel form input:focus,
+.panel form textarea:focus,
+.panel form select:focus {
+  outline: none;
+  border-color: #078eae;
+  box-shadow: 0 0 0 3px #35c4e822;
+}
+
+.form-panel input::placeholder,
+.form-panel textarea::placeholder,
+.panel form input::placeholder,
+.panel form textarea::placeholder {
+  color: #8491a3;
+}
