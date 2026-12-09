@@ -1,19 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <meta name="description" content="Practise university chemistry with ChemVibe quizzes.">
   <title>Chemistry Quizzes — ChemVibe</title>
-
-  <!-- Existing ChemVibe stylesheet -->
   <link rel="stylesheet" href="style.css">
 
   <style>
-    /* Quiz page styles are scoped to avoid changing other pages. */
-
     .quiz-page {
       min-height: 100vh;
       background: #f4f8fc;
@@ -56,7 +50,8 @@
       font-weight: 600;
     }
 
-    .quiz-nav-links a:hover {
+    .quiz-nav-links a:hover,
+    .quiz-nav-links a.active {
       color: #48d6d0;
     }
 
@@ -240,8 +235,6 @@
       color: #16834b;
     }
 
-    /* Question area: prepared for the quiz engine. */
-
     #quiz-session,
     #quiz-results {
       display: none;
@@ -367,19 +360,21 @@
 
 <body class="quiz-page">
 
-  <!-- Navigation -->
   <header class="quiz-nav">
     <a href="index.html" class="quiz-brand">ChemVibe</a>
 
-    <nav class="quiz-nav-links">
-      <a href="index.html">Home</a>
-      <a href="profile.html">My Profile</a>
+    <nav class="quiz-nav-links" aria-label="Main navigation">
+      <a href="index.html">Library</a>
+      <a href="blog.html">Blog</a>
+      <a href="classes.html">Live classes</a>
+      <a href="quizzes.html" class="active">Quizzes</a>
+      <a href="notifications.html">Notifications</a>
+      <a href="profile.html">Profile</a>
+      <a href="about.html">About</a>
       <a href="dashboard.html">Dashboard</a>
-      <a href="quizzes.html">Quizzes</a>
     </nav>
   </header>
 
-  <!-- Introduction -->
   <section class="quiz-hero">
     <h1>Test Your Chemistry Knowledge</h1>
     <p>
@@ -390,7 +385,6 @@
 
   <main class="quiz-container">
 
-    <!-- Quiz setup -->
     <section class="quiz-card" id="quiz-setup">
 
       <h2>Build Your Practice Quiz</h2>
@@ -484,7 +478,7 @@
         </button>
 
         <span class="quiz-note">
-          Your practice progress will be saved when the quiz engine is connected.
+          Your practice progress will be saved when you complete the quiz.
         </span>
       </div>
 
@@ -492,7 +486,6 @@
 
     </section>
 
-    <!-- Quiz information -->
     <section class="quiz-card">
       <h2>Your Chemistry Learning Journey</h2>
 
@@ -521,7 +514,6 @@
       </div>
     </section>
 
-    <!-- Question session: populated by quiz.js -->
     <section class="quiz-card" id="quiz-session">
 
       <div class="quiz-session-top">
@@ -563,7 +555,6 @@
 
     </section>
 
-    <!-- Results: populated by quiz.js -->
     <section class="quiz-card" id="quiz-results">
 
       <h2>Quiz Completed!</h2>
@@ -591,6 +582,7 @@
   <footer class="quiz-footer">
     <p>© 2026 ChemVibe. Learn Chemistry. Build Confidence.</p>
   </footer>
-<script type="module" src="quiz.js"></script>
+
+  <script type="module" src="quiz.js"></script>
 </body>
 </html>
