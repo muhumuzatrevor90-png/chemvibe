@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,323 +6,949 @@
 <meta name="description" content="ChemVibe administrator bulk question uploader">
 <title>Bulk Question Uploader — ChemVibe</title>
 <link rel="stylesheet" href="style.css">
-
 <style>
-.uploader-wrap {
-  max-width: 1050px;
-  margin: 32px auto;
-  padding: 0 18px;
-}
-
-.uploader-card {
-  background: #fff;
-  border: 1px solid #e1e8f0;
-  border-radius: 16px;
-  padding: 24px;
-  margin: 20px 0;
-  box-shadow: 0 8px 24px rgba(20,40,70,.05);
-}
-
-.uploader-card h1,
-.uploader-card h2 {
-  color: #172b4d;
-}
-
-.uploader-muted {
-  color: #64748b;
-  line-height: 1.6;
-}
-
-#question-json {
-  width: 100%;
-  min-height: 420px;
-  padding: 15px;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  font: 13px/1.5 ui-monospace, Consolas, monospace;
-  resize: vertical;
-  box-sizing: border-box;
-}
-
-.uploader-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 16px;
-}
-
-.uploader-status {
-  min-height: 24px;
-  margin-top: 14px;
-  white-space: pre-wrap;
-}
-
-.uploader-status.error {
-  color: #b42318;
-}
-
-.uploader-status.success {
-  color: #087f72;
-}
-
-.uploader-stats {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 16px 0;
-}
-
-.uploader-stat {
-  background: #f1f8fb;
-  border: 1px solid #e1edf3;
-  border-radius: 10px;
-  padding: 12px 16px;
-}
-
-.uploader-stat strong {
-  display: block;
-  font-size: 22px;
-  color: #087e91;
-}
-
-.warning {
-  background: #fff8e6;
-  border: 1px solid #f1d48a;
-  border-radius: 10px;
-  padding: 14px;
-  color: #775500;
-  line-height: 1.55;
-}
-
-.uploader-actions button:disabled {
-  opacity: .55;
-  cursor: not-allowed;
-}
-
-@media(max-width:600px) {
-  .uploader-card {
-    padding: 17px;
-  }
-
-  .uploader-actions .button {
-    width: 100%;
-    text-align: center;
-  }
-}
+.uploader-wrap{max-width:1050px;margin:32px auto;padding:0 18px}
+.uploader-card{background:#fff;border:1px solid #e1e8f0;border-radius:16px;padding:24px;margin:20px 0;box-shadow:0 8px 24px rgba(20,40,70,.05)}
+.uploader-card h1,.uploader-card h2{color:#172b4d}
+.uploader-muted{color:#64748b;line-height:1.6}
+#question-json{width:100%;min-height:420px;padding:15px;border:1px solid #cbd5e1;border-radius:10px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+.uploader-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.uploader-status{min-height:24px;margin-top:14px;white-space:pre-wrap}
+.uploader-status.error{color:#b42318}.uploader-status.success{color:#087f72}
+.uploader-stats{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.uploader-stat{background:#f1f8fb;border:1px solid #e1edf3;border-radius:10px;padding:12px 16px}
+.uploader-stat strong{display:block;font-size:22px;color:#087e91}
+.warning{background:#fff8e6;border:1px solid #f1d48a;border-radius:10px;padding:14px;color:#775500;line-height:1.55}
+@media(max-width:600px){.uploader-card{padding:17px}.uploader-actions .button{width:100%;text-align:center}}
 </style>
 </head>
-
 <body>
-
 <header class="site-header">
-  <a class="brand" href="index.html">
-    <span class="logo-mark"><span></span><i></i><b></b></span>
-    ChemVibe
-  </a>
-
-  <button
-    class="menu-toggle"
-    id="menu-toggle"
-    aria-label="Toggle menu"
-  >☰</button>
-
+  <a class="brand" href="index.html"><span class="logo-mark"><span></span><i></i><b></b></span>ChemVibe</a>
+  <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
   <nav class="nav" id="main-nav">
-    <a href="index.html">Library</a>
-    <a href="blog.html">Blog</a>
-    <a href="classes.html">Live classes</a>
-    <a href="quizzes.html">Quizzes</a>
-    <a href="dashboard.html">Dashboard</a>
-    <a href="admin.html">Admin</a>
-    <a class="nav-button" id="nav-auth-link" href="signin.html">
-      Sign in
-    </a>
+    <a href="index.html">Library</a><a href="blog.html">Blog</a>
+    <a href="classes.html">Live classes</a><a href="quizzes.html">Quizzes</a>
+    <a href="dashboard.html">Dashboard</a><a href="admin.html">Admin</a>
+    <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
   </nav>
 </header>
 
 <main class="uploader-wrap">
-
   <section class="page-hero compact">
     <span class="eyebrow">ADMIN TOOLS</span>
-
     <h1>Bulk question uploader</h1>
-
-    <p>
-      Manage, validate and add multiple chemistry questions
-      to the ChemVibe question bank.
-    </p>
+    <p>Validate and add multiple chemistry questions to the ChemVibe question bank in one operation.</p>
   </section>
 
   <section class="uploader-card">
-
     <h2>Question bank upload</h2>
-
-    <p class="uploader-muted">
-      All questions are stored in the Firestore collection
-      named <strong>quizQuestions</strong>.
-      Your existing questions load automatically below.
-    </p>
-
-    <div class="warning">
-      <strong>Administrator only.</strong>
-      Keep this page restricted to your administrator account.
-      Firestore rules must restrict question-bank writes to the
-      administrator. These are practice questions, not secure
-      examination material.
-    </div>
-
+    <p class="uploader-muted">The starter set contains 50 questions across Years 1–4. You can edit the JSON or replace it with your own questions using the same format.</p>
+    <div class="warning"><strong>Administrator only.</strong> Keep this page linked only as an admin tool. Firestore security rules must restrict quizQuestions writes to your administrator account. These are practice questions, not secure examination material.</div>
     <div class="uploader-stats">
-
-      <div class="uploader-stat">
-        <strong id="count-total">0</strong>
-        <span>Questions in editor</span>
-      </div>
-
-      <div class="uploader-stat">
-        <strong id="count-valid">Not checked</strong>
-        <span>Validation status</span>
-      </div>
-
-      <div class="uploader-stat">
-        <strong id="count-existing">—</strong>
-        <span>Already in quizQuestions</span>
-      </div>
-
+      <div class="uploader-stat"><strong id="count-total">50</strong><span>Questions in editor</span></div>
+      <div class="uploader-stat"><strong id="count-valid">Not checked</strong><span>Validation status</span></div>
+      <div class="uploader-stat"><strong id="count-existing">—</strong><span>Already in bank</span></div>
     </div>
-
-    <label for="question-json">
-      <strong>Questions JSON</strong>
-    </label>
-
-    <textarea
-      id="question-json"
-      spellcheck="false"
-      placeholder="Your existing Firestore questions will load here automatically. You can also paste additional questions."
-    ></textarea>
-
+    <label for="question-json"><strong>Questions JSON</strong></label>
+    <textarea id="question-json" spellcheck="false"></textarea>
     <div class="uploader-actions">
-
-      <button
-        class="button secondary"
-        id="validate-button"
-        type="button"
-        disabled
-      >
-        Validate questions
-      </button>
-
-      <button
-        class="button primary"
-        id="upload-button"
-        type="button"
-        disabled
-      >
-        Upload valid questions
-      </button>
-
-      <button
-        class="button secondary"
-        id="reset-button"
-        type="button"
-        disabled
-      >
-        Reload question bank
-      </button>
-
+      <button class="button secondary" id="validate-button" type="button">Validate questions</button>
+      <button class="button primary" id="upload-button" type="button" disabled>Upload valid questions</button>
+      <button class="button secondary" id="reset-button" type="button">Restore starter 50</button>
     </div>
-
-    <p
-      id="uploader-status"
-      class="uploader-status"
-      role="status"
-      aria-live="polite"
-    >
-      Checking administrator access...
-    </p>
-
+    <p id="uploader-status" class="uploader-status" role="status" aria-live="polite">Checking administrator access...</p>
   </section>
 
   <section class="uploader-card">
-
     <h2>Required question format</h2>
-
-    <p class="uploader-muted">
-      Every question must have these fields.
-      The correctAnswer number starts at zero:
-      0 means the first option, 1 means the second, and so on.
-    </p>
-
+    <p class="uploader-muted">Every question must have these fields. The correctAnswer number starts at zero: 0 means the first option, 1 means the second, and so on.</p>
     <pre><code>{
   "question": "Question text",
   "year": 1,
   "curriculum": "both",
   "topic": "general",
   "difficulty": "easy",
-  "options": [
-    "Option A",
-    "Option B",
-    "Option C",
-    "Option D"
-  ],
+  "options": ["Option A", "Option B", "Option C", "Option D"],
   "correctAnswer": 1,
   "explanation": "Why option B is correct.",
   "active": true
 }</code></pre>
-
-    <p class="uploader-muted">
-      Allowed topics: general, physical, organic, inorganic,
-      analytical, instrumental, biochemistry, environmental,
-      research.
-    </p>
-
+    <p class="uploader-muted">Allowed topics: general, physical, organic, inorganic, analytical, instrumental, biochemistry, environmental, research.</p>
   </section>
-
 </main>
-
-<footer class="footer">
-  ChemVibe administrator tools.
-  Sign out when finished on a shared device.
-</footer>
+<footer class="footer">ChemVibe administrator tools. Sign out when finished on a shared device.</footer>
 
 <script type="module">
+import { collection, getDocs, writeBatch, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { db, observeAuth, isAdmin, signOutCurrentUser } from "./firebase.js";
 
-import {
-  collection,
-  getDocs,
-  writeBatch,
-  doc
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-import {
-  db,
-  observeAuth,
-  isAdmin
-} from "./firebase.js";
-
+const STARTER_QUESTIONS = [
+  {
+    "question": "What is the atomic number of carbon?",
+    "year": 1,
+    "curriculum": "both",
+    "topic": "general",
+    "difficulty": "easy",
+    "options": [
+      "4",
+      "6",
+      "8",
+      "12"
+    ],
+    "correctAnswer": 1,
+    "explanation": "The atomic number equals the number of protons. Carbon has six protons.",
+    "active": true
+  },
+  {
+    "question": "What is the molar mass of water, H₂O, to the nearest whole number?",
+    "year": 1,
+    "curriculum": "both",
+    "topic": "physical",
+    "difficulty": "easy",
+    "options": [
+      "16 g/mol",
+      "18 g/mol",
+      "20 g/mol",
+      "22 g/mol"
+    ],
+    "correctAnswer": 1,
+    "explanation": "Water contains two hydrogen atoms and one oxygen atom: about 2(1) + 16 = 18 g/mol.",
+    "active": true
+  },
+  {
+    "question": "At 25 °C, what is the pH of a neutral aqueous solution?",
+    "year": 1,
+    "curriculum": "both",
+    "topic": "general",
+    "difficulty": "easy",
+    "options": [
+      "0",
+      "5",
+      "7",
+      "14"
+    ],
+    "correctAnswer": 2,
+    "explanation": "At 25 °C, a neutral aqueous solution has pH 7.",
+    "active": true
+  },
+  {
+    "question": "What best describes the bonding in solid sodium chloride?",
+    "year": 1,
+    "curriculum": "both",
+    "topic": "inorganic",
+    "difficulty": "easy",
+    "options": [
+      "Sharing electron pairs",
+      "Electrostatic attraction between oppositely charged ions",
+      "Sharing protons",
+      "Attraction between neutral atoms only"
+    ],
+    "correctAnswer": 1,
+    "explanation": "Sodium chloride is an ionic solid made of Na⁺ and Cl⁻ ions held by electrostatic attraction.",
+    "active": true
+  },
+  {
+    "question": "What is the oxidation number of oxygen in most water molecules?",
+    "year": 1,
+    "curriculum": "both",
+    "topic": "inorganic",
+    "difficulty": "easy",
+    "options": [
+      "+1",
+      "−1",
+      "+2",
+      "−2"
+    ],
+    "correctAnswer": 3,
+    "explanation": "Oxygen usually has oxidation number −2 in compounds such as water.",
+    "active": true
+  },
+  {
+    "question": "Which equation is the ideal gas law?",
+    "year": 1,
+    "curriculum": "both",
+    "topic": "physical",
+    "difficulty": "easy",
+    "options": [
+      "PV = nRT",
+      "P = nVRT",
+      "PV = RT/n",
+      "PVT = nR"
+    ],
+    "correctAnswer": 0,
+    "explanation": "The ideal gas law relates pressure, volume, amount, and absolute temperature: PV = nRT.",
+    "active": true
+  },
+  {
+    "question": "What happens to electrons in a typical covalent bond?",
+    "year": 1,
+    "curriculum": "both",
+    "topic": "general",
+    "difficulty": "easy",
+    "options": [
+      "They are destroyed",
+      "They are shared between atoms",
+      "They become protons",
+      "They are always transferred completely"
+    ],
+    "correctAnswer": 1,
+    "explanation": "A covalent bond involves sharing one or more pairs of electrons between atoms.",
+    "active": true
+  },
+  {
+    "question": "What is the approximate value of the Avogadro constant?",
+    "year": 1,
+    "curriculum": "both",
+    "topic": "physical",
+    "difficulty": "medium",
+    "options": [
+      "6.022 × 10²⁰ mol⁻¹",
+      "3.011 × 10²³ mol⁻¹",
+      "6.022 × 10²³ mol⁻¹",
+      "9.81 × 10²³ mol⁻¹"
+    ],
+    "correctAnswer": 2,
+    "explanation": "One mole contains approximately 6.022 × 10²³ specified entities.",
+    "active": true
+  },
+  {
+    "question": "According to Brønsted–Lowry theory, what is an acid?",
+    "year": 1,
+    "curriculum": "both",
+    "topic": "general",
+    "difficulty": "easy",
+    "options": [
+      "A proton donor",
+      "A proton acceptor",
+      "An electron-pair donor",
+      "A neutron acceptor"
+    ],
+    "correctAnswer": 0,
+    "explanation": "A Brønsted–Lowry acid donates a proton, H⁺.",
+    "active": true
+  },
+  {
+    "question": "What is the main effect of a catalyst on a reaction pathway?",
+    "year": 1,
+    "curriculum": "both",
+    "topic": "physical",
+    "difficulty": "medium",
+    "options": [
+      "It increases activation energy",
+      "It provides an alternative pathway with lower activation energy",
+      "It changes the equilibrium constant",
+      "It is consumed completely"
+    ],
+    "correctAnswer": 1,
+    "explanation": "A catalyst provides an alternative pathway with lower activation energy and is regenerated.",
+    "active": true
+  },
+  {
+    "question": "Which subatomic particle has a negative electrical charge?",
+    "year": 1,
+    "curriculum": "both",
+    "topic": "general",
+    "difficulty": "easy",
+    "options": [
+      "Proton",
+      "Neutron",
+      "Electron",
+      "Alpha particle"
+    ],
+    "correctAnswer": 2,
+    "explanation": "Electrons carry a negative elementary charge.",
+    "active": true
+  },
+  {
+    "question": "Which principle states that electrons fill degenerate orbitals singly before pairing?",
+    "year": 1,
+    "curriculum": "both",
+    "topic": "inorganic",
+    "difficulty": "medium",
+    "options": [
+      "Pauli exclusion principle",
+      "Hund's rule",
+      "Heisenberg principle",
+      "Aufbau principle"
+    ],
+    "correctAnswer": 1,
+    "explanation": "Hund's rule favours maximum unpaired electrons in degenerate orbitals before pairing.",
+    "active": true
+  },
+  {
+    "question": "How many moles are present in 36 g of water (Mᵣ = 18)?",
+    "year": 1,
+    "curriculum": "both",
+    "topic": "physical",
+    "difficulty": "medium",
+    "options": [
+      "0.5 mol",
+      "1 mol",
+      "2 mol",
+      "18 mol"
+    ],
+    "correctAnswer": 2,
+    "explanation": "Amount in moles = mass / molar mass = 36 / 18 = 2 mol.",
+    "active": true
+  },
+  {
+    "question": "Which functional group defines an alcohol?",
+    "year": 2,
+    "curriculum": "both",
+    "topic": "organic",
+    "difficulty": "easy",
+    "options": [
+      "−COOH",
+      "−OH",
+      "−CHO",
+      "−NH₂"
+    ],
+    "correctAnswer": 1,
+    "explanation": "Alcohols contain a hydroxyl group, −OH, attached to a saturated carbon atom.",
+    "active": true
+  },
+  {
+    "question": "What is the IUPAC name of CH₃CH₂OH?",
+    "year": 2,
+    "curriculum": "both",
+    "topic": "organic",
+    "difficulty": "easy",
+    "options": [
+      "Methanol",
+      "Ethanol",
+      "Propanol",
+      "Ethanal"
+    ],
+    "correctAnswer": 1,
+    "explanation": "CH₃CH₂OH has a two-carbon chain and an alcohol group, so it is ethanol.",
+    "active": true
+  },
+  {
+    "question": "Which technique separates components based on different partitioning between stationary and mobile phases?",
+    "year": 2,
+    "curriculum": "both",
+    "topic": "analytical",
+    "difficulty": "medium",
+    "options": [
+      "Titration",
+      "Chromatography",
+      "Calorimetry",
+      "Gravimetry"
+    ],
+    "correctAnswer": 1,
+    "explanation": "Chromatography separates substances through their differing interactions with stationary and mobile phases.",
+    "active": true
+  },
+  {
+    "question": "What is the conjugate base formed when ethanoic acid loses a proton?",
+    "year": 2,
+    "curriculum": "both",
+    "topic": "organic",
+    "difficulty": "medium",
+    "options": [
+      "CH₃OH",
+      "CH₃COO⁻",
+      "CH₃COOH₂⁺",
+      "CH₄"
+    ],
+    "correctAnswer": 1,
+    "explanation": "Loss of H⁺ from CH₃COOH produces the ethanoate ion, CH₃COO⁻.",
+    "active": true
+  },
+  {
+    "question": "For a first-order reaction, what is the unit of the rate constant?",
+    "year": 2,
+    "curriculum": "both",
+    "topic": "physical",
+    "difficulty": "medium",
+    "options": [
+      "mol L⁻¹ s⁻¹",
+      "s⁻¹",
+      "L mol⁻¹ s⁻¹",
+      "mol² L⁻² s⁻¹"
+    ],
+    "correctAnswer": 1,
+    "explanation": "The first-order rate equation has k with units of inverse time, commonly s⁻¹.",
+    "active": true
+  },
+  {
+    "question": "Which statement describes an endothermic process?",
+    "year": 2,
+    "curriculum": "both",
+    "topic": "physical",
+    "difficulty": "easy",
+    "options": [
+      "It releases heat to the surroundings",
+      "It absorbs heat from the surroundings",
+      "It has no energy change",
+      "It must be spontaneous"
+    ],
+    "correctAnswer": 1,
+    "explanation": "An endothermic process absorbs heat; its enthalpy change is positive.",
+    "active": true
+  },
+  {
+    "question": "Which reagent is commonly used to test for a carbon–carbon double bond?",
+    "year": 2,
+    "curriculum": "both",
+    "topic": "organic",
+    "difficulty": "medium",
+    "options": [
+      "Bromine water",
+      "Aqueous sodium chloride",
+      "Dilute sodium hydroxide only",
+      "Limewater"
+    ],
+    "correctAnswer": 0,
+    "explanation": "Bromine water is decolourised by many alkenes through addition across the C=C bond.",
+    "active": true
+  },
+  {
+    "question": "What is the oxidation state of manganese in KMnO₄?",
+    "year": 2,
+    "curriculum": "both",
+    "topic": "inorganic",
+    "difficulty": "medium",
+    "options": [
+      "+2",
+      "+4",
+      "+6",
+      "+7"
+    ],
+    "correctAnswer": 3,
+    "explanation": "Potassium is +1 and oxygen totals −8, so manganese must be +7 for a neutral compound.",
+    "active": true
+  },
+  {
+    "question": "Which instrument measures absorbance of ultraviolet or visible light by a sample?",
+    "year": 2,
+    "curriculum": "both",
+    "topic": "instrumental",
+    "difficulty": "easy",
+    "options": [
+      "UV-Vis spectrophotometer",
+      "pH meter",
+      "Analytical balance",
+      "Conductivity cell"
+    ],
+    "correctAnswer": 0,
+    "explanation": "A UV-Vis spectrophotometer measures light absorbance or transmittance in the UV-visible region.",
+    "active": true
+  },
+  {
+    "question": "What is the purpose of a buffer solution?",
+    "year": 2,
+    "curriculum": "both",
+    "topic": "analytical",
+    "difficulty": "medium",
+    "options": [
+      "To keep temperature constant",
+      "To resist changes in pH when small amounts of acid or base are added",
+      "To remove all dissolved salts",
+      "To make every solution neutral"
+    ],
+    "correctAnswer": 1,
+    "explanation": "A buffer contains a conjugate acid-base pair that limits pH changes.",
+    "active": true
+  },
+  {
+    "question": "Which type of isomerism arises from restricted rotation around a double bond?",
+    "year": 2,
+    "curriculum": "both",
+    "topic": "organic",
+    "difficulty": "medium",
+    "options": [
+      "Chain isomerism",
+      "Geometrical (E/Z) isomerism",
+      "Functional group isomerism",
+      "Tautomerism only"
+    ],
+    "correctAnswer": 1,
+    "explanation": "A carbon-carbon double bond restricts rotation, allowing distinct E/Z arrangements.",
+    "active": true
+  },
+  {
+    "question": "What is the pH of a 1.0 × 10⁻³ mol L⁻¹ strong monoprotic acid, assuming complete dissociation?",
+    "year": 2,
+    "curriculum": "both",
+    "topic": "analytical",
+    "difficulty": "medium",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "11"
+    ],
+    "correctAnswer": 2,
+    "explanation": "[H⁺] = 10⁻³ mol L⁻¹, so pH = −log₁₀(10⁻³) = 3.",
+    "active": true
+  },
+  {
+    "question": "Which law relates the rate of diffusion of a gas to the inverse square root of its molar mass under the same conditions?",
+    "year": 2,
+    "curriculum": "both",
+    "topic": "physical",
+    "difficulty": "hard",
+    "options": [
+      "Boyle's law",
+      "Graham's law",
+      "Charles's law",
+      "Raoult's law"
+    ],
+    "correctAnswer": 1,
+    "explanation": "Graham's law states that gas diffusion rates are inversely proportional to the square root of molar mass.",
+    "active": true
+  },
+  {
+    "question": "Which mechanism is typical for the reaction of a tertiary alkyl halide with a weak nucleophile in a polar protic solvent?",
+    "year": 3,
+    "curriculum": "both",
+    "topic": "organic",
+    "difficulty": "medium",
+    "options": [
+      "SN2",
+      "SN1",
+      "E2 only",
+      "Free-radical substitution"
+    ],
+    "correctAnswer": 1,
+    "explanation": "Tertiary carbocations are relatively stabilised, favouring an SN1 pathway in polar protic solvents.",
+    "active": true
+  },
+  {
+    "question": "What is the major product when propene undergoes acid-catalysed hydration under typical Markovnikov conditions?",
+    "year": 3,
+    "curriculum": "both",
+    "topic": "organic",
+    "difficulty": "medium",
+    "options": [
+      "Propan-1-ol",
+      "Propan-2-ol",
+      "Propanal",
+      "Propanoic acid"
+    ],
+    "correctAnswer": 1,
+    "explanation": "Markovnikov addition places OH on the more substituted carbon, producing propan-2-ol.",
+    "active": true
+  },
+  {
+    "question": "In an octahedral crystal field, how are the d orbitals split?",
+    "year": 3,
+    "curriculum": "both",
+    "topic": "inorganic",
+    "difficulty": "medium",
+    "options": [
+      "Two lower and three higher",
+      "Three lower (t₂g) and two higher (e_g)",
+      "All five remain degenerate",
+      "One lower and four higher"
+    ],
+    "correctAnswer": 1,
+    "explanation": "In an octahedral field, t₂g orbitals are lower in energy than the e_g pair.",
+    "active": true
+  },
+  {
+    "question": "Which method is particularly useful for identifying molecular functional groups from characteristic bond vibrations?",
+    "year": 3,
+    "curriculum": "both",
+    "topic": "instrumental",
+    "difficulty": "medium",
+    "options": [
+      "Infrared spectroscopy",
+      "Flame photometry",
+      "Conductometry",
+      "Polarimetry"
+    ],
+    "correctAnswer": 0,
+    "explanation": "IR spectroscopy detects vibrational transitions associated with characteristic bonds and functional groups.",
+    "active": true
+  },
+  {
+    "question": "What does the term rate-determining step mean in a reaction mechanism?",
+    "year": 3,
+    "curriculum": "both",
+    "topic": "physical",
+    "difficulty": "medium",
+    "options": [
+      "The fastest elementary step",
+      "The slowest elementary step that controls the overall rate",
+      "The final product-forming step in every mechanism",
+      "A step with zero activation energy"
+    ],
+    "correctAnswer": 1,
+    "explanation": "The slowest elementary step often limits the overall reaction rate.",
+    "active": true
+  },
+  {
+    "question": "Which technique is commonly used to determine the molecular mass of an ion from its mass-to-charge ratio?",
+    "year": 3,
+    "curriculum": "both",
+    "topic": "instrumental",
+    "difficulty": "easy",
+    "options": [
+      "Mass spectrometry",
+      "Titrimetry",
+      "Refractometry",
+      "Polarimetry"
+    ],
+    "correctAnswer": 0,
+    "explanation": "Mass spectrometry measures ions according to their mass-to-charge ratio.",
+    "active": true
+  },
+  {
+    "question": "Which statement about a galvanic (voltaic) cell is correct?",
+    "year": 3,
+    "curriculum": "both",
+    "topic": "physical",
+    "difficulty": "medium",
+    "options": [
+      "It uses a spontaneous redox reaction to produce electrical energy",
+      "It requires external electricity to drive a non-spontaneous reaction",
+      "Oxidation occurs at the cathode",
+      "Electrons flow through the salt bridge"
+    ],
+    "correctAnswer": 0,
+    "explanation": "A galvanic cell converts the chemical energy of a spontaneous redox reaction into electrical energy.",
+    "active": true
+  },
+  {
+    "question": "What is the role of a ligand in a coordination complex?",
+    "year": 3,
+    "curriculum": "both",
+    "topic": "inorganic",
+    "difficulty": "medium",
+    "options": [
+      "It accepts neutrons from the metal",
+      "It donates an electron pair to the central metal",
+      "It must always carry a negative charge",
+      "It forms only ionic bonds with the solvent"
+    ],
+    "correctAnswer": 1,
+    "explanation": "A ligand acts as a Lewis base and donates an electron pair to a central metal ion or atom.",
+    "active": true
+  },
+  {
+    "question": "Which chromatographic detector is especially responsive to many organic compounds containing carbon-hydrogen bonds?",
+    "year": 3,
+    "curriculum": "both",
+    "topic": "instrumental",
+    "difficulty": "hard",
+    "options": [
+      "Flame ionisation detector",
+      "Thermal conductivity detector only",
+      "UV lamp without detector",
+      "pH electrode"
+    ],
+    "correctAnswer": 0,
+    "explanation": "A flame ionisation detector responds strongly to many organic compounds that form ions in a hydrogen flame.",
+    "active": true
+  },
+  {
+    "question": "Which amino acid feature is present in all standard amino acids except in their protonation details?",
+    "year": 3,
+    "curriculum": "both",
+    "topic": "biochemistry",
+    "difficulty": "medium",
+    "options": [
+      "An amino group and a carboxyl group",
+      "A phosphate group and a sugar",
+      "A steroid nucleus",
+      "A porphyrin ring"
+    ],
+    "correctAnswer": 0,
+    "explanation": "Standard amino acids contain an amino group and a carboxyl group attached to the alpha carbon, with glycine as the simplest example.",
+    "active": true
+  },
+  {
+    "question": "What does the Beer–Lambert law relate for a dilute absorbing solution?",
+    "year": 3,
+    "curriculum": "both",
+    "topic": "analytical",
+    "difficulty": "medium",
+    "options": [
+      "Absorbance to concentration and path length",
+      "Pressure to volume only",
+      "Rate to temperature only",
+      "Conductivity to viscosity"
+    ],
+    "correctAnswer": 0,
+    "explanation": "For suitable conditions, absorbance A = εlc, proportional to concentration and path length.",
+    "active": true
+  },
+  {
+    "question": "Which reagent is commonly used to oxidise a primary alcohol to an aldehyde under controlled conditions?",
+    "year": 3,
+    "curriculum": "both",
+    "topic": "organic",
+    "difficulty": "hard",
+    "options": [
+      "PCC",
+      "Sodium chloride",
+      "Aqueous ammonia",
+      "Sodium bicarbonate"
+    ],
+    "correctAnswer": 0,
+    "explanation": "Pyridinium chlorochromate (PCC) can oxidise primary alcohols to aldehydes under anhydrous conditions.",
+    "active": true
+  },
+  {
+    "question": "Which concept describes the change in Gibbs free energy at constant temperature and pressure?",
+    "year": 4,
+    "curriculum": "both",
+    "topic": "physical",
+    "difficulty": "medium",
+    "options": [
+      "Reaction spontaneity criterion",
+      "Atomic number",
+      "Molar absorptivity",
+      "Bond order only"
+    ],
+    "correctAnswer": 0,
+    "explanation": "At constant temperature and pressure, a process is thermodynamically spontaneous when ΔG is negative.",
+    "active": true
+  },
+  {
+    "question": "In retrosynthetic analysis, what is a disconnection?",
+    "year": 4,
+    "curriculum": "both",
+    "topic": "organic",
+    "difficulty": "medium",
+    "options": [
+      "A proposed bond cleavage used to simplify a target into precursors",
+      "The complete purification of a product",
+      "A measurement of reaction rate",
+      "A method for determining pH"
+    ],
+    "correctAnswer": 0,
+    "explanation": "A disconnection is a conceptual bond break that helps identify simpler synthetic building blocks.",
+    "active": true
+  },
+  {
+    "question": "What is the primary purpose of using an inert atmosphere in air-sensitive synthesis?",
+    "year": 4,
+    "curriculum": "both",
+    "topic": "research",
+    "difficulty": "medium",
+    "options": [
+      "To prevent reaction with oxygen or moisture",
+      "To increase the boiling point",
+      "To make the solvent ionic",
+      "To guarantee 100% yield"
+    ],
+    "correctAnswer": 0,
+    "explanation": "An inert gas such as nitrogen or argon helps exclude oxygen and moisture that may react with sensitive reagents.",
+    "active": true
+  },
+  {
+    "question": "Which technique can provide detailed information about the connectivity and chemical environment of nuclei such as ¹H and ¹³C?",
+    "year": 4,
+    "curriculum": "both",
+    "topic": "instrumental",
+    "difficulty": "medium",
+    "options": [
+      "Nuclear magnetic resonance spectroscopy",
+      "Simple filtration",
+      "Flame test",
+      "Gravimetric drying"
+    ],
+    "correctAnswer": 0,
+    "explanation": "NMR spectroscopy reveals chemical environments and coupling patterns that help establish molecular structure.",
+    "active": true
+  },
+  {
+    "question": "What does a catalyst do to the equilibrium position of a reversible reaction?",
+    "year": 4,
+    "curriculum": "both",
+    "topic": "physical",
+    "difficulty": "medium",
+    "options": [
+      "Shifts equilibrium toward products",
+      "Shifts equilibrium toward reactants",
+      "Does not change the equilibrium position; it helps equilibrium be reached faster",
+      "Changes the equilibrium constant"
+    ],
+    "correctAnswer": 2,
+    "explanation": "A catalyst speeds up forward and reverse reactions without changing the equilibrium constant or position.",
+    "active": true
+  },
+  {
+    "question": "Which approach is most appropriate for assessing the precision of replicate quantitative measurements?",
+    "year": 4,
+    "curriculum": "both",
+    "topic": "analytical",
+    "difficulty": "medium",
+    "options": [
+      "Calculate the spread, such as standard deviation",
+      "Report only the largest result",
+      "Round every value differently",
+      "Ignore replicate measurements"
+    ],
+    "correctAnswer": 0,
+    "explanation": "Precision concerns agreement among repeated measurements and can be assessed using standard deviation or related statistics.",
+    "active": true
+  },
+  {
+    "question": "What is the main purpose of a blank measurement in instrumental analysis?",
+    "year": 4,
+    "curriculum": "both",
+    "topic": "analytical",
+    "difficulty": "medium",
+    "options": [
+      "Correct for signal from reagents, solvent, and instrument background",
+      "Increase analyte concentration",
+      "Replace calibration standards",
+      "Prove the sample is pure"
+    ],
+    "correctAnswer": 0,
+    "explanation": "A blank helps account for background signal contributed by the matrix, reagents, and instrument.",
+    "active": true
+  },
+  {
+    "question": "Which statement best describes green chemistry?",
+    "year": 4,
+    "curriculum": "both",
+    "topic": "environmental",
+    "difficulty": "easy",
+    "options": [
+      "Designing chemical products and processes to reduce or eliminate hazardous substances",
+      "Using more solvent to improve mixing",
+      "Maximising waste generation",
+      "Replacing all reactions with combustion"
+    ],
+    "correctAnswer": 0,
+    "explanation": "Green chemistry aims to prevent pollution and reduce hazards through better chemical design.",
+    "active": true
+  },
+  {
+    "question": "What does a lower detection limit indicate in an analytical method?",
+    "year": 4,
+    "curriculum": "both",
+    "topic": "analytical",
+    "difficulty": "medium",
+    "options": [
+      "The method can detect smaller analyte amounts or concentrations",
+      "The method is always more accurate at every concentration",
+      "The sample contains no interferents",
+      "The method requires no calibration"
+    ],
+    "correctAnswer": 0,
+    "explanation": "A lower detection limit means smaller quantities or concentrations can be distinguished from background under defined conditions.",
+    "active": true
+  },
+  {
+    "question": "Which type of study design is most suitable for testing whether changing one reaction variable affects yield?",
+    "year": 4,
+    "curriculum": "both",
+    "topic": "research",
+    "difficulty": "medium",
+    "options": [
+      "A controlled experiment changing that variable while holding others constant",
+      "Changing all variables simultaneously without recording them",
+      "Repeating one measurement once",
+      "Using only an unrelated literature value"
+    ],
+    "correctAnswer": 0,
+    "explanation": "A controlled experiment isolates the effect of the variable of interest by controlling other relevant conditions.",
+    "active": true
+  },
+  {
+    "question": "Which property is commonly used to compare the efficiency of an atom-economical reaction?",
+    "year": 4,
+    "curriculum": "both",
+    "topic": "organic",
+    "difficulty": "hard",
+    "options": [
+      "The fraction of reactant atoms incorporated into the desired product",
+      "The colour of the reaction mixture",
+      "The size of the reaction vessel",
+      "The time needed to write the procedure"
+    ],
+    "correctAnswer": 0,
+    "explanation": "Atom economy measures how many reactant atoms are incorporated into the desired product.",
+    "active": true
+  },
+  {
+    "question": "What is the purpose of validating an analytical method?",
+    "year": 4,
+    "curriculum": "both",
+    "topic": "research",
+    "difficulty": "medium",
+    "options": [
+      "To demonstrate that it is fit for its intended analytical purpose",
+      "To guarantee that every sample has the same composition",
+      "To remove the need for quality control",
+      "To ensure all results are identical"
+    ],
+    "correctAnswer": 0,
+    "explanation": "Method validation evaluates performance characteristics such as accuracy, precision, selectivity, range, and detection limits.",
+    "active": true
+  }
+];
 const $ = id => document.getElementById(id);
-
 const editor = $("question-json");
 const statusEl = $("uploader-status");
-
 const validateButton = $("validate-button");
 const uploadButton = $("upload-button");
-const resetButton = $("reset-button");
-
 let currentUser = null;
 let adminAllowed = false;
-
 let validatedQuestions = [];
 let existingQuestionMap = new Map();
 
-function setStatus(message, type = "") {
+editor.value = JSON.stringify(STARTER_QUESTIONS, null, 2);
+
+function setStatus(message, type="") {
   statusEl.textContent = message;
   statusEl.className = "uploader-status " + type;
 }
-
 function normalizeQuestion(value) {
-  return String(value || "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ");
+  return String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+function validateData(raw) {
+  if (!Array.isArray(raw)) throw new Error("The JSON must be an array of question objects.");
+  if (raw.length === 0) throw new Error("The question list is empty.");
+  const allowedTopics = new Set(["general","physical","organic","inorganic","analytical","instrumental","biochemistry","environmental","research"]);
+  const allowedDifficulties = new Set(["easy","medium","hard"]);
+  const allowedCurricula = new Set(["both","uganda","international"]);
+  const seen = new Set();
+  const cleaned = raw.map((q, index) => {
+    const n = index + 1;
+    if (!q || typeof q !== "object" || Array.isArray(q)) throw new Error(`Question ${n}: expected an object.`);
+    if (typeof q.question !== "string" || !q.question.trim()) throw new Error(`Question ${n}: question text is missing.`);
+    if (![1,2,3,4].includes(Number(q.year))) throw new Error(`Question ${n}: year must be 1, 2, 3 or 4.`);
+    if (!allowedCurricula.has(q.curriculum)) throw new Error(`Question ${n}: curriculum must be both, uganda or international.`);
+    if (!allowedTopics.has(q.topic)) throw new Error(`Question ${n}: invalid topic "${q.topic}".`);
+    if (!allowedDifficulties.has(q.difficulty)) throw new Error(`Question ${n}: difficulty must be easy, medium or hard.`);
+    if (!Array.isArray(q.options) || q.options.length < 2 || q.options.some(x => typeof x !== "string" || !x.trim())) throw new Error(`Question ${n}: provide at least two non-empty string options.`);
+    if (!Number.isInteger(q.correctAnswer) || q.correctAnswer < 0 || q.correctAnswer >= q.options.length) throw new Error(`Question ${n}: correctAnswer must be an integer from 0 to ${q.options.length - 1}.`);
+    if (typeof q.explanation !== "string" || !q.explanation.trim()) throw new Error(`Question ${n}: add an explanation.`);
+    if (typeof q.active !== "boolean") throw new Error(`Question ${n}: active must be true or false.`);
+    const key = normalizeQuestion(q.question);
+    if (seen.has(key)) throw new Error(`Question ${n}: duplicate question text in this upload.`);
+    seen.add(key);
+    return {
+      question: q.question.trim(),
+      year: Number(q.year),
+      curriculum: q.curriculum,
+      topic: q.topic,
+      difficulty: q.difficulty,
+      options: q.options.map(x => x.trim()),
+      correctAnswer: q.correctAnswer,
+      explanation: q.explanation.trim(),
+      active: q.active
+    };
+  });
+  return cleaned;
+}
+
+async function loadExisting() {
+  const snap = await getDocs(collection(db, "quizQuestions"));
+  existingQuestionMap = new Map(
+    snap.docs
+      .filter(d => typeof d.data().question === "string")
+      .map(d => [normalizeQuestion(d.data().question), d])
+  );
+  $("count-existing").textContent = existingQuestionMap.size;
 }
 
 function updateCounts(total, valid) {
@@ -331,552 +956,103 @@ function updateCounts(total, valid) {
   $("count-valid").textContent = valid;
 }
 
-/* ----------------------------------
-   LOAD EXISTING QUESTIONS
----------------------------------- */
-
-async function loadExisting() {
-
-  const snapshot = await getDocs(
-    collection(db, "quizQuestions")
-  );
-
-  existingQuestionMap = new Map(
-    snapshot.docs
-      .filter(document =>
-        typeof document.data().question === "string"
-      )
-      .map(document => [
-        normalizeQuestion(document.data().question),
-        document
-      ])
-  );
-
-  $("count-existing").textContent =
-    existingQuestionMap.size;
-
-  // Load the existing Firestore questions
-  // automatically when the editor is empty.
-
-  if (!editor.value.trim()) {
-
-    const questions = snapshot.docs.map(document => {
-
-      const data = document.data();
-
-      return {
-        question: data.question,
-        year: data.year,
-        curriculum: data.curriculum,
-        topic: data.topic,
-        difficulty: data.difficulty,
-        options: data.options,
-        correctAnswer: data.correctAnswer,
-        explanation: data.explanation,
-        active: data.active
-      };
-
-    });
-
-    editor.value = JSON.stringify(
-      questions,
-      null,
-      2
-    );
-
-    updateCounts(
-      questions.length,
-      "Not checked"
-    );
-  }
-
-  return snapshot;
-}
-
-/* ----------------------------------
-   VALIDATE QUESTION DATA
----------------------------------- */
-
-function validateData(raw) {
-
-  if (!Array.isArray(raw)) {
-    throw new Error(
-      "The JSON must be an array of question objects."
-    );
-  }
-
-  if (raw.length === 0) {
-    throw new Error(
-      "The question list is empty."
-    );
-  }
-
-  const allowedTopics = new Set([
-    "general",
-    "physical",
-    "organic",
-    "inorganic",
-    "analytical",
-    "instrumental",
-    "biochemistry",
-    "environmental",
-    "research"
-  ]);
-
-  const allowedDifficulties = new Set([
-    "easy",
-    "medium",
-    "hard"
-  ]);
-
-  const allowedCurricula = new Set([
-    "both",
-    "uganda",
-    "international"
-  ]);
-
-  const seen = new Set();
-
-  return raw.map((q, index) => {
-
-    const n = index + 1;
-
-    if (
-      !q ||
-      typeof q !== "object" ||
-      Array.isArray(q)
-    ) {
-      throw new Error(
-        `Question ${n}: expected an object.`
-      );
-    }
-
-    if (
-      typeof q.question !== "string" ||
-      !q.question.trim()
-    ) {
-      throw new Error(
-        `Question ${n}: question text is missing.`
-      );
-    }
-
-    if (![1, 2, 3, 4].includes(Number(q.year))) {
-      throw new Error(
-        `Question ${n}: year must be 1, 2, 3 or 4.`
-      );
-    }
-
-    if (!allowedCurricula.has(q.curriculum)) {
-      throw new Error(
-        `Question ${n}: curriculum must be both, uganda or international.`
-      );
-    }
-
-    if (!allowedTopics.has(q.topic)) {
-      throw new Error(
-        `Question ${n}: invalid topic "${q.topic}".`
-      );
-    }
-
-    if (!allowedDifficulties.has(q.difficulty)) {
-      throw new Error(
-        `Question ${n}: difficulty must be easy, medium or hard.`
-      );
-    }
-
-    if (
-      !Array.isArray(q.options) ||
-      q.options.length < 2 ||
-      q.options.some(
-        option =>
-          typeof option !== "string" ||
-          !option.trim()
-      )
-    ) {
-      throw new Error(
-        `Question ${n}: provide at least two non-empty string options.`
-      );
-    }
-
-    if (
-      !Number.isInteger(q.correctAnswer) ||
-      q.correctAnswer < 0 ||
-      q.correctAnswer >= q.options.length
-    ) {
-      throw new Error(
-        `Question ${n}: correctAnswer must be an integer from 0 to ${q.options.length - 1}.`
-      );
-    }
-
-    if (
-      typeof q.explanation !== "string" ||
-      !q.explanation.trim()
-    ) {
-      throw new Error(
-        `Question ${n}: add an explanation.`
-      );
-    }
-
-    if (typeof q.active !== "boolean") {
-      throw new Error(
-        `Question ${n}: active must be true or false.`
-      );
-    }
-
-    const key = normalizeQuestion(q.question);
-
-    if (seen.has(key)) {
-      throw new Error(
-        `Question ${n}: duplicate question text in this upload.`
-      );
-    }
-
-    seen.add(key);
-
-    return {
-      question: q.question.trim(),
-      year: Number(q.year),
-      curriculum: q.curriculum,
-      topic: q.topic,
-      difficulty: q.difficulty,
-      options: q.options.map(option => option.trim()),
-      correctAnswer: q.correctAnswer,
-      explanation: q.explanation.trim(),
-      active: q.active
-    };
-
-  });
-}
-
-/* ----------------------------------
-   ADMIN AUTHENTICATION
----------------------------------- */
-
 observeAuth(async user => {
-
   currentUser = user;
-
-  adminAllowed = Boolean(
-    user && isAdmin(user)
-  );
-
+  adminAllowed = Boolean(user && isAdmin(user));
   if (!user) {
-
     validateButton.disabled = true;
     uploadButton.disabled = true;
-    resetButton.disabled = true;
-
-    setStatus(
-      "Please sign in with the ChemVibe administrator account.",
-      "error"
-    );
-
+    setStatus("Please sign in with the ChemVibe administrator account to use this page.", "error");
     return;
   }
-
   if (!adminAllowed) {
-
     validateButton.disabled = true;
     uploadButton.disabled = true;
-    resetButton.disabled = true;
-
-    setStatus(
-      "Access denied. This page is restricted to the ChemVibe administrator.",
-      "error"
-    );
-
+    setStatus("Access denied. This page is restricted to the ChemVibe administrator.", "error");
     return;
   }
-
-  validateButton.disabled = true;
-  uploadButton.disabled = true;
-  resetButton.disabled = true;
-
-  setStatus(
-    "Administrator verified. Loading your existing questions..."
-  );
-
+  validateButton.disabled = false;
+  setStatus("Administrator verified. Loading existing question records...");
   try {
-
     await loadExisting();
-
-    validateButton.disabled = false;
-    resetButton.disabled = false;
-
-    setStatus(
-      `Successfully loaded ${existingQuestionMap.size} existing questions from quizQuestions. You can review them or add more.`,
-      "success"
-    );
-
+    setStatus("Administrator verified. Validate the questions before uploading.", "success");
   } catch (error) {
-
-    console.error(
-      "Question bank loading failed:",
-      error
-    );
-
-    setStatus(
-      `Could not load quizQuestions: ${error.message}. Check your Firestore rules and connection.`,
-      "error"
-    );
-
+    console.error(error);
+    setStatus("Could not read the question bank. Check Firestore rules and your connection.", "error");
   }
-
 });
-
-/* ----------------------------------
-   VALIDATE BUTTON
----------------------------------- */
 
 validateButton.addEventListener("click", () => {
-
   if (!adminAllowed) return;
-
   try {
-
     const parsed = JSON.parse(editor.value);
-
     validatedQuestions = validateData(parsed);
-
-    const newCount = validatedQuestions.filter(
-      question =>
-        !existingQuestionMap.has(
-          normalizeQuestion(question.question)
-        )
-    ).length;
-
-    const updateCount =
-      validatedQuestions.length - newCount;
-
-    updateCounts(
-      validatedQuestions.length,
-      "Passed"
-    );
-
+    const newCount = validatedQuestions.filter(q => !existingQuestionMap.has(normalizeQuestion(q.question))).length;
+    const updateCount = validatedQuestions.length - newCount;
+    updateCounts(validatedQuestions.length, "Passed");
     uploadButton.disabled = false;
-
-    setStatus(
-      `Validation passed: ${validatedQuestions.length} questions are correctly formatted. ${newCount} are new; ${updateCount} matching existing records will be updated.`,
-      "success"
-    );
-
+    setStatus(`Validation passed: ${validatedQuestions.length} questions are correctly formatted. ${newCount} are new; ${updateCount} matching existing records will be updated so incorrect or missing options can be repaired.`, "success");
   } catch (error) {
-
     validatedQuestions = [];
-
-    updateCounts(
-      "—",
-      "Failed"
-    );
-
+    updateCounts("—", "Failed");
     uploadButton.disabled = true;
-
-    setStatus(
-      error.message,
-      "error"
-    );
-
+    setStatus(error.message, "error");
   }
-
 });
-
-/* ----------------------------------
-   UPLOAD QUESTIONS
----------------------------------- */
 
 uploadButton.addEventListener("click", async () => {
-
-  if (
-    !adminAllowed ||
-    !currentUser ||
-    !validatedQuestions.length
-  ) {
-    return;
-  }
-
+  if (!adminAllowed || !currentUser || !validatedQuestions.length) return;
   uploadButton.disabled = true;
   validateButton.disabled = true;
-  resetButton.disabled = true;
-
-  setStatus(
-    "Checking existing questions and preparing upload..."
-  );
-
+  setStatus("Checking for duplicates and uploading questions...");
   try {
-
-    // Refresh the question bank before writing.
     await loadExisting();
-
-    const toCreate = validatedQuestions.filter(
-      question =>
-        !existingQuestionMap.has(
-          normalizeQuestion(question.question)
-        )
-    );
-
-    const toUpdate = validatedQuestions.filter(
-      question =>
-        existingQuestionMap.has(
-          normalizeQuestion(question.question)
-        )
-    );
-
-    const writeCount =
-      toCreate.length + toUpdate.length;
-
+    const toCreate = validatedQuestions.filter(q => !existingQuestionMap.has(normalizeQuestion(q.question)));
+    const toUpdate = validatedQuestions.filter(q => existingQuestionMap.has(normalizeQuestion(q.question)));
+    const writeCount = toCreate.length + toUpdate.length;
     if (!writeCount) {
-
-      setStatus(
-        "Nothing to upload.",
-        "success"
-      );
-
+      setStatus("Nothing to upload.", "success");
       return;
     }
-
-    if (writeCount > 450) {
-      throw new Error(
-        "This upload contains more than 450 writes. Split it into smaller uploads."
-      );
-    }
-
+    // Firestore batches support up to 500 writes; this uploader caps each run at 450.
+    if (writeCount > 450) throw new Error("This upload contains more than 450 writes. Split it into smaller uploads.");
     const batch = writeBatch(db);
-
-    // Add genuinely new questions.
     for (const question of toCreate) {
-
-      const reference = doc(
-        collection(db, "quizQuestions")
-      );
-
-      batch.set(
-        reference,
-        question
-      );
-
+      const ref = doc(collection(db, "quizQuestions"));
+      batch.set(ref, question);
     }
-
-    // Update existing matching questions.
     for (const question of toUpdate) {
-
-      const existingDocument =
-        existingQuestionMap.get(
-          normalizeQuestion(question.question)
-        );
-
-      batch.set(
-        existingDocument.ref,
-        question
-      );
-
+      const existingDoc = existingQuestionMap.get(normalizeQuestion(question.question));
+      batch.set(existingDoc.ref, question);
     }
-
     await batch.commit();
-
     await loadExisting();
-
-    updateCounts(
-      validatedQuestions.length,
-      "Uploaded"
-    );
-
-    setStatus(
-      `Success! ${toCreate.length} new questions added and ${toUpdate.length} existing questions updated in quizQuestions.`,
-      "success"
-    );
-
+    setStatus(`Success! ${toCreate.length} new questions added and ${toUpdate.length} matching existing records updated. This also repairs missing or mismatched fields in those records. Refresh quizzes.html to use the updated question bank.`, "success");
+    updateCounts(validatedQuestions.length, "Uploaded");
     validatedQuestions = [];
-
   } catch (error) {
-
-    console.error(
-      "Bulk upload failed:",
-      error
-    );
-
-    setStatus(
-      `Upload failed: ${error.message || "Unknown error"}. Check your Firestore rules and connection.`,
-      "error"
-    );
-
+    console.error("Bulk upload failed:", error);
+    setStatus(`Upload failed: ${error.message || "Unknown error"}. Check your Firestore rules and connection.`, "error");
   } finally {
-
     validateButton.disabled = !adminAllowed;
-    resetButton.disabled = !adminAllowed;
     uploadButton.disabled = true;
-
   }
-
 });
 
-/* ----------------------------------
-   RELOAD QUESTION BANK
----------------------------------- */
-
-resetButton.addEventListener("click", async () => {
-
+$("reset-button").addEventListener("click", () => {
   if (!adminAllowed) return;
-
-  resetButton.disabled = true;
-  validateButton.disabled = true;
-  uploadButton.disabled = true;
-
+  editor.value = JSON.stringify(STARTER_QUESTIONS, null, 2);
   validatedQuestions = [];
-
-  editor.value = "";
-
-  updateCounts(
-    0,
-    "Not checked"
-  );
-
-  setStatus(
-    "Reloading questions from Firestore..."
-  );
-
-  try {
-
-    await loadExisting();
-
-    setStatus(
-      `Reload complete. ${existingQuestionMap.size} questions are now loaded into the editor.`,
-      "success"
-    );
-
-  } catch (error) {
-
-    console.error(error);
-
-    setStatus(
-      `Could not reload questions: ${error.message}`,
-      "error"
-    );
-
-  } finally {
-
-    validateButton.disabled = !adminAllowed;
-    resetButton.disabled = !adminAllowed;
-
-  }
-
+  updateCounts(STARTER_QUESTIONS.length, "Not checked");
+  uploadButton.disabled = true;
+  setStatus("Starter 50 restored in the editor. Click Validate questions before uploading.");
 });
 
-/* ----------------------------------
-   MOBILE NAVIGATION
----------------------------------- */
-
-const menuButton = $("menu-toggle");
-const nav = $("main-nav");
-
-if (menuButton && nav) {
-
-  menuButton.addEventListener("click", () => {
-    nav.classList.toggle("open");
-  });
-
-}
-
+document.addEventListener("DOMContentLoaded", () => {
+  const menuButton = $("menu-toggle");
+  const nav = $("main-nav");
+  if (menuButton && nav) menuButton.addEventListener("click", () => nav.classList.toggle("open"));
+});
 </script>
-
 </body>
 </html>
