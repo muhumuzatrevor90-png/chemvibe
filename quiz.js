@@ -8,159 +8,124 @@ import {
 
 import { db, observeAuth } from "./firebase.js";
 
-// =====================================
-// CHEMVIBE QUIZ SYSTEM
-// Question bank collection: tasks
-// =====================================
+const $ = id => document.getElementById(id);
 
-const byId = (id) => document.getElementById(id);
+const setup = $("quiz-setup");
+const session = $("quiz-session");
+const results = $("quiz-results");
 
 let currentUser = null;
-let questions = [];
-let currentQuestionIndex = 0;
+let questionBank = [];
+let quizQuestions = [];
 let selectedAnswers = [];
+let currentIndex = 0;
 let timerInterval = null;
-let remainingSeconds = 0;
+let timeRemaining = 0;
 let quizStartedAt = null;
-let quizSubmitting = false;
-
-// =====================================
-// AUTHENTICATION
-// =====================================
-
-observeAuth((user) => {
-  currentUser = user;
-  const startButton = byId("start-quiz");
-  const status = byId("quiz-setup-status");
-
-  if (!user) {
-    startButton.disabled = true;
-    status.textContent = "Please sign in to your ChemVibe account before starting a quiz.";
-    status.className = "quiz-status error";
-  } else {
-    startButton.disabled = false;
-    status.textContent = `Welcome${user.displayName ? ", " + user.displayName : ""}! You can start practising.`;
-    status.className = "quiz-status success";
-  }
-});
-
-// =====================================
-// HELPER FUNCTIONS
-// =====================================
-
-function shuffleArray(items) {
-  const shuffled = [...items];
-
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-
-  return shuffled;
-}
+let quizFinished = false;
+let quizSettings = {};
 
 function showStatus(message, type = "") {
-  const status = byId("quiz-setup-status");
-  status.textContent = message;
-  status.className = `quiz-status ${type}`;
+  const el = $("quiz-setup-status");
+  if (!el) return;
+  el.textContent = message;
+  el.className = `quiz-status ${type}`;
 }
 
-function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const secs = seconds % 60;
+function shuffleArray(array) {
+  const result = [...array];
 
-  return `${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
 }
 
-function stopTimer() {
-  if (timerInterval) {
-    clearInterval(timerInterval);
-    timerInterval = null;
+function validQuestion(q) {
+  return (
+    q &&
+    typeof q.question === "string" &&
+    q.question.trim() &&
+    Array.isArray(q.options) &&
+    q.options.length >= 2 &&
+    Number.isInteger(q.correctAnswer) &&
+    q.correctAnswer >= 0 &&
+    q.correctAnswer < q.options.length &&
+    q.options.every(option => typeof option === "string")
+  );
+}
+
+async function loadQuestionBank() {
+  try {
+    const snapshot = await getDocs(collection(db, "tasks"));
+
+    questionBank = snapshot.docs
+      .map(document => ({
+        id: document.id,
+        ...document.data()
+      }))
+      .filter(q => q.active === true && validQuestion(q));
+
+    return questionBank;
+  } catch (error) {
+    console.error("Question bank loading failed:", error);
+    throw error;
   }
 }
 
-// =====================================
-// LOAD QUESTIONS FROM FIRESTORE
-// =====================================
+function getFilteredQuestions() {
+  const year = $("quiz-year").value;
+  const curriculum = $("quiz-curriculum").value;
+  const topic = $("quiz-topic").value;
+  const difficulty = $("quiz-difficulty").value;
 
-async function loadQuestions() {
-  const snapshot = await getDocs(collection(db, "tasks"));
-
-  return snapshot.docs.map((doc) => ({
-    id: doc.id,
-    ...doc.data()
-  }));
-}
-
-// =====================================
-// FILTER QUESTIONS
-// =====================================
-
-function filterQuestions(allQuestions) {
-  const year = byId("quiz-year").value;
-  const curriculum = byId("quiz-curriculum").value;
-  const topic = byId("quiz-topic").value;
-  const difficulty = byId("quiz-difficulty").value;
-
-  return allQuestions.filter((question) => {
-    if (question.active === false) return false;
-
-    if (
-      !question.question ||
-      !Array.isArray(question.options) ||
-      question.options.length < 2 ||
-      !Number.isInteger(question.correctAnswer) ||
-      question.correctAnswer < 0 ||
-      question.correctAnswer >= question.options.length
-    ) {
+  return questionBank.filter(q => {
+    if (year !== "all" && Number(q.year) !== Number(year)) {
       return false;
     }
 
-    if (year !== "all" && String(question.year) !== year) {
+    if (topic !== "all" && q.topic !== topic) {
+      return false;
+    }
+
+    if (difficulty !== "all" && q.difficulty !== difficulty) {
       return false;
     }
 
     if (
       curriculum !== "both" &&
-      question.curriculum !== "both" &&
-      question.curriculum !== curriculum
+      q.curriculum !== "both" &&
+      q.curriculum !== curriculum
     ) {
       return false;
     }
-
-    if (topic !== "all" && question.topic !== topic) return false;
-    if (difficulty !== "all" && question.difficulty !== difficulty) return false;
 
     return true;
   });
 }
 
-// =====================================
-// PREPARE QUESTION ANSWER OPTIONS
-// =====================================
-
-function prepareQuestion(question) {
-  const originalOptions = question.options.map((option, index) => ({
-    text: String(option),
-    originalIndex: index
+function prepareQuestion(question, shuffleOptions) {
+  const options = question.options.map((text, originalIndex) => ({
+    text,
+    originalIndex
   }));
 
-  const options = byId("quiz-shuffle").checked
-    ? shuffleArray(originalOptions)
-    : originalOptions;
+  const preparedOptions = shuffleOptions
+    ? shuffleArray(options)
+    : options;
+
+  const preparedCorrectAnswer = preparedOptions.findIndex(
+    option => option.originalIndex === question.correctAnswer
+  );
 
   return {
     ...question,
-    preparedOptions: options,
-    preparedCorrectAnswer: options.findIndex(
-      (option) => option.originalIndex === question.correctAnswer
-    )
+    preparedOptions,
+    preparedCorrectAnswer
   };
 }
-
-// =====================================
-// START QUIZ
-// =====================================
 
 async function startQuiz() {
   if (!currentUser) {
@@ -168,394 +133,331 @@ async function startQuiz() {
     return;
   }
 
-  const startButton = byId("start-quiz");
-
+  const startButton = $("start-quiz");
   startButton.disabled = true;
-  startButton.textContent = "Loading questions...";
-
   showStatus("Loading your chemistry questions...");
 
   try {
-    const allQuestions = await loadQuestions();
-    const matchingQuestions = filterQuestions(allQuestions);
-    const requestedCount = Number(byId("quiz-count").value);
+    await loadQuestionBank();
 
-    if (matchingQuestions.length === 0) {
+    const filtered = getFilteredQuestions();
+
+    if (!filtered.length) {
       showStatus(
-        "No questions are currently available for your selected options. Please try another topic or year.",
+        "No questions match those filters yet. Try another year, topic or difficulty.",
         "error"
       );
       return;
     }
 
-    questions = shuffleArray(matchingQuestions)
-      .slice(0, requestedCount)
-      .map(prepareQuestion);
+    const requestedCount = Number($("quiz-count").value);
+    const duration = Number($("quiz-duration").value);
+    const shuffle = $("quiz-shuffle").checked;
 
-    selectedAnswers = Array(questions.length).fill(null);
+    const randomized = shuffle
+      ? shuffleArray(filtered)
+      : [...filtered];
 
-    currentQuestionIndex = 0;
+    const chosen = randomized.slice(
+      0,
+      Math.min(requestedCount, randomized.length)
+    );
+
+    quizQuestions = chosen.map(question =>
+      prepareQuestion(question, shuffle)
+    );
+
+    selectedAnswers = new Array(quizQuestions.length).fill(null);
+    currentIndex = 0;
+    quizFinished = false;
     quizStartedAt = Date.now();
-    quizSubmitting = false;
 
-    const durationMinutes = Number(byId("quiz-duration").value);
+    quizSettings = {
+      year: $("quiz-year").value,
+      curriculum: $("quiz-curriculum").value,
+      topic: $("quiz-topic").value,
+      difficulty: $("quiz-difficulty").value,
+      requestedCount,
+      durationMinutes: duration
+    };
 
-    remainingSeconds = durationMinutes * 60;
+    timeRemaining = duration * 60;
 
-    byId("quiz-setup").style.display = "none";
-    byId("quiz-results").style.display = "none";
-    byId("quiz-session").style.display = "block";
+    setup.hidden = true;
+    session.hidden = false;
+    results.hidden = true;
 
-    renderQuestion();
-
-    if (durationMinutes > 0) {
+    if (duration > 0) {
       startTimer();
     } else {
-      byId("quiz-timer").textContent = "No time limit";
+      $("quiz-timer").textContent = "Untimed practice";
     }
 
+    renderQuestion();
   } catch (error) {
-    console.error("Quiz loading error:", error);
-
+    console.error(error);
     showStatus(
-      "Unable to load questions. Please check your connection and Firebase settings.",
+      "Could not load questions. Check your internet connection and Firestore rules.",
       "error"
     );
-
   } finally {
-    startButton.disabled = !currentUser;
-    startButton.textContent = "Start Practice Quiz";
+    startButton.disabled = false;
   }
 }
-
-// =====================================
-// DISPLAY CURRENT QUESTION
-// =====================================
-
-function renderQuestion() {
-  const question = questions[currentQuestionIndex];
-
-  if (!question) return;
-
-  byId("quiz-question-counter").textContent =
-    `Question ${currentQuestionIndex + 1} of ${questions.length}`;
-
-  byId("quiz-question-text").textContent = question.question;
-
-  byId("quiz-progress").style.width =
-    `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
-
-  const optionsContainer = byId("quiz-options");
-
-  optionsContainer.replaceChildren();
-
-  question.preparedOptions.forEach((option, index) => {
-    const button = document.createElement("button");
-
-    button.type = "button";
-    button.className = "quiz-option";
-
-    button.textContent =
-      `${String.fromCharCode(65 + index)}. ${option.text}`;
-
-    button.setAttribute(
-      "aria-pressed",
-      selectedAnswers[currentQuestionIndex] === index ? "true" : "false"
-    );
-
-    if (selectedAnswers[currentQuestionIndex] === index) {
-      button.style.borderColor = "#078d9c";
-      button.style.background = "#eaf7f8";
-    }
-
-    button.addEventListener("click", () => {
-      selectedAnswers[currentQuestionIndex] = index;
-      renderQuestion();
-    });
-
-    optionsContainer.appendChild(button);
-  });
-
-  byId("quiz-question-status").textContent =
-    selectedAnswers[currentQuestionIndex] === null
-      ? "Choose one answer."
-      : "Your answer has been selected.";
-
-  byId("previous-question").disabled =
-    currentQuestionIndex === 0;
-
-  byId("next-question").style.display =
-    currentQuestionIndex === questions.length - 1
-      ? "none"
-      : "inline-flex";
-
-  byId("submit-quiz").textContent =
-    currentQuestionIndex === questions.length - 1
-      ? "Finish Quiz"
-      : "Submit Quiz";
-}
-
-// =====================================
-// NAVIGATION
-// =====================================
-
-byId("previous-question").addEventListener("click", () => {
-  if (currentQuestionIndex > 0) {
-    currentQuestionIndex--;
-    renderQuestion();
-  }
-});
-
-byId("next-question").addEventListener("click", () => {
-  if (currentQuestionIndex < questions.length - 1) {
-    currentQuestionIndex++;
-    renderQuestion();
-  }
-});
-
-// =====================================
-// COUNTDOWN TIMER
-// =====================================
 
 function startTimer() {
-  stopTimer();
-
-  byId("quiz-timer").textContent =
-    formatTime(remainingSeconds);
+  clearInterval(timerInterval);
+  updateTimerDisplay();
 
   timerInterval = setInterval(() => {
-    remainingSeconds--;
+    if (quizFinished) {
+      clearInterval(timerInterval);
+      return;
+    }
 
-    byId("quiz-timer").textContent =
-      formatTime(remainingSeconds);
+    timeRemaining--;
 
-    if (remainingSeconds <= 0) {
-      stopTimer();
+    updateTimerDisplay();
 
-      byId("quiz-timer").textContent = "Time is up!";
-
-      submitQuiz();
+    if (timeRemaining <= 0) {
+      clearInterval(timerInterval);
+      submitQuiz(true);
     }
   }, 1000);
 }
 
-// =====================================
-// MARK ANSWERS
-// =====================================
+function updateTimerDisplay() {
+  const minutes = Math.floor(timeRemaining / 60);
+  const seconds = timeRemaining % 60;
 
-function calculateScore() {
-  let correct = 0;
-
-  questions.forEach((question, index) => {
-    if (
-      selectedAnswers[index] ===
-      question.preparedCorrectAnswer
-    ) {
-      correct++;
-    }
-  });
-
-  return {
-    correct,
-    total: questions.length,
-    percentage: Math.round(
-      (correct / questions.length) * 100
-    )
-  };
+  $("quiz-timer").textContent =
+    `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
-// =====================================
-// SUBMIT AND SAVE QUIZ
-// =====================================
+function renderQuestion() {
+  const question = quizQuestions[currentIndex];
 
-async function submitQuiz() {
-  if (quizSubmitting || questions.length === 0) {
+  $("quiz-question-counter").textContent =
+    `Question ${currentIndex + 1} of ${quizQuestions.length}`;
+
+  $("quiz-progress").style.width =
+    `${((currentIndex + 1) / quizQuestions.length) * 100}%`;
+
+  $("quiz-question-text").textContent = question.question;
+
+  const optionsContainer = $("quiz-options");
+  optionsContainer.replaceChildren();
+
+  question.preparedOptions.forEach((option, index) => {
+    const label = document.createElement("label");
+    label.className = "quiz-option";
+
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "quiz-answer";
+    radio.value = index;
+    radio.checked = selectedAnswers[currentIndex] === index;
+
+    radio.addEventListener("change", () => {
+      selectedAnswers[currentIndex] = index;
+      updateNavigation();
+    });
+
+    const text = document.createElement("span");
+    text.textContent = option.text;
+
+    label.append(radio, text);
+    optionsContainer.appendChild(label);
+  });
+
+  $("quiz-question-status").textContent =
+    selectedAnswers[currentIndex] === null
+      ? "Choose your answer."
+      : "Your answer has been saved.";
+
+  $("previous-question").disabled = currentIndex === 0;
+
+  $("next-question").hidden =
+    currentIndex === quizQuestions.length - 1;
+
+  $("submit-quiz").textContent =
+    currentIndex === quizQuestions.length - 1
+      ? "Submit Quiz"
+      : "Finish Quiz";
+
+  updateNavigation();
+}
+
+function updateNavigation() {
+  const answered = selectedAnswers.filter(
+    answer => answer !== null
+  ).length;
+
+  $("quiz-question-status").textContent =
+    `${answered} of ${quizQuestions.length} questions answered.`;
+}
+
+function previousQuestion() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderQuestion();
+  }
+}
+
+function nextQuestion() {
+  if (currentIndex < quizQuestions.length - 1) {
+    currentIndex++;
+    renderQuestion();
+  }
+}
+
+async function submitQuiz(timeExpired = false) {
+  if (quizFinished) return;
+
+  const unanswered = selectedAnswers.filter(
+    answer => answer === null
+  ).length;
+
+  if (
+    !timeExpired &&
+    unanswered > 0 &&
+    !window.confirm(
+      `You have ${unanswered} unanswered question(s). Submit anyway?`
+    )
+  ) {
     return;
   }
 
-  if (!currentUser) {
-    showStatus("Please sign in again before submitting.", "error");
-    return;
-  }
+  quizFinished = true;
+  clearInterval(timerInterval);
 
-  quizSubmitting = true;
-  stopTimer();
+  const correct = quizQuestions.reduce((total, question, index) => {
+    return total +
+      (selectedAnswers[index] === question.preparedCorrectAnswer ? 1 : 0);
+  }, 0);
 
-  const submitButton = byId("submit-quiz");
-
-  submitButton.disabled = true;
-  submitButton.textContent = "Submitting...";
-
-  const result = calculateScore();
-
-  const elapsedSeconds = Math.max(
+  const total = quizQuestions.length;
+  const percentage = Math.round((correct / total) * 100);
+  const durationSeconds = Math.max(
     0,
-    Math.floor((Date.now() - quizStartedAt) / 1000)
+    Math.round((Date.now() - quizStartedAt) / 1000)
   );
 
-  const attempt = {
-    studentUid: currentUser.uid,
-    studentName: currentUser.displayName || "Student",
-    studentEmail: currentUser.email || "",
+  $("quiz-score").textContent = `${correct}/${total}`;
+  $("quiz-result-summary").textContent =
+    `You scored ${percentage}%. ${
+      timeExpired ? "Your time ran out. " : ""
+    }Review the explanations below to improve your understanding.`;
 
-    year: byId("quiz-year").value,
-    curriculum: byId("quiz-curriculum").value,
-    topic: byId("quiz-topic").value,
-    difficulty: byId("quiz-difficulty").value,
+  await renderReview();
 
-    totalQuestions: result.total,
-    correctAnswers: result.correct,
-    scorePercent: result.percentage,
-
-    durationSeconds: elapsedSeconds,
-
-    answers: questions.map((question, index) => ({
-      questionId: question.id,
-
-      selectedAnswer: selectedAnswers[index] === null
-        ? null
-        : question.preparedOptions[
-            selectedAnswers[index]
-          ].text,
-
-      correctAnswer:
-        question.preparedOptions[
-          question.preparedCorrectAnswer
-        ].text
-    })),
-
-    completedAt: serverTimestamp()
-  };
-
-  let saved = false;
+  session.hidden = true;
+  results.hidden = false;
 
   try {
-    await addDoc(
-      collection(db, "quizAttempts"),
-      attempt
-    );
-
-    saved = true;
-
+    await addDoc(collection(db, "quizAttempts"), {
+      studentUid: currentUser.uid,
+      studentName: currentUser.displayName || "",
+      studentEmail: currentUser.email || "",
+      filters: quizSettings,
+      totalQuestions: total,
+      correctAnswers: correct,
+      scorePercent: percentage,
+      durationSeconds,
+      answers: quizQuestions.map((question, index) => ({
+        questionId: question.id,
+        question: question.question,
+        selectedAnswer: selectedAnswers[index],
+        correctAnswer: question.preparedCorrectAnswer,
+        isCorrect:
+          selectedAnswers[index] === question.preparedCorrectAnswer
+      })),
+      completedAt: serverTimestamp()
+    });
   } catch (error) {
-    console.error("Saving quiz attempt failed:", error);
+    console.error("Could not save quiz attempt:", error);
+    $("quiz-result-summary").textContent +=
+      " Your result could not be saved. Please check your connection.";
   }
-
-  displayResults(result, saved);
 }
 
-// =====================================
-// DISPLAY RESULTS AND EXPLANATIONS
-// =====================================
-
-function displayResults(result, saved) {
-  byId("quiz-session").style.display = "none";
-  byId("quiz-results").style.display = "block";
-
-  byId("quiz-score").textContent =
-    `${result.percentage}%`;
-
-  byId("quiz-result-summary").textContent =
-    `You answered ${result.correct} correctly out of ${result.total} questions.`;
-
-  const review = byId("quiz-review");
-
+async function renderReview() {
+  const review = $("quiz-review");
   review.replaceChildren();
 
-  questions.forEach((question, index) => {
-    const section = document.createElement("div");
+  quizQuestions.forEach((question, index) => {
+    const article = document.createElement("article");
+    article.className = "quiz-review-item";
 
-    section.style.borderTop = "1px solid #e5edf5";
-    section.style.padding = "18px 0";
+    const heading = document.createElement("h3");
+    heading.textContent = `${index + 1}. ${question.question}`;
 
-    const title = document.createElement("h3");
-
-    title.textContent =
-      `Question ${index + 1}: ${question.question}`;
-
-    const chosen = document.createElement("p");
-
-    chosen.textContent =
-      selectedAnswers[index] === null
-        ? "Your answer: Not answered"
-        : `Your answer: ${question.preparedOptions[selectedAnswers[index]].text}`;
-
-    const correct = document.createElement("p");
-
-    correct.textContent =
-      `Correct answer: ${question.preparedOptions[question.preparedCorrectAnswer].text}`;
-
-    const explanation = document.createElement("p");
-
-    explanation.textContent =
-      question.explanation ||
-      "No explanation has been added for this question yet.";
+    const selected = selectedAnswers[index];
+    const correct = question.preparedCorrectAnswer;
 
     const status = document.createElement("p");
+    status.className = "quiz-review-status";
 
-    status.textContent =
-      selectedAnswers[index] === question.preparedCorrectAnswer
-        ? "Correct"
-        : "Incorrect";
+    if (selected === correct) {
+      status.textContent = "Correct";
+      status.style.color = "#16834b";
+    } else if (selected === null) {
+      status.textContent = "Not answered";
+      status.style.color = "#c0392b";
+    } else {
+      status.textContent = "Incorrect";
+      status.style.color = "#c0392b";
+    }
 
-    status.style.fontWeight = "700";
+    const answer = document.createElement("p");
+    answer.textContent =
+      `Correct answer: ${question.preparedOptions[correct].text}`;
 
-    status.style.color =
-      selectedAnswers[index] === question.preparedCorrectAnswer
-        ? "#16834b"
-        : "#c0392b";
+    const explanation = document.createElement("p");
+    explanation.textContent =
+      question.explanation || "No explanation was provided.";
 
-    section.append(
-      title,
-      chosen,
-      correct,
-      explanation,
-      status
-    );
+    article.append(heading, status, answer, explanation);
 
-    review.appendChild(section);
+    if (selected !== null && selected !== correct) {
+      const yourAnswer = document.createElement("p");
+      yourAnswer.textContent =
+        `Your answer: ${question.preparedOptions[selected].text}`;
+      article.appendChild(yourAnswer);
+    }
+
+    review.appendChild(article);
   });
-
-  const saveMessage = document.createElement("p");
-
-  saveMessage.className =
-    saved ? "quiz-status success" : "quiz-status error";
-
-  saveMessage.textContent = saved
-    ? "Your practice attempt has been saved."
-    : "Your result is displayed, but we could not save it. Please check your connection and try again.";
-
-  review.appendChild(saveMessage);
-
-  quizSubmitting = false;
-  byId("submit-quiz").disabled = false;
 }
 
-// =====================================
-// BUTTON EVENTS
-// =====================================
-
-byId("start-quiz").addEventListener(
-  "click",
-  startQuiz
-);
-
-byId("submit-quiz").addEventListener(
-  "click",
-  submitQuiz
-);
-
-byId("try-again").addEventListener("click", () => {
-  stopTimer();
-
-  questions = [];
+function resetQuiz() {
+  clearInterval(timerInterval);
+  quizFinished = false;
+  quizQuestions = [];
   selectedAnswers = [];
-  currentQuestionIndex = 0;
-  quizSubmitting = false;
+  currentIndex = 0;
 
-  byId("quiz-results").style.display = "none";
-  byId("quiz-session").style.display = "none";
-  byId("quiz-setup").style.display = "block";
+  results.hidden = true;
+  session.hidden = true;
+  setup.hidden = false;
 
-  showStatus("Choose your options to start another quiz.");
+  showStatus("Choose your settings and start another practice quiz.");
+}
+
+$("start-quiz").addEventListener("click", startQuiz);
+$("previous-question").addEventListener("click", previousQuestion);
+$("next-question").addEventListener("click", nextQuestion);
+$("submit-quiz").addEventListener("click", () => submitQuiz(false));
+$("try-again").addEventListener("click", resetQuiz);
+
+observeAuth(user => {
+  currentUser = user;
+
+  $("start-quiz").disabled = !user;
+
+  if (!user) {
+    showStatus("Please sign in to access chemistry quizzes.", "error");
+  } else {
+    showStatus("Choose your quiz settings and start practising.");
+  }
 });
