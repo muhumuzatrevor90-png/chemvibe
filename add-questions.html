@@ -66,8 +66,7 @@
 
     <p class="uploader-muted">
       Questions are saved in the Firestore collection named
-      <strong>tasks</strong>. Existing questions in the old
-      <strong>quizQuestions</strong> collection can be migrated below.
+      <strong>quizQuestions</strong>.
     </p>
 
     <div class="warning">
@@ -90,12 +89,7 @@
 
       <div class="uploader-stat">
         <strong id="count-existing">—</strong>
-        <span>Already in tasks</span>
-      </div>
-
-      <div class="uploader-stat">
-        <strong id="count-old">—</strong>
-        <span>Questions in old bank</span>
+        <span>Already in quizQuestions</span>
       </div>
     </div>
 
@@ -114,10 +108,6 @@
 
       <button class="button primary" id="upload-button" type="button" disabled>
         Upload valid questions
-      </button>
-
-      <button class="button secondary" id="migrate-button" type="button" disabled>
-        Migrate old question bank
       </button>
 
       <button class="button secondary" id="reset-button" type="button">
@@ -187,14 +177,12 @@ const editor = $("question-json");
 const statusEl = $("uploader-status");
 const validateButton = $("validate-button");
 const uploadButton = $("upload-button");
-const migrateButton = $("migrate-button");
 const resetButton = $("reset-button");
 
 let currentUser = null;
 let adminAllowed = false;
 let validatedQuestions = [];
 let existingQuestionMap = new Map();
-let oldQuestionDocs = [];
 
 function setStatus(message, type = "") {
   statusEl.textContent = message;
@@ -335,7 +323,9 @@ function validateData(raw) {
 }
 
 async function loadExisting() {
-  const snapshot = await getDocs(collection(db, "tasks"));
+  const snapshot = await getDocs(
+    collection(db, "quizQuestions")
+  );
 
   existingQuestionMap = new Map(
     snapshot.docs
@@ -351,21 +341,6 @@ async function loadExisting() {
   $("count-existing").textContent = existingQuestionMap.size;
 }
 
-async function loadOldBank() {
-  const snapshot = await getDocs(
-    collection(db, "quizQuestions")
-  );
-
-  oldQuestionDocs = snapshot.docs;
-
-  $("count-old").textContent = oldQuestionDocs.length;
-
-  migrateButton.disabled =
-    !adminAllowed || oldQuestionDocs.length === 0;
-
-  return oldQuestionDocs;
-}
-
 function updateCounts(total, valid) {
   $("count-total").textContent = total;
   $("count-valid").textContent = valid;
@@ -378,7 +353,7 @@ observeAuth(async user => {
   if (!user) {
     validateButton.disabled = true;
     uploadButton.disabled = true;
-    migrateButton.disabled = true;
+    resetButton.disabled = true;
 
     setStatus(
       "Please sign in with the ChemVibe administrator account to use this page.",
@@ -391,7 +366,7 @@ observeAuth(async user => {
   if (!adminAllowed) {
     validateButton.disabled = true;
     uploadButton.disabled = true;
-    migrateButton.disabled = true;
+    resetButton.disabled = true;
 
     setStatus(
       "Access denied. This page is restricted to the ChemVibe administrator.",
@@ -402,24 +377,22 @@ observeAuth(async user => {
   }
 
   validateButton.disabled = false;
+  resetButton.disabled = false;
 
-  setStatus(
-    "Administrator verified. Loading the question banks..."
-  );
+  setStatus("Administrator verified. Loading quizQuestions...");
 
   try {
     await loadExisting();
-    await loadOldBank();
 
     setStatus(
-      "Administrator verified. You can migrate the old bank or upload new questions.",
+      "Administrator verified. You can now validate and upload questions.",
       "success"
     );
   } catch (error) {
-    console.error(error);
+    console.error("Question bank loading failed:", error);
 
     setStatus(
-      "Could not read the question bank. Check your Firestore rules and connection.",
+      "Could not read quizQuestions. Check your Firestore rules and connection.",
       "error"
     );
   }
@@ -443,7 +416,6 @@ validateButton.addEventListener("click", () => {
       validatedQuestions.length - newCount;
 
     updateCounts(validatedQuestions.length, "Passed");
-
     uploadButton.disabled = false;
 
     setStatus(
@@ -507,7 +479,10 @@ uploadButton.addEventListener("click", async () => {
     const batch = writeBatch(db);
 
     for (const question of toCreate) {
-      const reference = doc(collection(db, "tasks"));
+      const reference = doc(
+        collection(db, "quizQuestions")
+      );
+
       batch.set(reference, question);
     }
 
@@ -520,11 +495,10 @@ uploadButton.addEventListener("click", async () => {
     }
 
     await batch.commit();
-
     await loadExisting();
 
     setStatus(
-      `Success! ${toCreate.length} new questions added and ${toUpdate.length} existing records updated in tasks.`,
+      `Success! ${toCreate.length} new questions added and ${toUpdate.length} existing records updated in quizQuestions.`,
       "success"
     );
 
@@ -543,91 +517,13 @@ uploadButton.addEventListener("click", async () => {
   }
 });
 
-migrateButton.addEventListener("click", async () => {
-  if (!adminAllowed || !currentUser) return;
-
-  migrateButton.disabled = true;
-  uploadButton.disabled = true;
-  validateButton.disabled = true;
-
-  setStatus(
-    "Migrating existing questions from quizQuestions into tasks..."
-  );
-
-  try {
-    await loadExisting();
-    await loadOldBank();
-
-    const toMigrate = oldQuestionDocs.filter(document => {
-      const data = document.data();
-
-      if (typeof data.question !== "string") {
-        return false;
-      }
-
-      return !existingQuestionMap.has(
-        normalizeQuestion(data.question)
-      );
-    });
-
-    if (!toMigrate.length) {
-      setStatus(
-        "No new questions need migration. The tasks collection already contains all matching questions.",
-        "success"
-      );
-
-      return;
-    }
-
-    if (toMigrate.length > 450) {
-      throw new Error(
-        "There are more than 450 questions to migrate. Migration must be done in smaller batches."
-      );
-    }
-
-    const batch = writeBatch(db);
-
-    for (const oldDocument of toMigrate) {
-      const destination = doc(
-        collection(db, "tasks")
-      );
-
-      batch.set(destination, oldDocument.data());
-    }
-
-    await batch.commit();
-
-    await loadExisting();
-    await loadOldBank();
-
-    setStatus(
-      `Migration successful! ${toMigrate.length} questions were copied into tasks. The old quizQuestions records have not been deleted.`,
-      "success"
-    );
-  } catch (error) {
-    console.error("Migration failed:", error);
-
-    setStatus(
-      `Migration failed: ${error.message || "Unknown error"}. Check your Firestore rules and connection.`,
-      "error"
-    );
-  } finally {
-    validateButton.disabled = !adminAllowed;
-    migrateButton.disabled =
-      !adminAllowed || oldQuestionDocs.length === 0;
-    uploadButton.disabled = true;
-  }
-});
-
 resetButton.addEventListener("click", () => {
   if (!adminAllowed) return;
 
   editor.value = "";
-
   validatedQuestions = [];
 
   updateCounts(0, "Not checked");
-
   uploadButton.disabled = true;
 
   setStatus(
