@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,6 +17,11 @@
 
     .quiz-page * {
       box-sizing: border-box;
+    }
+
+    /* Respect JavaScript's hidden property */
+    .quiz-page [hidden] {
+      display: none !important;
     }
 
     .quiz-nav {
@@ -235,11 +241,6 @@
       color: #16834b;
     }
 
-    #quiz-session,
-    #quiz-results {
-      display: none;
-    }
-
     .quiz-session-top {
       display: flex;
       justify-content: space-between;
@@ -278,7 +279,9 @@
     }
 
     .quiz-option {
-      display: block;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
       width: 100%;
       text-align: left;
       padding: 15px;
@@ -288,6 +291,12 @@
       color: #243b59;
       cursor: pointer;
       font-size: 14px;
+    }
+
+    .quiz-option input {
+      margin-top: 3px;
+      accent-color: #078d9c;
+      flex-shrink: 0;
     }
 
     .quiz-option:hover {
@@ -316,6 +325,29 @@
       font-weight: 800;
       color: #078d9c;
       margin: 15px 0;
+    }
+
+    .quiz-review-item {
+      border: 1px solid #e1e8f0;
+      border-radius: 12px;
+      padding: 18px;
+      margin: 15px 0;
+      background: #fbfdff;
+    }
+
+    .quiz-review-item h3 {
+      color: #102b50;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .quiz-review-item p {
+      color: #53657a;
+      line-height: 1.6;
+    }
+
+    .quiz-review-status {
+      font-weight: 800;
     }
 
     .quiz-footer {
@@ -354,6 +386,10 @@
       .quiz-start-row .quiz-button {
         width: 100%;
       }
+
+      .quiz-session-actions .quiz-button {
+        flex: 1 1 40%;
+      }
     }
   </style>
 </head>
@@ -385,6 +421,7 @@
 
   <main class="quiz-container">
 
+    <!-- QUIZ SETUP -->
     <section class="quiz-card" id="quiz-setup">
 
       <h2>Build Your Practice Quiz</h2>
@@ -473,7 +510,7 @@
       </label>
 
       <div class="quiz-start-row">
-        <button type="button" class="quiz-button" id="start-quiz">
+        <button type="button" class="quiz-button" id="start-quiz" disabled>
           Start Practice Quiz
         </button>
 
@@ -482,10 +519,13 @@
         </span>
       </div>
 
-      <p id="quiz-setup-status" class="quiz-status" aria-live="polite"></p>
+      <p id="quiz-setup-status" class="quiz-status" aria-live="polite">
+        Checking your sign-in status...
+      </p>
 
     </section>
 
+    <!-- LEARNING INFORMATION -->
     <section class="quiz-card">
       <h2>Your Chemistry Learning Journey</h2>
 
@@ -514,7 +554,8 @@
       </div>
     </section>
 
-    <section class="quiz-card" id="quiz-session">
+    <!-- ACTIVE QUIZ SESSION -->
+    <section class="quiz-card" id="quiz-session" hidden>
 
       <div class="quiz-session-top">
         <div>
@@ -555,7 +596,8 @@
 
     </section>
 
-    <section class="quiz-card" id="quiz-results">
+    <!-- QUIZ RESULTS -->
+    <section class="quiz-card" id="quiz-results" hidden>
 
       <h2>Quiz Completed!</h2>
 
@@ -563,7 +605,7 @@
         Here is your practice result.
       </p>
 
-      <div class="quiz-result-score" id="quiz-score">0%</div>
+      <div class="quiz-result-score" id="quiz-score">0/0</div>
 
       <p id="quiz-result-summary"></p>
 
@@ -583,6 +625,8 @@
     <p>© 2026 ChemVibe. Learn Chemistry. Build Confidence.</p>
   </footer>
 
+  <!-- LOAD THE QUIZ JAVASCRIPT -->
   <script type="module" src="quiz.js"></script>
+
 </body>
 </html>
