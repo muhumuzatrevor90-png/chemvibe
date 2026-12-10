@@ -190,6 +190,25 @@
         <h3 class="admin-list-heading">Published notifications</h3>
         <div class="card-grid" id="manage-notifications"></div>
       </div>
+
+      <!-- STUDENT FORUM MANAGEMENT -->
+      <div class="section admin-subsection">
+        <div class="section-heading">
+          <div>
+            <h2>Student Forum Management</h2>
+            <p>Review student discussions and replies. Remove inappropriate or unwanted content.</p>
+          </div>
+          <button class="button secondary" id="refresh-forum-btn" type="button">
+            Refresh forum
+          </button>
+        </div>
+
+        <p class="status" id="forum-admin-status" role="status" aria-live="polite">
+          Forum discussions will appear here.
+        </p>
+
+        <div class="card-grid" id="manage-forum-posts"></div>
+      </div>
     </section>
   </main>
 
@@ -208,7 +227,13 @@
       onSnapshot,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { configured, db, observeAuth, isAdmin } from "./firebase.js";
+
+    import {
+      configured,
+      db,
+      observeAuth,
+      isAdmin
+    } from "./firebase.js";
 
     const controls = document.getElementById("admin-controls");
     const denied = document.getElementById("admin-denied");
@@ -236,6 +261,7 @@
           { key: "link", label: "PDF / File link", type: "url", required: true }
         ]
       },
+
       classes: {
         label: "Live Class",
         containerId: "manage-classes",
@@ -249,6 +275,7 @@
           { key: "link", label: "Meeting URL", type: "url", required: true }
         ]
       },
+
       posts: {
         label: "Blog Post",
         containerId: "manage-posts",
@@ -262,6 +289,7 @@
           { key: "summary", label: "Article summary", type: "textarea", required: true }
         ]
       },
+
       notifications: {
         label: "Notification",
         containerId: "manage-notifications",
@@ -276,6 +304,10 @@
         ]
       }
     };
+
+    // =====================================
+    // STUDENT RECIPIENT OPTIONS
+    // =====================================
 
     function syncRecipientOptions(docs) {
       const select = document.getElementById("admin-recipient");
@@ -305,20 +337,30 @@
       }
     }
 
+    // =====================================
+    // STUDENT MESSAGES INBOX
+    // =====================================
+
     function listenMessagesInbox() {
       const container = document.getElementById("manage-messages");
       if (!container || !db) return;
 
       if (unsubscribeMessages) unsubscribeMessages();
 
-      const q = query(collection(db, "messages"), orderBy("createdAt", "desc"));
+      const q = query(
+        collection(db, "messages"),
+        orderBy("createdAt", "desc")
+      );
 
       unsubscribeMessages = onSnapshot(
         q,
         (snap) => {
-          const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          syncRecipientOptions(items);
+          const items = snap.docs.map((d) => ({
+            id: d.id,
+            ...d.data()
+          }));
 
+          syncRecipientOptions(items);
           container.innerHTML = "";
 
           if (items.length === 0) {
@@ -338,7 +380,10 @@
             tag.className = "tag";
 
             if (item.senderRole === "admin") {
-              tag.textContent = item.recipientUid === "ALL" ? "ADMIN BROADCAST" : "SENT BY ADMIN";
+              tag.textContent =
+                item.recipientUid === "ALL"
+                  ? "ADMIN BROADCAST"
+                  : "SENT BY ADMIN";
             } else {
               tag.textContent = item.reply ? "REPLIED" : "NEW MESSAGE";
             }
@@ -347,13 +392,15 @@
             h3.textContent = item.subject || "Message";
 
             const metaLine = document.createElement("p");
+
             if (item.senderRole === "admin") {
               metaLine.textContent =
                 item.recipientUid === "ALL"
                   ? "To: All students"
                   : `To: ${item.recipientLabel || item.recipientUid}`;
             } else {
-              metaLine.textContent = `From: ${item.studentName || "Student"} (${item.studentEmail || ""})`;
+              metaLine.textContent =
+                `From: ${item.studentName || "Student"} (${item.studentEmail || ""})`;
             }
 
             const body = document.createElement("p");
@@ -387,10 +434,12 @@
                     reply: replyBox.value.trim(),
                     repliedAt: serverTimestamp()
                   });
+
                   inboxStatus.textContent = "Reply saved.";
                 } catch (err) {
                   console.error(err);
-                  inboxStatus.textContent = `Error saving reply: ${err.message}`;
+                  inboxStatus.textContent =
+                    `Error saving reply: ${err.message}`;
                 }
               });
 
@@ -413,7 +462,8 @@
                 inboxStatus.textContent = "Message deleted.";
               } catch (err) {
                 console.error(err);
-                inboxStatus.textContent = `Error deleting message: ${err.message}`;
+                inboxStatus.textContent =
+                  `Error deleting message: ${err.message}`;
               }
             });
 
@@ -424,48 +474,68 @@
         },
         (err) => {
           console.error(err);
-          container.innerHTML = `<p class="muted">Could not load messages: ${err.message}</p>`;
+          container.innerHTML = "";
+
+          const errorMessage = document.createElement("p");
+          errorMessage.className = "muted";
+          errorMessage.textContent =
+            `Could not load messages: ${err.message}`;
+
+          container.appendChild(errorMessage);
         }
       );
     }
 
-    document.getElementById("admin-send-form")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    // =====================================
+    // SEND ADMIN MESSAGE
+    // =====================================
 
-      const sendStatus = document.getElementById("admin-send-status");
-      const recipientSelect = document.getElementById("admin-recipient");
-      const recipientUid = recipientSelect.value;
+    document.getElementById("admin-send-form")?.addEventListener(
+      "submit",
+      async (e) => {
+        e.preventDefault();
 
-      const recipientLabel =
-        recipientUid === "ALL"
-          ? "All students"
-          : recipientSelect.options[recipientSelect.selectedIndex]?.textContent || recipientUid;
+        const sendStatus = document.getElementById("admin-send-status");
+        const recipientSelect = document.getElementById("admin-recipient");
+        const recipientUid = recipientSelect.value;
 
-      sendStatus.textContent = "Sending message…";
+        const recipientLabel =
+          recipientUid === "ALL"
+            ? "All students"
+            : recipientSelect.options[recipientSelect.selectedIndex]?.textContent || recipientUid;
 
-      try {
-        await addDoc(collection(db, "messages"), {
-          senderRole: "admin",
-          senderEmail: "muhumuzatrevormbabazi@gmail.com",
-          recipientUid,
-          recipientLabel,
-          studentUid: recipientUid === "ALL" ? "" : recipientUid,
-          subject: document.getElementById("admin-msg-subject").value.trim(),
-          message: document.getElementById("admin-msg-body").value.trim(),
-          reply: "",
-          createdAt: serverTimestamp()
-        });
+        sendStatus.textContent = "Sending message…";
 
-        sendStatus.textContent = "Message sent.";
-        e.target.reset();
-      } catch (err) {
-        console.error(err);
-        sendStatus.textContent = `Error sending message: ${err.message}`;
+        try {
+          await addDoc(collection(db, "messages"), {
+            senderRole: "admin",
+            senderEmail: "muhumuzatrevormbabazi@gmail.com",
+            recipientUid,
+            recipientLabel,
+            studentUid: recipientUid === "ALL" ? "" : recipientUid,
+            subject: document.getElementById("admin-msg-subject").value.trim(),
+            message: document.getElementById("admin-msg-body").value.trim(),
+            reply: "",
+            createdAt: serverTimestamp()
+          });
+
+          sendStatus.textContent = "Message sent.";
+          e.target.reset();
+        } catch (err) {
+          console.error(err);
+          sendStatus.textContent =
+            `Error sending message: ${err.message}`;
+        }
       }
-    });
+    );
+
+    // =====================================
+    // CONTENT EDITOR
+    // =====================================
 
     function openEditor(colName, id, data) {
       const schema = SCHEMAS[colName];
+
       activeEdit = { colName, id };
       editStatus.textContent = "";
 
@@ -479,10 +549,18 @@
         label.className = "field-label";
         label.textContent = f.label;
 
-        const input = document.createElement(f.type === "textarea" ? "textarea" : "input");
-        input.className = f.type === "textarea" ? "field textarea-field" : "field";
+        const input = document.createElement(
+          f.type === "textarea" ? "textarea" : "input"
+        );
 
-        if (f.type !== "textarea") input.type = f.type;
+        input.className =
+          f.type === "textarea"
+            ? "field textarea-field"
+            : "field";
+
+        if (f.type !== "textarea") {
+          input.type = f.type;
+        }
 
         input.name = f.key;
         input.required = Boolean(f.required);
@@ -493,47 +571,67 @@
       });
 
       editPanel.hidden = false;
-      editPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      editPanel.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+      });
     }
 
-    document.getElementById("cancel-edit-btn")?.addEventListener("click", () => {
-      activeEdit = null;
-      editPanel.hidden = true;
-      editStatus.textContent = "";
-    });
+    document.getElementById("cancel-edit-btn")?.addEventListener(
+      "click",
+      () => {
+        activeEdit = null;
+        editPanel.hidden = true;
+        editStatus.textContent = "";
+      }
+    );
 
-    document.getElementById("edit-item-form")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    document.getElementById("edit-item-form")?.addEventListener(
+      "submit",
+      async (e) => {
+        e.preventDefault();
 
-      if (!activeEdit || !db) return;
+        if (!activeEdit || !db) return;
 
-      editStatus.textContent = "Saving changes…";
+        editStatus.textContent = "Saving changes…";
 
-      const currentEdit = { ...activeEdit };
-      const schema = SCHEMAS[currentEdit.colName];
-      const updates = {};
+        const currentEdit = { ...activeEdit };
+        const schema = SCHEMAS[currentEdit.colName];
+        const updates = {};
 
-      schema.fields.forEach((f) => {
-        const el = editFieldsContainer.querySelector(`[name="${f.key}"]`);
-        updates[f.key] = (el?.value || "").trim();
-      });
+        schema.fields.forEach((f) => {
+          const el = editFieldsContainer.querySelector(
+            `[name="${f.key}"]`
+          );
 
-      try {
-        await updateDoc(doc(db, currentEdit.colName, currentEdit.id), {
-          ...updates,
-          updatedAt: serverTimestamp()
+          updates[f.key] = (el?.value || "").trim();
         });
 
-        editStatus.textContent = "Changes saved.";
-        editPanel.hidden = true;
-        activeEdit = null;
+        try {
+          await updateDoc(
+            doc(db, currentEdit.colName, currentEdit.id),
+            {
+              ...updates,
+              updatedAt: serverTimestamp()
+            }
+          );
 
-        await loadCollectionManager(currentEdit.colName);
-      } catch (err) {
-        console.error(err);
-        editStatus.textContent = `Error updating item: ${err.message}`;
+          editStatus.textContent = "Changes saved.";
+          editPanel.hidden = true;
+          activeEdit = null;
+
+          await loadCollectionManager(currentEdit.colName);
+        } catch (err) {
+          console.error(err);
+          editStatus.textContent =
+            `Error updating item: ${err.message}`;
+        }
       }
-    });
+    );
+
+    // =====================================
+    // LOAD PUBLISHED CONTENT
+    // =====================================
 
     async function loadCollectionManager(colName) {
       const schema = SCHEMAS[colName];
@@ -541,11 +639,15 @@
 
       if (!container || !db) return;
 
-      container.innerHTML = `<p class="muted">Loading ${schema.label.toLowerCase()}s…</p>`;
+      container.innerHTML =
+        `<p class="muted">Loading ${schema.label.toLowerCase()}s…</p>`;
 
       try {
         const snap = await getDocs(
-          query(collection(db, colName), orderBy("createdAt", "desc"))
+          query(
+            collection(db, colName),
+            orderBy("createdAt", "desc")
+          )
         );
 
         container.innerHTML = "";
@@ -582,7 +684,10 @@
           editBtn.type = "button";
           editBtn.className = "button secondary";
           editBtn.textContent = "Edit";
-          editBtn.addEventListener("click", () => openEditor(colName, docSnap.id, item));
+
+          editBtn.addEventListener("click", () => {
+            openEditor(colName, docSnap.id, item);
+          });
 
           const delBtn = document.createElement("button");
           delBtn.type = "button";
@@ -590,7 +695,9 @@
           delBtn.textContent = "Delete";
 
           delBtn.addEventListener("click", async () => {
-            if (!confirm(`Delete this ${schema.label.toLowerCase()}?`)) return;
+            if (!confirm(`Delete this ${schema.label.toLowerCase()}?`)) {
+              return;
+            }
 
             try {
               await deleteDoc(doc(db, colName, docSnap.id));
@@ -617,14 +724,23 @@
         });
       } catch (err) {
         console.error(err);
-        container.innerHTML =
-          `<p class="muted">Could not load ${schema.label.toLowerCase()}s: ${err.message}</p>`;
+
+        container.innerHTML = "";
+
+        const errorMessage = document.createElement("p");
+        errorMessage.className = "muted";
+        errorMessage.textContent =
+          `Could not load ${schema.label.toLowerCase()}s: ${err.message}`;
+
+        container.appendChild(errorMessage);
       }
     }
 
     async function loadAllManagedContent() {
       await Promise.all(
-        Object.keys(SCHEMAS).map((colName) => loadCollectionManager(colName))
+        Object.keys(SCHEMAS).map((colName) =>
+          loadCollectionManager(colName)
+        )
       );
     }
 
@@ -632,6 +748,210 @@
       "click",
       loadAllManagedContent
     );
+
+    // =====================================
+    // STUDENT FORUM MANAGEMENT
+    // =====================================
+
+    async function loadForumManager() {
+      const container = document.getElementById("manage-forum-posts");
+      const status = document.getElementById("forum-admin-status");
+
+      if (!container || !db) return;
+
+      container.innerHTML = "";
+      status.textContent = "Loading student discussions…";
+
+      try {
+        const postsQuery = query(
+          collection(db, "forumPosts"),
+          orderBy("createdAt", "desc")
+        );
+
+        const postsSnapshot = await getDocs(postsQuery);
+
+        if (postsSnapshot.empty) {
+          status.textContent = "There are no student discussions yet.";
+          return;
+        }
+
+        for (const postDoc of postsSnapshot.docs) {
+          const post = postDoc.data();
+          const postId = postDoc.id;
+
+          const card = document.createElement("article");
+          card.className = "card resource-card admin-content-card";
+
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = post.category || "GENERAL DISCUSSION";
+
+          const title = document.createElement("h3");
+          title.textContent = post.title || "Untitled discussion";
+
+          const author = document.createElement("p");
+          author.className = "muted";
+          author.textContent =
+            `Posted by: ${post.authorName || "Student"}`;
+
+          const body = document.createElement("p");
+          body.textContent = post.body || "";
+
+          const repliesHeading = document.createElement("h4");
+          repliesHeading.textContent = "Student replies";
+
+          const repliesContainer = document.createElement("div");
+          repliesContainer.className = "forum-admin-replies";
+
+          const repliesQuery = query(
+            collection(db, "forumPosts", postId, "replies"),
+            orderBy("createdAt", "asc")
+          );
+
+          const repliesSnapshot = await getDocs(repliesQuery);
+
+          if (repliesSnapshot.empty) {
+            const noReplies = document.createElement("p");
+            noReplies.className = "muted";
+            noReplies.textContent = "No replies yet.";
+            repliesContainer.appendChild(noReplies);
+          } else {
+            repliesSnapshot.forEach((replyDoc) => {
+              const reply = replyDoc.data();
+
+              const replyCard = document.createElement("div");
+              replyCard.className = "panel form-panel";
+
+              const replyAuthor = document.createElement("strong");
+              replyAuthor.textContent =
+                reply.authorName || "Student";
+
+              const replyBody = document.createElement("p");
+              replyBody.textContent = reply.body || "";
+
+              const deleteReplyButton = document.createElement("button");
+              deleteReplyButton.type = "button";
+              deleteReplyButton.className = "button danger";
+              deleteReplyButton.textContent = "Delete reply";
+
+              deleteReplyButton.addEventListener("click", async () => {
+                if (!confirm("Delete this student reply?")) return;
+
+                deleteReplyButton.disabled = true;
+                deleteReplyButton.textContent = "Deleting…";
+
+                try {
+                  await deleteDoc(
+                    doc(
+                      db,
+                      "forumPosts",
+                      postId,
+                      "replies",
+                      replyDoc.id
+                    )
+                  );
+
+                  await loadForumManager();
+                } catch (err) {
+                  console.error(err);
+                  alert(`Could not delete reply: ${err.message}`);
+                  deleteReplyButton.disabled = false;
+                  deleteReplyButton.textContent = "Delete reply";
+                }
+              });
+
+              replyCard.append(
+                replyAuthor,
+                replyBody,
+                deleteReplyButton
+              );
+
+              repliesContainer.appendChild(replyCard);
+            });
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "button-row admin-content-actions";
+
+          const deletePostButton = document.createElement("button");
+          deletePostButton.type = "button";
+          deletePostButton.className = "button danger";
+          deletePostButton.textContent = "Delete discussion";
+
+          deletePostButton.addEventListener("click", async () => {
+            const confirmed = confirm(
+              "Delete this discussion and all its replies? This cannot be undone."
+            );
+
+            if (!confirmed) return;
+
+            deletePostButton.disabled = true;
+            deletePostButton.textContent = "Deleting…";
+
+            try {
+              // Firestore does not automatically delete subcollections.
+              // Delete every reply before deleting the parent discussion.
+              const currentReplies = await getDocs(
+                collection(db, "forumPosts", postId, "replies")
+              );
+
+              for (const replyDoc of currentReplies.docs) {
+                await deleteDoc(
+                  doc(
+                    db,
+                    "forumPosts",
+                    postId,
+                    "replies",
+                    replyDoc.id
+                  )
+                );
+              }
+
+              await deleteDoc(doc(db, "forumPosts", postId));
+
+              await loadForumManager();
+            } catch (err) {
+              console.error(err);
+              alert(`Could not delete discussion: ${err.message}`);
+              deletePostButton.disabled = false;
+              deletePostButton.textContent = "Delete discussion";
+            }
+          });
+
+          actions.appendChild(deletePostButton);
+
+          card.append(
+            tag,
+            title,
+            author,
+            body,
+            repliesHeading,
+            repliesContainer,
+            actions
+          );
+
+          container.appendChild(card);
+        }
+
+        status.textContent =
+          `Showing ${postsSnapshot.size} student discussion(s).`;
+
+      } catch (err) {
+        console.error("Forum management error:", err);
+
+        status.textContent =
+          `Could not load discussions: ${err.message}`;
+      }
+    }
+
+    document.getElementById("refresh-forum-btn")?.addEventListener(
+      "click",
+      loadForumManager
+    );
+
+    // =====================================
+    // AUTHENTICATION AND ADMIN ACCESS
+    // =====================================
 
     if (!configured) {
       controls.hidden = true;
@@ -647,6 +967,7 @@
         if (authorized) {
           loadAllManagedContent();
           listenMessagesInbox();
+          loadForumManager();
         } else {
           if (unsubscribeMessages) {
             unsubscribeMessages();
@@ -660,98 +981,134 @@
       });
     }
 
-    document.getElementById("resource-form")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    // =====================================
+    // PUBLISH STUDY RESOURCE
+    // =====================================
 
-      const status = document.getElementById("resource-status");
-      status.textContent = "Publishing resource…";
+    document.getElementById("resource-form")?.addEventListener(
+      "submit",
+      async (e) => {
+        e.preventDefault();
 
-      try {
-        await addDoc(collection(db, "resources"), {
-          title: document.getElementById("res-title").value.trim(),
-          type: document.getElementById("res-type").value.trim(),
-          price: document.getElementById("res-price").value.trim(),
-          link: document.getElementById("res-link").value.trim(),
-          createdAt: serverTimestamp()
-        });
+        const status = document.getElementById("resource-status");
+        status.textContent = "Publishing resource…";
 
-        status.textContent = "Study resource published to Firestore.";
-        e.target.reset();
-        await loadCollectionManager("resources");
-      } catch (err) {
-        console.error(err);
-        status.textContent = `Error saving resource: ${err.message}`;
+        try {
+          await addDoc(collection(db, "resources"), {
+            title: document.getElementById("res-title").value.trim(),
+            type: document.getElementById("res-type").value.trim(),
+            price: document.getElementById("res-price").value.trim(),
+            link: document.getElementById("res-link").value.trim(),
+            createdAt: serverTimestamp()
+          });
+
+          status.textContent = "Study resource published to Firestore.";
+          e.target.reset();
+
+          await loadCollectionManager("resources");
+        } catch (err) {
+          console.error(err);
+          status.textContent =
+            `Error saving resource: ${err.message}`;
+        }
       }
-    });
+    );
 
-    document.getElementById("class-form")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    // =====================================
+    // PUBLISH LIVE CLASS
+    // =====================================
 
-      const status = document.getElementById("class-status");
-      status.textContent = "Posting class schedule…";
+    document.getElementById("class-form")?.addEventListener(
+      "submit",
+      async (e) => {
+        e.preventDefault();
 
-      try {
-        await addDoc(collection(db, "classes"), {
-          topic: document.getElementById("class-topic").value.trim(),
-          time: document.getElementById("class-time").value.trim(),
-          link: document.getElementById("class-link").value.trim(),
-          createdAt: serverTimestamp()
-        });
+        const status = document.getElementById("class-status");
+        status.textContent = "Posting class schedule…";
 
-        status.textContent = "Live class scheduled in Firestore.";
-        e.target.reset();
-        await loadCollectionManager("classes");
-      } catch (err) {
-        console.error(err);
-        status.textContent = `Error scheduling class: ${err.message}`;
+        try {
+          await addDoc(collection(db, "classes"), {
+            topic: document.getElementById("class-topic").value.trim(),
+            time: document.getElementById("class-time").value.trim(),
+            link: document.getElementById("class-link").value.trim(),
+            createdAt: serverTimestamp()
+          });
+
+          status.textContent = "Live class scheduled in Firestore.";
+          e.target.reset();
+
+          await loadCollectionManager("classes");
+        } catch (err) {
+          console.error(err);
+          status.textContent =
+            `Error scheduling class: ${err.message}`;
+        }
       }
-    });
+    );
 
-    document.getElementById("blog-form")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    // =====================================
+    // PUBLISH BLOG POST
+    // =====================================
 
-      const status = document.getElementById("blog-status");
-      status.textContent = "Publishing blog post…";
+    document.getElementById("blog-form")?.addEventListener(
+      "submit",
+      async (e) => {
+        e.preventDefault();
 
-      try {
-        await addDoc(collection(db, "posts"), {
-          tag: document.getElementById("blog-tag").value.trim(),
-          title: document.getElementById("blog-title").value.trim(),
-          summary: document.getElementById("blog-summary").value.trim(),
-          createdAt: serverTimestamp()
-        });
+        const status = document.getElementById("blog-status");
+        status.textContent = "Publishing blog post…";
 
-        status.textContent = "Blog post published to Firestore.";
-        e.target.reset();
-        await loadCollectionManager("posts");
-      } catch (err) {
-        console.error(err);
-        status.textContent = `Error publishing blog post: ${err.message}`;
+        try {
+          await addDoc(collection(db, "posts"), {
+            tag: document.getElementById("blog-tag").value.trim(),
+            title: document.getElementById("blog-title").value.trim(),
+            summary: document.getElementById("blog-summary").value.trim(),
+            createdAt: serverTimestamp()
+          });
+
+          status.textContent = "Blog post published to Firestore.";
+          e.target.reset();
+
+          await loadCollectionManager("posts");
+        } catch (err) {
+          console.error(err);
+          status.textContent =
+            `Error publishing blog post: ${err.message}`;
+        }
       }
-    });
+    );
 
-    document.getElementById("notification-form")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    // =====================================
+    // PUBLISH NOTIFICATION
+    // =====================================
 
-      const status = document.getElementById("notification-status");
-      status.textContent = "Publishing notification…";
+    document.getElementById("notification-form")?.addEventListener(
+      "submit",
+      async (e) => {
+        e.preventDefault();
 
-      try {
-        await addDoc(collection(db, "notifications"), {
-          tag: document.getElementById("notif-tag").value.trim(),
-          title: document.getElementById("notif-title").value.trim(),
-          message: document.getElementById("notif-message").value.trim(),
-          createdAt: serverTimestamp()
-        });
+        const status = document.getElementById("notification-status");
+        status.textContent = "Publishing notification…";
 
-        status.textContent = "Notification published to Firestore.";
-        e.target.reset();
-        await loadCollectionManager("notifications");
-      } catch (err) {
-        console.error(err);
-        status.textContent = `Error publishing notification: ${err.message}`;
+        try {
+          await addDoc(collection(db, "notifications"), {
+            tag: document.getElementById("notif-tag").value.trim(),
+            title: document.getElementById("notif-title").value.trim(),
+            message: document.getElementById("notif-message").value.trim(),
+            createdAt: serverTimestamp()
+          });
+
+          status.textContent = "Notification published to Firestore.";
+          e.target.reset();
+
+          await loadCollectionManager("notifications");
+        } catch (err) {
+          console.error(err);
+          status.textContent =
+            `Error publishing notification: ${err.message}`;
+        }
       }
-    });
+    );
   </script>
 
   <script type="module" src="app.js"></script>
