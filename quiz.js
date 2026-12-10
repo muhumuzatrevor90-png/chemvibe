@@ -6,13 +6,11 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-import {
-  db,
-  observeAuth
-} from "./firebase.js";
+import { db, observeAuth } from "./firebase.js";
 
 // =====================================
 // CHEMVIBE QUIZ SYSTEM
+// Question bank collection: tasks
 // =====================================
 
 const byId = (id) => document.getElementById(id);
@@ -32,19 +30,16 @@ let quizSubmitting = false;
 
 observeAuth((user) => {
   currentUser = user;
-
   const startButton = byId("start-quiz");
   const status = byId("quiz-setup-status");
 
   if (!user) {
     startButton.disabled = true;
-    status.textContent =
-      "Please sign in to your ChemVibe account before starting a quiz.";
+    status.textContent = "Please sign in to your ChemVibe account before starting a quiz.";
     status.className = "quiz-status error";
   } else {
     startButton.disabled = false;
-    status.textContent =
-      `Welcome${user.displayName ? ", " + user.displayName : ""}! You can start practising.`;
+    status.textContent = `Welcome${user.displayName ? ", " + user.displayName : ""}! You can start practising.`;
     status.className = "quiz-status success";
   }
 });
@@ -58,9 +53,7 @@ function shuffleArray(items) {
 
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-
-    [shuffled[i], shuffled[j]] =
-      [shuffled[j], shuffled[i]];
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
 
   return shuffled;
@@ -68,7 +61,6 @@ function shuffleArray(items) {
 
 function showStatus(message, type = "") {
   const status = byId("quiz-setup-status");
-
   status.textContent = message;
   status.className = `quiz-status ${type}`;
 }
@@ -92,9 +84,7 @@ function stopTimer() {
 // =====================================
 
 async function loadQuestions() {
-  const snapshot = await getDocs(
-    collection(db, "quizQuestions")
-  );
+  const snapshot = await getDocs(collection(db, "tasks"));
 
   return snapshot.docs.map((doc) => ({
     id: doc.id,
@@ -113,10 +103,7 @@ function filterQuestions(allQuestions) {
   const difficulty = byId("quiz-difficulty").value;
 
   return allQuestions.filter((question) => {
-
-    if (question.active === false) {
-      return false;
-    }
+    if (question.active === false) return false;
 
     if (
       !question.question ||
@@ -129,10 +116,7 @@ function filterQuestions(allQuestions) {
       return false;
     }
 
-    if (
-      year !== "all" &&
-      String(question.year) !== year
-    ) {
+    if (year !== "all" && String(question.year) !== year) {
       return false;
     }
 
@@ -144,19 +128,8 @@ function filterQuestions(allQuestions) {
       return false;
     }
 
-    if (
-      topic !== "all" &&
-      question.topic !== topic
-    ) {
-      return false;
-    }
-
-    if (
-      difficulty !== "all" &&
-      question.difficulty !== difficulty
-    ) {
-      return false;
-    }
+    if (topic !== "all" && question.topic !== topic) return false;
+    if (difficulty !== "all" && question.difficulty !== difficulty) return false;
 
     return true;
   });
@@ -167,17 +140,12 @@ function filterQuestions(allQuestions) {
 // =====================================
 
 function prepareQuestion(question) {
-  const originalOptions = question.options.map(
-    (option, index) => ({
-      text: String(option),
-      originalIndex: index
-    })
-  );
+  const originalOptions = question.options.map((option, index) => ({
+    text: String(option),
+    originalIndex: index
+  }));
 
-  const shouldShuffle =
-    byId("quiz-shuffle").checked;
-
-  const options = shouldShuffle
+  const options = byId("quiz-shuffle").checked
     ? shuffleArray(originalOptions)
     : originalOptions;
 
@@ -185,8 +153,7 @@ function prepareQuestion(question) {
     ...question,
     preparedOptions: options,
     preparedCorrectAnswer: options.findIndex(
-      (option) =>
-        option.originalIndex === question.correctAnswer
+      (option) => option.originalIndex === question.correctAnswer
     )
   };
 }
@@ -197,10 +164,7 @@ function prepareQuestion(question) {
 
 async function startQuiz() {
   if (!currentUser) {
-    showStatus(
-      "Please sign in before starting a quiz.",
-      "error"
-    );
+    showStatus("Please sign in before starting a quiz.", "error");
     return;
   }
 
@@ -213,12 +177,8 @@ async function startQuiz() {
 
   try {
     const allQuestions = await loadQuestions();
-
     const matchingQuestions = filterQuestions(allQuestions);
-
-    const requestedCount = Number(
-      byId("quiz-count").value
-    );
+    const requestedCount = Number(byId("quiz-count").value);
 
     if (matchingQuestions.length === 0) {
       showStatus(
@@ -228,13 +188,9 @@ async function startQuiz() {
       return;
     }
 
-    const shuffledQuestions = shuffleArray(
-      matchingQuestions
-    ).slice(0, requestedCount);
-
-    questions = shuffledQuestions.map(
-      prepareQuestion
-    );
+    questions = shuffleArray(matchingQuestions)
+      .slice(0, requestedCount)
+      .map(prepareQuestion);
 
     selectedAnswers = Array(questions.length).fill(null);
 
@@ -242,9 +198,7 @@ async function startQuiz() {
     quizStartedAt = Date.now();
     quizSubmitting = false;
 
-    const durationMinutes = Number(
-      byId("quiz-duration").value
-    );
+    const durationMinutes = Number(byId("quiz-duration").value);
 
     remainingSeconds = durationMinutes * 60;
 
@@ -257,8 +211,7 @@ async function startQuiz() {
     if (durationMinutes > 0) {
       startTimer();
     } else {
-      byId("quiz-timer").textContent =
-        "No time limit";
+      byId("quiz-timer").textContent = "No time limit";
     }
 
   } catch (error) {
@@ -287,14 +240,10 @@ function renderQuestion() {
   byId("quiz-question-counter").textContent =
     `Question ${currentQuestionIndex + 1} of ${questions.length}`;
 
-  byId("quiz-question-text").textContent =
-    question.question;
-
-  const progress =
-    ((currentQuestionIndex + 1) / questions.length) * 100;
+  byId("quiz-question-text").textContent = question.question;
 
   byId("quiz-progress").style.width =
-    `${progress}%`;
+    `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
 
   const optionsContainer = byId("quiz-options");
 
@@ -311,9 +260,7 @@ function renderQuestion() {
 
     button.setAttribute(
       "aria-pressed",
-      selectedAnswers[currentQuestionIndex] === index
-        ? "true"
-        : "false"
+      selectedAnswers[currentQuestionIndex] === index ? "true" : "false"
     );
 
     if (selectedAnswers[currentQuestionIndex] === index) {
@@ -385,8 +332,7 @@ function startTimer() {
     if (remainingSeconds <= 0) {
       stopTimer();
 
-      byId("quiz-timer").textContent =
-        "Time is up!";
+      byId("quiz-timer").textContent = "Time is up!";
 
       submitQuiz();
     }
@@ -427,10 +373,16 @@ async function submitQuiz() {
     return;
   }
 
+  if (!currentUser) {
+    showStatus("Please sign in again before submitting.", "error");
+    return;
+  }
+
   quizSubmitting = true;
   stopTimer();
 
   const submitButton = byId("submit-quiz");
+
   submitButton.disabled = true;
   submitButton.textContent = "Submitting...";
 
@@ -459,11 +411,13 @@ async function submitQuiz() {
 
     answers: questions.map((question, index) => ({
       questionId: question.id,
+
       selectedAnswer: selectedAnswers[index] === null
         ? null
         : question.preparedOptions[
             selectedAnswers[index]
           ].text,
+
       correctAnswer:
         question.preparedOptions[
           question.preparedCorrectAnswer
@@ -505,6 +459,7 @@ function displayResults(result, saved) {
     `You answered ${result.correct} correctly out of ${result.total} questions.`;
 
   const review = byId("quiz-review");
+
   review.replaceChildren();
 
   questions.forEach((question, index) => {
@@ -514,6 +469,7 @@ function displayResults(result, saved) {
     section.style.padding = "18px 0";
 
     const title = document.createElement("h3");
+
     title.textContent =
       `Question ${index + 1}: ${question.question}`;
 
