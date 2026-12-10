@@ -866,6 +866,7 @@ function initProfile() {
 }
 
 
+
 /* =========================================
    STUDENT DASHBOARD
 ========================================= */
@@ -886,6 +887,13 @@ function initDashboard() {
 
   const resourceList = byId("dashboard-resource-list");
   const classList = byId("dashboard-class-list");
+
+  const quizTotal = byId("dashboard-quiz-total");
+  const quizAverage = byId("dashboard-quiz-average");
+  const quizBest = byId("dashboard-quiz-best");
+  const quizHistory = byId("dashboard-quiz-history");
+
+  const questionBankCard = byId("dashboard-question-bank");
 
   const signoutButton = byId("dashboard-signout");
   const status = byId("dashboard-status");
@@ -908,7 +916,6 @@ function initDashboard() {
 
     container.appendChild(empty);
   }
-
 
   /* LOAD DASHBOARD RESOURCES */
 
@@ -987,7 +994,6 @@ function initDashboard() {
     }
   }
 
-
   /* LOAD DASHBOARD LIVE CLASSES */
 
   async function loadDashboardClasses() {
@@ -1064,6 +1070,168 @@ function initDashboard() {
     }
   }
 
+  /* LOAD THE SIGNED-IN STUDENT'S QUIZ HISTORY */
+
+  async function loadDashboardQuizHistory(uid) {
+    if (quizTotal) quizTotal.textContent = "—";
+    if (quizAverage) quizAverage.textContent = "—";
+    if (quizBest) quizBest.textContent = "—";
+
+    if (!quizHistory) return;
+
+    if (!configured || !db || !uid) {
+      showEmpty(
+        quizHistory,
+        "Your quiz history is currently unavailable."
+      );
+      return;
+    }
+
+    quizHistory.innerHTML =
+      '<div class="empty-state">Loading your quiz history...</div>';
+
+    try {
+      const attemptsQuery = query(
+        collection(db, "quizAttempts"),
+        where("studentUid", "==", uid),
+        orderBy("completedAt", "desc")
+      );
+
+      const snapshot = await getDocs(attemptsQuery);
+
+      if (quizTotal) {
+        quizTotal.textContent = snapshot.size;
+      }
+
+      if (snapshot.empty) {
+        if (quizAverage) quizAverage.textContent = "0%";
+        if (quizBest) quizBest.textContent = "0%";
+
+        showEmpty(
+          quizHistory,
+          "You have not completed a quiz yet. Start practising to build your quiz history."
+        );
+
+        return;
+      }
+
+      const attempts = snapshot.docs.map((attemptDoc) => ({
+        id: attemptDoc.id,
+        ...attemptDoc.data()
+      }));
+
+      const validScores = attempts
+        .map((attempt) => Number(attempt.scorePercent))
+        .filter((score) => Number.isFinite(score));
+
+      const average = validScores.length
+        ? Math.round(
+            validScores.reduce((total, score) => total + score, 0) /
+            validScores.length
+          )
+        : 0;
+
+      const best = validScores.length
+        ? Math.max(...validScores)
+        : 0;
+
+      if (quizAverage) {
+        quizAverage.textContent = `${average}%`;
+      }
+
+      if (quizBest) {
+        quizBest.textContent = `${best}%`;
+      }
+
+      quizHistory.innerHTML = "";
+
+      attempts.slice(0, 5).forEach((attempt, index) => {
+        const card = document.createElement("article");
+        card.className = "quiz-history-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent =
+          `Quiz attempt ${index + 1}`;
+
+        const score = document.createElement("p");
+        score.className = "quiz-history-score";
+
+        const percentage = Number(attempt.scorePercent);
+        score.textContent = Number.isFinite(percentage)
+          ? `${percentage}%`
+          : "Score unavailable";
+
+        const details = document.createElement("p");
+
+        const correct = Number(attempt.correctAnswers) || 0;
+        const total = Number(attempt.totalQuestions) || 0;
+
+        details.textContent =
+          `Correct answers: ${correct} out of ${total}`;
+
+        const topic = document.createElement("p");
+        topic.textContent =
+          `Topic: ${attempt.topic || "All topics"}`;
+
+        const year = document.createElement("p");
+        year.textContent =
+          `University year: ${
+            attempt.year && attempt.year !== "all"
+              ? `Year ${attempt.year}`
+              : "All years"
+          }`;
+
+        const curriculum = document.createElement("p");
+        curriculum.textContent =
+          `Curriculum: ${attempt.curriculum || "Not specified"}`;
+
+        const difficulty = document.createElement("p");
+        difficulty.textContent =
+          `Difficulty: ${attempt.difficulty || "All levels"}`;
+
+        const duration = document.createElement("p");
+        const seconds = Number(attempt.durationSeconds) || 0;
+        const minutes = Math.floor(seconds / 60);
+        const remaining = seconds % 60;
+
+        duration.textContent =
+          `Time taken: ${minutes} min ${remaining} sec`;
+
+        const date = document.createElement("p");
+        let completedDate = null;
+
+        if (attempt.completedAt?.toDate) {
+          completedDate = attempt.completedAt.toDate();
+        }
+
+        date.textContent = completedDate
+          ? `Completed: ${completedDate.toLocaleString()}`
+          : "Completion date unavailable";
+
+        card.append(
+          heading,
+          score,
+          details,
+          topic,
+          year,
+          curriculum,
+          difficulty,
+          duration,
+          date
+        );
+
+        quizHistory.appendChild(card);
+      });
+
+    } catch (error) {
+      console.error("Dashboard quiz history failed to load:", error);
+
+      showEmpty(
+        quizHistory,
+        "Could not load your quiz history. Please refresh the page and try again."
+      );
+    }
+  }
 
   /* REAL-TIME DASHBOARD MESSAGE COUNT */
 
@@ -1126,7 +1294,6 @@ function initDashboard() {
     });
   }
 
-
   /* CHECK SIGN-IN STATUS */
 
   observeAuth((user) => {
@@ -1150,15 +1317,20 @@ function initDashboard() {
       userEmail.textContent = user.email || "";
     }
 
+    // Only administrators should see the question-upload shortcut.
+    if (questionBankCard) {
+      questionBankCard.hidden = !isAdmin(user);
+    }
+
     if (resourceCount) resourceCount.textContent = "Loading...";
     if (classCount) classCount.textContent = "Loading...";
     if (messageCount) messageCount.textContent = "Loading...";
 
     loadDashboardResources();
     loadDashboardClasses();
+    loadDashboardQuizHistory(user.uid);
     listenForDashboardMessages(user.uid);
   });
-
 
   /* DASHBOARD SIGN OUT */
 
