@@ -9,22 +9,106 @@
 <link rel="stylesheet" href="style.css">
 
 <style>
-.uploader-wrap{max-width:1050px;margin:32px auto;padding:0 18px}
-.uploader-card{background:#fff;border:1px solid #e1e8f0;border-radius:16px;padding:24px;margin:20px 0;box-shadow:0 8px 24px rgba(20,40,70,.05)}
-.uploader-card h1,.uploader-card h2{color:#172b4d}
-.uploader-muted{color:#64748b;line-height:1.6}
-#question-json{width:100%;min-height:420px;padding:15px;border:1px solid #cbd5e1;border-radius:10px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
-.uploader-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
-.uploader-status{min-height:24px;margin-top:14px;white-space:pre-wrap}
-.uploader-status.error{color:#b42318}
-.uploader-status.success{color:#087f72}
-.uploader-stats{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
-.uploader-stat{background:#f1f8fb;border:1px solid #e1edf3;border-radius:10px;padding:12px 16px}
-.uploader-stat strong{display:block;font-size:22px;color:#087e91}
-.warning{background:#fff8e6;border:1px solid #f1d48a;border-radius:10px;padding:14px;color:#775500;line-height:1.55}
-@media(max-width:600px){
-  .uploader-card{padding:17px}
-  .uploader-actions .button{width:100%;text-align:center}
+.uploader-wrap {
+  max-width: 1050px;
+  margin: 32px auto;
+  padding: 0 18px;
+}
+
+.uploader-card {
+  background: #fff;
+  border: 1px solid #e1e8f0;
+  border-radius: 16px;
+  padding: 24px;
+  margin: 20px 0;
+  box-shadow: 0 8px 24px rgba(20,40,70,.05);
+}
+
+.uploader-card h1,
+.uploader-card h2 {
+  color: #172b4d;
+}
+
+.uploader-muted {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+#question-json {
+  width: 100%;
+  min-height: 420px;
+  padding: 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font: 13px/1.5 ui-monospace, Consolas, monospace;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.uploader-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.uploader-status {
+  min-height: 24px;
+  margin-top: 14px;
+  white-space: pre-wrap;
+}
+
+.uploader-status.error {
+  color: #b42318;
+}
+
+.uploader-status.success {
+  color: #087f72;
+}
+
+.uploader-stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+.uploader-stat {
+  background: #f1f8fb;
+  border: 1px solid #e1edf3;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+
+.uploader-stat strong {
+  display: block;
+  font-size: 22px;
+  color: #087e91;
+}
+
+.warning {
+  background: #fff8e6;
+  border: 1px solid #f1d48a;
+  border-radius: 10px;
+  padding: 14px;
+  color: #775500;
+  line-height: 1.55;
+}
+
+.uploader-actions button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+@media(max-width:600px) {
+  .uploader-card {
+    padding: 17px;
+  }
+
+  .uploader-actions .button {
+    width: 100%;
+    text-align: center;
+  }
 }
 </style>
 </head>
@@ -37,7 +121,11 @@
     ChemVibe
   </a>
 
-  <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
+  <button
+    class="menu-toggle"
+    id="menu-toggle"
+    aria-label="Toggle menu"
+  >☰</button>
 
   <nav class="nav" id="main-nav">
     <a href="index.html">Library</a>
@@ -46,7 +134,9 @@
     <a href="quizzes.html">Quizzes</a>
     <a href="dashboard.html">Dashboard</a>
     <a href="admin.html">Admin</a>
-    <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
+    <a class="nav-button" id="nav-auth-link" href="signin.html">
+      Sign in
+    </a>
   </nav>
 </header>
 
@@ -54,29 +144,35 @@
 
   <section class="page-hero compact">
     <span class="eyebrow">ADMIN TOOLS</span>
+
     <h1>Bulk question uploader</h1>
+
     <p>
-      Validate and add multiple chemistry questions to the ChemVibe
-      question bank in one operation.
+      Manage, validate and add multiple chemistry questions
+      to the ChemVibe question bank.
     </p>
   </section>
 
   <section class="uploader-card">
+
     <h2>Question bank upload</h2>
 
     <p class="uploader-muted">
-      Questions are saved in the Firestore collection named
-      <strong>quizQuestions</strong>.
+      All questions are stored in the Firestore collection
+      named <strong>quizQuestions</strong>.
+      Your existing questions load automatically below.
     </p>
 
     <div class="warning">
       <strong>Administrator only.</strong>
       Keep this page restricted to your administrator account.
-      Firestore rules must restrict question-bank writes to the administrator.
-      These are practice questions, not secure examination material.
+      Firestore rules must restrict question-bank writes to the
+      administrator. These are practice questions, not secure
+      examination material.
     </div>
 
     <div class="uploader-stats">
+
       <div class="uploader-stat">
         <strong id="count-total">0</strong>
         <span>Questions in editor</span>
@@ -91,28 +187,48 @@
         <strong id="count-existing">—</strong>
         <span>Already in quizQuestions</span>
       </div>
+
     </div>
 
-    <label for="question-json"><strong>Questions JSON</strong></label>
+    <label for="question-json">
+      <strong>Questions JSON</strong>
+    </label>
 
     <textarea
       id="question-json"
       spellcheck="false"
-      placeholder='Paste an array of question objects here. Example: [{"question":"What is the atomic number of carbon?","year":1,"curriculum":"both","topic":"general","difficulty":"easy","options":["4","6","8","12"],"correctAnswer":1,"explanation":"Carbon has six protons.","active":true}]'
+      placeholder="Your existing Firestore questions will load here automatically. You can also paste additional questions."
     ></textarea>
 
     <div class="uploader-actions">
-      <button class="button secondary" id="validate-button" type="button">
+
+      <button
+        class="button secondary"
+        id="validate-button"
+        type="button"
+        disabled
+      >
         Validate questions
       </button>
 
-      <button class="button primary" id="upload-button" type="button" disabled>
+      <button
+        class="button primary"
+        id="upload-button"
+        type="button"
+        disabled
+      >
         Upload valid questions
       </button>
 
-      <button class="button secondary" id="reset-button" type="button">
-        Clear editor
+      <button
+        class="button secondary"
+        id="reset-button"
+        type="button"
+        disabled
+      >
+        Reload question bank
       </button>
+
     </div>
 
     <p
@@ -123,14 +239,17 @@
     >
       Checking administrator access...
     </p>
+
   </section>
 
   <section class="uploader-card">
+
     <h2>Required question format</h2>
 
     <p class="uploader-muted">
-      Every question must have these fields. The correctAnswer number starts
-      at zero: 0 means the first option, 1 means the second, and so on.
+      Every question must have these fields.
+      The correctAnswer number starts at zero:
+      0 means the first option, 1 means the second, and so on.
     </p>
 
     <pre><code>{
@@ -139,25 +258,34 @@
   "curriculum": "both",
   "topic": "general",
   "difficulty": "easy",
-  "options": ["Option A", "Option B", "Option C", "Option D"],
+  "options": [
+    "Option A",
+    "Option B",
+    "Option C",
+    "Option D"
+  ],
   "correctAnswer": 1,
   "explanation": "Why option B is correct.",
   "active": true
 }</code></pre>
 
     <p class="uploader-muted">
-      Allowed topics: general, physical, organic, inorganic, analytical,
-      instrumental, biochemistry, environmental, research.
+      Allowed topics: general, physical, organic, inorganic,
+      analytical, instrumental, biochemistry, environmental,
+      research.
     </p>
+
   </section>
 
 </main>
 
 <footer class="footer">
-  ChemVibe administrator tools. Sign out when finished on a shared device.
+  ChemVibe administrator tools.
+  Sign out when finished on a shared device.
 </footer>
 
 <script type="module">
+
 import {
   collection,
   getDocs,
@@ -175,12 +303,14 @@ const $ = id => document.getElementById(id);
 
 const editor = $("question-json");
 const statusEl = $("uploader-status");
+
 const validateButton = $("validate-button");
 const uploadButton = $("upload-button");
 const resetButton = $("reset-button");
 
 let currentUser = null;
 let adminAllowed = false;
+
 let validatedQuestions = [];
 let existingQuestionMap = new Map();
 
@@ -196,13 +326,89 @@ function normalizeQuestion(value) {
     .replace(/\s+/g, " ");
 }
 
+function updateCounts(total, valid) {
+  $("count-total").textContent = total;
+  $("count-valid").textContent = valid;
+}
+
+/* ----------------------------------
+   LOAD EXISTING QUESTIONS
+---------------------------------- */
+
+async function loadExisting() {
+
+  const snapshot = await getDocs(
+    collection(db, "quizQuestions")
+  );
+
+  existingQuestionMap = new Map(
+    snapshot.docs
+      .filter(document =>
+        typeof document.data().question === "string"
+      )
+      .map(document => [
+        normalizeQuestion(document.data().question),
+        document
+      ])
+  );
+
+  $("count-existing").textContent =
+    existingQuestionMap.size;
+
+  // Load the existing Firestore questions
+  // automatically when the editor is empty.
+
+  if (!editor.value.trim()) {
+
+    const questions = snapshot.docs.map(document => {
+
+      const data = document.data();
+
+      return {
+        question: data.question,
+        year: data.year,
+        curriculum: data.curriculum,
+        topic: data.topic,
+        difficulty: data.difficulty,
+        options: data.options,
+        correctAnswer: data.correctAnswer,
+        explanation: data.explanation,
+        active: data.active
+      };
+
+    });
+
+    editor.value = JSON.stringify(
+      questions,
+      null,
+      2
+    );
+
+    updateCounts(
+      questions.length,
+      "Not checked"
+    );
+  }
+
+  return snapshot;
+}
+
+/* ----------------------------------
+   VALIDATE QUESTION DATA
+---------------------------------- */
+
 function validateData(raw) {
+
   if (!Array.isArray(raw)) {
-    throw new Error("The JSON must be an array of question objects.");
+    throw new Error(
+      "The JSON must be an array of question objects."
+    );
   }
 
   if (raw.length === 0) {
-    throw new Error("The question list is empty.");
+    throw new Error(
+      "The question list is empty."
+    );
   }
 
   const allowedTopics = new Set([
@@ -232,21 +438,32 @@ function validateData(raw) {
   const seen = new Set();
 
   return raw.map((q, index) => {
+
     const n = index + 1;
 
-    if (!q || typeof q !== "object" || Array.isArray(q)) {
-      throw new Error(`Question ${n}: expected an object.`);
+    if (
+      !q ||
+      typeof q !== "object" ||
+      Array.isArray(q)
+    ) {
+      throw new Error(
+        `Question ${n}: expected an object.`
+      );
     }
 
     if (
       typeof q.question !== "string" ||
       !q.question.trim()
     ) {
-      throw new Error(`Question ${n}: question text is missing.`);
+      throw new Error(
+        `Question ${n}: question text is missing.`
+      );
     }
 
     if (![1, 2, 3, 4].includes(Number(q.year))) {
-      throw new Error(`Question ${n}: year must be 1, 2, 3 or 4.`);
+      throw new Error(
+        `Question ${n}: year must be 1, 2, 3 or 4.`
+      );
     }
 
     if (!allowedCurricula.has(q.curriculum)) {
@@ -256,7 +473,9 @@ function validateData(raw) {
     }
 
     if (!allowedTopics.has(q.topic)) {
-      throw new Error(`Question ${n}: invalid topic "${q.topic}".`);
+      throw new Error(
+        `Question ${n}: invalid topic "${q.topic}".`
+      );
     }
 
     if (!allowedDifficulties.has(q.difficulty)) {
@@ -269,7 +488,9 @@ function validateData(raw) {
       !Array.isArray(q.options) ||
       q.options.length < 2 ||
       q.options.some(
-        option => typeof option !== "string" || !option.trim()
+        option =>
+          typeof option !== "string" ||
+          !option.trim()
       )
     ) {
       throw new Error(
@@ -291,11 +512,15 @@ function validateData(raw) {
       typeof q.explanation !== "string" ||
       !q.explanation.trim()
     ) {
-      throw new Error(`Question ${n}: add an explanation.`);
+      throw new Error(
+        `Question ${n}: add an explanation.`
+      );
     }
 
     if (typeof q.active !== "boolean") {
-      throw new Error(`Question ${n}: active must be true or false.`);
+      throw new Error(
+        `Question ${n}: active must be true or false.`
+      );
     }
 
     const key = normalizeQuestion(q.question);
@@ -319,44 +544,30 @@ function validateData(raw) {
       explanation: q.explanation.trim(),
       active: q.active
     };
+
   });
 }
 
-async function loadExisting() {
-  const snapshot = await getDocs(
-    collection(db, "quizQuestions")
-  );
-
-  existingQuestionMap = new Map(
-    snapshot.docs
-      .filter(document =>
-        typeof document.data().question === "string"
-      )
-      .map(document => [
-        normalizeQuestion(document.data().question),
-        document
-      ])
-  );
-
-  $("count-existing").textContent = existingQuestionMap.size;
-}
-
-function updateCounts(total, valid) {
-  $("count-total").textContent = total;
-  $("count-valid").textContent = valid;
-}
+/* ----------------------------------
+   ADMIN AUTHENTICATION
+---------------------------------- */
 
 observeAuth(async user => {
+
   currentUser = user;
-  adminAllowed = Boolean(user && isAdmin(user));
+
+  adminAllowed = Boolean(
+    user && isAdmin(user)
+  );
 
   if (!user) {
+
     validateButton.disabled = true;
     uploadButton.disabled = true;
     resetButton.disabled = true;
 
     setStatus(
-      "Please sign in with the ChemVibe administrator account to use this page.",
+      "Please sign in with the ChemVibe administrator account.",
       "error"
     );
 
@@ -364,6 +575,7 @@ observeAuth(async user => {
   }
 
   if (!adminAllowed) {
+
     validateButton.disabled = true;
     uploadButton.disabled = true;
     resetButton.disabled = true;
@@ -376,33 +588,54 @@ observeAuth(async user => {
     return;
   }
 
-  validateButton.disabled = false;
-  resetButton.disabled = false;
+  validateButton.disabled = true;
+  uploadButton.disabled = true;
+  resetButton.disabled = true;
 
-  setStatus("Administrator verified. Loading quizQuestions...");
+  setStatus(
+    "Administrator verified. Loading your existing questions..."
+  );
 
   try {
+
     await loadExisting();
 
+    validateButton.disabled = false;
+    resetButton.disabled = false;
+
     setStatus(
-      "Administrator verified. You can now validate and upload questions.",
+      `Successfully loaded ${existingQuestionMap.size} existing questions from quizQuestions. You can review them or add more.`,
       "success"
     );
+
   } catch (error) {
-    console.error("Question bank loading failed:", error);
+
+    console.error(
+      "Question bank loading failed:",
+      error
+    );
 
     setStatus(
-      "Could not read quizQuestions. Check your Firestore rules and connection.",
+      `Could not load quizQuestions: ${error.message}. Check your Firestore rules and connection.`,
       "error"
     );
+
   }
+
 });
 
+/* ----------------------------------
+   VALIDATE BUTTON
+---------------------------------- */
+
 validateButton.addEventListener("click", () => {
+
   if (!adminAllowed) return;
 
   try {
+
     const parsed = JSON.parse(editor.value);
+
     validatedQuestions = validateData(parsed);
 
     const newCount = validatedQuestions.filter(
@@ -415,24 +648,44 @@ validateButton.addEventListener("click", () => {
     const updateCount =
       validatedQuestions.length - newCount;
 
-    updateCounts(validatedQuestions.length, "Passed");
+    updateCounts(
+      validatedQuestions.length,
+      "Passed"
+    );
+
     uploadButton.disabled = false;
 
     setStatus(
       `Validation passed: ${validatedQuestions.length} questions are correctly formatted. ${newCount} are new; ${updateCount} matching existing records will be updated.`,
       "success"
     );
+
   } catch (error) {
+
     validatedQuestions = [];
 
-    updateCounts("—", "Failed");
+    updateCounts(
+      "—",
+      "Failed"
+    );
+
     uploadButton.disabled = true;
 
-    setStatus(error.message, "error");
+    setStatus(
+      error.message,
+      "error"
+    );
+
   }
+
 });
 
+/* ----------------------------------
+   UPLOAD QUESTIONS
+---------------------------------- */
+
 uploadButton.addEventListener("click", async () => {
+
   if (
     !adminAllowed ||
     !currentUser ||
@@ -443,10 +696,15 @@ uploadButton.addEventListener("click", async () => {
 
   uploadButton.disabled = true;
   validateButton.disabled = true;
+  resetButton.disabled = true;
 
-  setStatus("Checking for duplicates and uploading questions...");
+  setStatus(
+    "Checking existing questions and preparing upload..."
+  );
 
   try {
+
+    // Refresh the question bank before writing.
     await loadExisting();
 
     const toCreate = validatedQuestions.filter(
@@ -463,10 +721,16 @@ uploadButton.addEventListener("click", async () => {
         )
     );
 
-    const writeCount = toCreate.length + toUpdate.length;
+    const writeCount =
+      toCreate.length + toUpdate.length;
 
     if (!writeCount) {
-      setStatus("Nothing to upload.", "success");
+
+      setStatus(
+        "Nothing to upload.",
+        "success"
+      );
+
       return;
     }
 
@@ -478,67 +742,140 @@ uploadButton.addEventListener("click", async () => {
 
     const batch = writeBatch(db);
 
+    // Add genuinely new questions.
     for (const question of toCreate) {
+
       const reference = doc(
         collection(db, "quizQuestions")
       );
 
-      batch.set(reference, question);
-    }
-
-    for (const question of toUpdate) {
-      const existingDocument = existingQuestionMap.get(
-        normalizeQuestion(question.question)
+      batch.set(
+        reference,
+        question
       );
 
-      batch.set(existingDocument.ref, question);
+    }
+
+    // Update existing matching questions.
+    for (const question of toUpdate) {
+
+      const existingDocument =
+        existingQuestionMap.get(
+          normalizeQuestion(question.question)
+        );
+
+      batch.set(
+        existingDocument.ref,
+        question
+      );
+
     }
 
     await batch.commit();
+
     await loadExisting();
 
+    updateCounts(
+      validatedQuestions.length,
+      "Uploaded"
+    );
+
     setStatus(
-      `Success! ${toCreate.length} new questions added and ${toUpdate.length} existing records updated in quizQuestions.`,
+      `Success! ${toCreate.length} new questions added and ${toUpdate.length} existing questions updated in quizQuestions.`,
       "success"
     );
 
-    updateCounts(validatedQuestions.length, "Uploaded");
     validatedQuestions = [];
+
   } catch (error) {
-    console.error("Bulk upload failed:", error);
+
+    console.error(
+      "Bulk upload failed:",
+      error
+    );
 
     setStatus(
       `Upload failed: ${error.message || "Unknown error"}. Check your Firestore rules and connection.`,
       "error"
     );
+
   } finally {
+
     validateButton.disabled = !adminAllowed;
+    resetButton.disabled = !adminAllowed;
     uploadButton.disabled = true;
+
   }
+
 });
 
-resetButton.addEventListener("click", () => {
+/* ----------------------------------
+   RELOAD QUESTION BANK
+---------------------------------- */
+
+resetButton.addEventListener("click", async () => {
+
   if (!adminAllowed) return;
 
-  editor.value = "";
-  validatedQuestions = [];
-
-  updateCounts(0, "Not checked");
+  resetButton.disabled = true;
+  validateButton.disabled = true;
   uploadButton.disabled = true;
 
-  setStatus(
-    "Editor cleared. Paste your question JSON, then click Validate questions."
+  validatedQuestions = [];
+
+  editor.value = "";
+
+  updateCounts(
+    0,
+    "Not checked"
   );
+
+  setStatus(
+    "Reloading questions from Firestore..."
+  );
+
+  try {
+
+    await loadExisting();
+
+    setStatus(
+      `Reload complete. ${existingQuestionMap.size} questions are now loaded into the editor.`,
+      "success"
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    setStatus(
+      `Could not reload questions: ${error.message}`,
+      "error"
+    );
+
+  } finally {
+
+    validateButton.disabled = !adminAllowed;
+    resetButton.disabled = !adminAllowed;
+
+  }
+
 });
+
+/* ----------------------------------
+   MOBILE NAVIGATION
+---------------------------------- */
 
 const menuButton = $("menu-toggle");
 const nav = $("main-nav");
 
 if (menuButton && nav) {
+
   menuButton.addEventListener("click", () => {
     nav.classList.toggle("open");
   });
+
 }
+
 </script>
 
 </body>
