@@ -24,6 +24,211 @@ const byId = (id) => document.getElementById(id);
 
 
 /* =========================================
+   UNREAD NAVIGATION INDICATORS
+   Read status is stored per signed-in user
+   in this browser (no Firestore schema changes).
+========================================= */
+
+function initUnreadNavigationBadges() {
+  const nav = byId("main-nav");
+  if (!nav || !configured || !db) return;
+
+  // Add the small badge styling once, without changing style.css.
+  if (!document.getElementById("chemvibe-unread-badge-style")) {
+    const style = document.createElement("style");
+    style.id = "chemvibe-unread-badge-style";
+    style.textContent = `
+      #main-nav a { position: relative; }
+      #main-nav .nav-unread-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 17px;
+        height: 17px;
+        margin-left: 6px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #e5484d;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 1;
+        vertical-align: middle;
+      }
+      #main-nav .nav-unread-badge[hidden] { display: none !important; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  const notificationsLink = nav.querySelector('a[href="notifications.html"]');
+  const profileLink = nav.querySelector('a[href="profile.html"]');
+
+  function ensureBadge(link, id, label) {
+    if (!link) return null;
+
+    let badge = link.querySelector(`#${id}`);
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.id = id;
+      badge.className = "nav-unread-badge";
+      badge.hidden = true;
+      badge.setAttribute("aria-label", label);
+      badge.setAttribute("aria-live", "polite");
+      link.appendChild(badge);
+    }
+    return badge;
+  }
+
+  const notificationBadge = ensureBadge(
+    notificationsLink,
+    "nav-notification-unread",
+    "Unread notifications"
+  );
+  const messageBadge = ensureBadge(
+    profileLink,
+    "nav-message-unread",
+    "Unread messages"
+  );
+
+  // On pages without a separate Profile link, the auth link becomes Profile
+  // after sign-in; attach the message badge there as a fallback.
+  const authLink = byId("nav-auth-link");
+  const fallbackMessageBadge = !profileLink
+    ? ensureBadge(authLink, "nav-message-unread-fallback", "Unread messages")
+    : null;
+
+  function readSeenSet(key) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+      return new Set(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveSeenSet(key, values) {
+    try {
+      localStorage.setItem(key, JSON.stringify([...values]));
+    } catch (error) {
+      console.warn("Could not save ChemVibe read status in this browser:", error);
+    }
+  }
+
+  function setBadge(badge, count) {
+    if (!badge) return;
+    badge.textContent = count > 9 ? "9+" : String(count);
+    badge.hidden = count <= 0;
+  }
+
+  let stopListeners = [];
+
+  observeAuth((user) => {
+    stopListeners.forEach((stop) => stop());
+    stopListeners = [];
+
+    setBadge(notificationBadge, 0);
+    setBadge(messageBadge || fallbackMessageBadge, 0);
+
+    if (!user) return;
+
+    const notificationSeenKey = `chemvibe_seen_notifications_${user.uid}`;
+    const messageSeenKey = `chemvibe_seen_messages_${user.uid}`;
+    const notificationSeen = readSeenSet(notificationSeenKey);
+    const messageSeen = readSeenSet(messageSeenKey);
+
+    const isNotificationsPage = Boolean(byId("notifications-list"));
+    const isProfilePage = Boolean(byId("student-messages-list"));
+
+    // Announcements published through the admin Notifications form.
+    const stopNotifications = onSnapshot(
+      query(collection(db, "notifications"), orderBy("createdAt", "desc")),
+      (snapshot) => {
+        const ids = snapshot.docs.map((docSnap) => docSnap.id);
+
+        if (isNotificationsPage) {
+          ids.forEach((id) => notificationSeen.add(id));
+          saveSeenSet(notificationSeenKey, notificationSeen);
+        }
+
+        const unread = ids.filter((id) => !notificationSeen.has(id)).length;
+        setBadge(notificationBadge, unread);
+      },
+      (error) => {
+        console.warn("Unread notification indicator could not update:", error);
+      }
+    );
+    stopListeners.push(stopNotifications);
+
+    // Student's own message threads, direct admin messages, and broadcasts.
+    const messageGroups = [new Map(), new Map(), new Map()];
+
+    function makeMessageReadKey(item) {
+      if (item.senderRole === "admin") {
+        const created = item.createdAt?.seconds || item.createdAt?.toMillis?.() || 0;
+        return `${item.id}:admin:${created}`;
+      }
+
+      const replied = item.repliedAt?.seconds || item.repliedAt?.toMillis?.() || item.reply || "";
+      return `${item.id}:reply:${replied}`;
+    }
+
+    function refreshMessageBadge() {
+      const all = new Map();
+      messageGroups.forEach((group) => {
+        group.forEach((item, id) => all.set(id, item));
+      });
+
+      const unreadItems = [...all.values()].filter((item) => {
+        if (item.senderRole === "admin") return true;
+        return Boolean(item.reply && String(item.reply).trim());
+      });
+
+      if (isProfilePage) {
+        unreadItems.forEach((item) => messageSeen.add(makeMessageReadKey(item)));
+        saveSeenSet(messageSeenKey, messageSeen);
+      }
+
+      const unreadCount = unreadItems.filter(
+        (item) => !messageSeen.has(makeMessageReadKey(item))
+      ).length;
+
+      setBadge(messageBadge || fallbackMessageBadge, unreadCount);
+    }
+
+    const messagesRef = collection(db, "messages");
+    const messageQueries = [
+      query(messagesRef, where("studentUid", "==", user.uid)),
+      query(messagesRef, where("recipientUid", "==", user.uid)),
+      query(messagesRef, where("recipientUid", "==", "ALL"))
+    ];
+
+    messageQueries.forEach((messageQuery, index) => {
+      const stop = onSnapshot(
+        messageQuery,
+        (snapshot) => {
+          messageGroups[index].clear();
+
+          snapshot.docs.forEach((docSnap) => {
+            messageGroups[index].set(docSnap.id, {
+              id: docSnap.id,
+              ...docSnap.data()
+            });
+          });
+
+          refreshMessageBadge();
+        },
+        (error) => {
+          console.warn("Unread message indicator could not update:", error);
+        }
+      );
+
+      stopListeners.push(stop);
+    });
+  });
+}
+
+
+/* =========================================
    MOBILE MENU
 ========================================= */
 
@@ -1364,6 +1569,7 @@ function initDashboard() {
 
 initMenu();
 initAuthNav();
+initUnreadNavigationBadges();
 initLibrary();
 initClasses();
 initBlog();
