@@ -10,7 +10,11 @@ import { db, observeAuth } from "./firebase.js";
 
 const $ = id => document.getElementById(id);
 
-const setup = $("quiz-setup");
+// Find the setup section without requiring a particular wrapper ID.
+const setup =
+  $("quiz-setup") ||
+  $("start-quiz")?.closest("section");
+
 const session = $("quiz-session");
 const results = $("quiz-results");
 
@@ -28,6 +32,7 @@ let quizSettings = {};
 function showStatus(message, type = "") {
   const el = $("quiz-setup-status");
   if (!el) return;
+
   el.textContent = message;
   el.className = `quiz-status ${type}`;
 }
@@ -53,10 +58,13 @@ function validQuestion(q) {
     Number.isInteger(q.correctAnswer) &&
     q.correctAnswer >= 0 &&
     q.correctAnswer < q.options.length &&
-    q.options.every(option => typeof option === "string")
+    q.options.every(option =>
+      typeof option === "string" && option.trim()
+    )
   );
 }
 
+// LOAD QUESTIONS FROM THE CORRECT FIRESTORE COLLECTION.
 async function loadQuestionBank() {
   try {
     const snapshot = await getDocs(
@@ -71,6 +79,7 @@ async function loadQuestionBank() {
       .filter(q => q.active === true && validQuestion(q));
 
     return questionBank;
+
   } catch (error) {
     console.error("Question bank loading failed:", error);
     throw error;
@@ -84,15 +93,25 @@ function getFilteredQuestions() {
   const difficulty = $("quiz-difficulty").value;
 
   return questionBank.filter(q => {
-    if (year !== "all" && Number(q.year) !== Number(year)) {
+
+    if (
+      year !== "all" &&
+      Number(q.year) !== Number(year)
+    ) {
       return false;
     }
 
-    if (topic !== "all" && q.topic !== topic) {
+    if (
+      topic !== "all" &&
+      q.topic !== topic
+    ) {
       return false;
     }
 
-    if (difficulty !== "all" && q.difficulty !== difficulty) {
+    if (
+      difficulty !== "all" &&
+      q.difficulty !== difficulty
+    ) {
       return false;
     }
 
@@ -109,18 +128,22 @@ function getFilteredQuestions() {
 }
 
 function prepareQuestion(question, shuffleOptions) {
-  const options = question.options.map((text, originalIndex) => ({
-    text,
-    originalIndex
-  }));
+  const options = question.options.map(
+    (text, originalIndex) => ({
+      text,
+      originalIndex
+    })
+  );
 
   const preparedOptions = shuffleOptions
     ? shuffleArray(options)
     : options;
 
-  const preparedCorrectAnswer = preparedOptions.findIndex(
-    option => option.originalIndex === question.correctAnswer
-  );
+  const preparedCorrectAnswer =
+    preparedOptions.findIndex(
+      option =>
+        option.originalIndex === question.correctAnswer
+    );
 
   return {
     ...question,
@@ -131,12 +154,16 @@ function prepareQuestion(question, shuffleOptions) {
 
 async function startQuiz() {
   if (!currentUser) {
-    showStatus("Please sign in before starting a quiz.", "error");
+    showStatus(
+      "Please sign in before starting a quiz.",
+      "error"
+    );
     return;
   }
 
   const startButton = $("start-quiz");
   startButton.disabled = true;
+
   showStatus("Loading your chemistry questions...");
 
   try {
@@ -146,14 +173,20 @@ async function startQuiz() {
 
     if (!filtered.length) {
       showStatus(
-        "No questions match those filters yet. Try another year, topic or difficulty.",
+        "No active questions match those filters yet. Try another year, topic or difficulty.",
         "error"
       );
       return;
     }
 
-    const requestedCount = Number($("quiz-count").value);
-    const duration = Number($("quiz-duration").value);
+    const requestedCount = Number(
+      $("quiz-count").value
+    );
+
+    const duration = Number(
+      $("quiz-duration").value
+    );
+
     const shuffle = $("quiz-shuffle").checked;
 
     const randomized = shuffle
@@ -169,7 +202,9 @@ async function startQuiz() {
       prepareQuestion(question, shuffle)
     );
 
-    selectedAnswers = new Array(quizQuestions.length).fill(null);
+    selectedAnswers =
+      new Array(quizQuestions.length).fill(null);
+
     currentIndex = 0;
     quizFinished = false;
     quizStartedAt = Date.now();
@@ -185,7 +220,8 @@ async function startQuiz() {
 
     timeRemaining = duration * 60;
 
-    setup.hidden = true;
+    if (setup) setup.hidden = true;
+
     session.hidden = false;
     results.hidden = true;
 
@@ -196,34 +232,41 @@ async function startQuiz() {
     }
 
     renderQuestion();
+
   } catch (error) {
     console.error(error);
+
     showStatus(
       "Could not load questions. Check your internet connection and Firestore rules.",
       "error"
     );
+
   } finally {
-    startButton.disabled = false;
+    startButton.disabled = !currentUser;
   }
 }
 
 function startTimer() {
   clearInterval(timerInterval);
+
   updateTimerDisplay();
 
   timerInterval = setInterval(() => {
+
     if (quizFinished) {
       clearInterval(timerInterval);
       return;
     }
 
     timeRemaining--;
+
     updateTimerDisplay();
 
     if (timeRemaining <= 0) {
       clearInterval(timerInterval);
       submitQuiz(true);
     }
+
   }, 1000);
 }
 
@@ -244,12 +287,14 @@ function renderQuestion() {
   $("quiz-progress").style.width =
     `${((currentIndex + 1) / quizQuestions.length) * 100}%`;
 
-  $("quiz-question-text").textContent = question.question;
+  $("quiz-question-text").textContent =
+    question.question;
 
   const optionsContainer = $("quiz-options");
   optionsContainer.replaceChildren();
 
   question.preparedOptions.forEach((option, index) => {
+
     const label = document.createElement("label");
     label.className = "quiz-option";
 
@@ -257,7 +302,9 @@ function renderQuestion() {
     radio.type = "radio";
     radio.name = "quiz-answer";
     radio.value = index;
-    radio.checked = selectedAnswers[currentIndex] === index;
+
+    radio.checked =
+      selectedAnswers[currentIndex] === index;
 
     radio.addEventListener("change", () => {
       selectedAnswers[currentIndex] = index;
@@ -269,14 +316,11 @@ function renderQuestion() {
 
     label.append(radio, text);
     optionsContainer.appendChild(label);
+
   });
 
-  $("quiz-question-status").textContent =
-    selectedAnswers[currentIndex] === null
-      ? "Choose your answer."
-      : "Your answer has been saved.";
-
-  $("previous-question").disabled = currentIndex === 0;
+  $("previous-question").disabled =
+    currentIndex === 0;
 
   $("next-question").hidden =
     currentIndex === quizQuestions.length - 1;
@@ -332,66 +376,99 @@ async function submitQuiz(timeExpired = false) {
   quizFinished = true;
   clearInterval(timerInterval);
 
-  const correct = quizQuestions.reduce((total, question, index) => {
-    return total +
-      (selectedAnswers[index] === question.preparedCorrectAnswer ? 1 : 0);
-  }, 0);
+  const correct = quizQuestions.reduce(
+    (total, question, index) => {
+      return total +
+        (
+          selectedAnswers[index] ===
+          question.preparedCorrectAnswer
+            ? 1
+            : 0
+        );
+    },
+    0
+  );
 
   const total = quizQuestions.length;
-  const percentage = Math.round((correct / total) * 100);
+
+  const percentage = Math.round(
+    (correct / total) * 100
+  );
+
   const durationSeconds = Math.max(
     0,
     Math.round((Date.now() - quizStartedAt) / 1000)
   );
 
-  $("quiz-score").textContent = `${correct}/${total}`;
+  $("quiz-score").textContent =
+    `${correct}/${total}`;
+
   $("quiz-result-summary").textContent =
     `You scored ${percentage}%. ${
       timeExpired ? "Your time ran out. " : ""
     }Review the explanations below to improve your understanding.`;
 
-  await renderReview();
+  renderReview();
 
   session.hidden = true;
   results.hidden = false;
 
   try {
-    await addDoc(collection(db, "quizAttempts"), {
-      studentUid: currentUser.uid,
-      studentName: currentUser.displayName || "",
-      studentEmail: currentUser.email || "",
-      filters: quizSettings,
-      totalQuestions: total,
-      correctAnswers: correct,
-      scorePercent: percentage,
-      durationSeconds,
-      answers: quizQuestions.map((question, index) => ({
-        questionId: question.id,
-        question: question.question,
-        selectedAnswer: selectedAnswers[index],
-        correctAnswer: question.preparedCorrectAnswer,
-        isCorrect:
-          selectedAnswers[index] === question.preparedCorrectAnswer
-      })),
-      completedAt: serverTimestamp()
-    });
+    await addDoc(
+      collection(db, "quizAttempts"),
+      {
+        studentUid: currentUser.uid,
+        studentName: currentUser.displayName || "",
+        studentEmail: currentUser.email || "",
+        filters: quizSettings,
+        totalQuestions: total,
+        correctAnswers: correct,
+        scorePercent: percentage,
+        durationSeconds,
+
+        answers: quizQuestions.map(
+          (question, index) => ({
+            questionId: question.id,
+            question: question.question,
+            selectedAnswer: selectedAnswers[index],
+            correctAnswer:
+              question.preparedCorrectAnswer,
+            isCorrect:
+              selectedAnswers[index] ===
+              question.preparedCorrectAnswer
+          })
+        ),
+
+        completedAt: serverTimestamp()
+      }
+    );
+
+    $("quiz-result-summary").textContent +=
+      " Your practice result has been saved.";
+
   } catch (error) {
-    console.error("Could not save quiz attempt:", error);
+    console.error(
+      "Could not save quiz attempt:",
+      error
+    );
+
     $("quiz-result-summary").textContent +=
       " Your result could not be saved. Please check your connection.";
   }
 }
 
-async function renderReview() {
+function renderReview() {
   const review = $("quiz-review");
   review.replaceChildren();
 
   quizQuestions.forEach((question, index) => {
+
     const article = document.createElement("article");
     article.className = "quiz-review-item";
 
     const heading = document.createElement("h3");
-    heading.textContent = `${index + 1}. ${question.question}`;
+    heading.textContent =
+      `${index + 1}. ${question.question}`;
 
     const selected = selectedAnswers[index];
     const correct = question.preparedCorrectAnswer;
@@ -402,28 +479,43 @@ async function renderReview() {
     if (selected === correct) {
       status.textContent = "Correct";
       status.style.color = "#16834b";
+
     } else if (selected === null) {
       status.textContent = "Not answered";
       status.style.color = "#c0392b";
+
     } else {
       status.textContent = "Incorrect";
       status.style.color = "#c0392b";
     }
 
     const answer = document.createElement("p");
+
     answer.textContent =
       `Correct answer: ${question.preparedOptions[correct].text}`;
 
     const explanation = document.createElement("p");
+
     explanation.textContent =
-      question.explanation || "No explanation was provided.";
+      question.explanation ||
+      "No explanation was provided.";
 
-    article.append(heading, status, answer, explanation);
+    article.append(
+      heading,
+      status,
+      answer,
+      explanation
+    );
 
-    if (selected !== null && selected !== correct) {
+    if (
+      selected !== null &&
+      selected !== correct
+    ) {
       const yourAnswer = document.createElement("p");
+
       yourAnswer.textContent =
         `Your answer: ${question.preparedOptions[selected].text}`;
+
       article.appendChild(yourAnswer);
     }
 
@@ -433,6 +525,7 @@ async function renderReview() {
 
 function resetQuiz() {
   clearInterval(timerInterval);
+
   quizFinished = false;
   quizQuestions = [];
   selectedAnswers = [];
@@ -440,16 +533,38 @@ function resetQuiz() {
 
   results.hidden = true;
   session.hidden = true;
-  setup.hidden = false;
 
-  showStatus("Choose your settings and start another practice quiz.");
+  if (setup) setup.hidden = false;
+
+  showStatus(
+    "Choose your settings and start another practice quiz."
+  );
 }
 
-$("start-quiz").addEventListener("click", startQuiz);
-$("previous-question").addEventListener("click", previousQuestion);
-$("next-question").addEventListener("click", nextQuestion);
-$("submit-quiz").addEventListener("click", () => submitQuiz(false));
-$("try-again").addEventListener("click", resetQuiz);
+$("start-quiz").addEventListener(
+  "click",
+  startQuiz
+);
+
+$("previous-question").addEventListener(
+  "click",
+  previousQuestion
+);
+
+$("next-question").addEventListener(
+  "click",
+  nextQuestion
+);
+
+$("submit-quiz").addEventListener(
+  "click",
+  () => submitQuiz(false)
+);
+
+$("try-again").addEventListener(
+  "click",
+  resetQuiz
+);
 
 observeAuth(user => {
   currentUser = user;
@@ -457,8 +572,13 @@ observeAuth(user => {
   $("start-quiz").disabled = !user;
 
   if (!user) {
-    showStatus("Please sign in to access chemistry quizzes.", "error");
+    showStatus(
+      "Please sign in to access chemistry quizzes.",
+      "error"
+    );
   } else {
-    showStatus("Choose your quiz settings and start practising.");
+    showStatus(
+      "Choose your quiz settings and start practising."
+    );
   }
 });
