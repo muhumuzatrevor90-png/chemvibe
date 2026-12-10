@@ -44,7 +44,7 @@
   <section class="uploader-card">
     <h2>Question bank upload</h2>
     <p class="uploader-muted">The starter set contains 50 questions across Years 1–4. You can edit the JSON or replace it with your own questions using the same format.</p>
-    <div class="warning"><strong>Administrator only.</strong> Keep this page linked only as an admin tool. Firestore security rules must restrict quizQuestions writes to your administrator account. These are practice questions, not secure examination material.</div>
+    <div class="warning"><strong>Administrator only.</strong> Keep this page linked only as an admin tool. Firestore security rules must restrict tasks writes to your administrator account. These are practice questions, not secure examination material.</div>
     <div class="uploader-stats">
       <div class="uploader-stat"><strong id="count-total">50</strong><span>Questions in editor</span></div>
       <div class="uploader-stat"><strong id="count-valid">Not checked</strong><span>Validation status</span></div>
@@ -942,7 +942,7 @@ function validateData(raw) {
 }
 
 async function loadExisting() {
-  const snap = await getDocs(collection(db, "quizQuestions"));
+  const snap = await getDocs(collection(db, "tasks"));
   existingQuestionMap = new Map(
     snap.docs
       .filter(d => typeof d.data().question === "string")
@@ -1018,7 +1018,7 @@ uploadButton.addEventListener("click", async () => {
     if (writeCount > 450) throw new Error("This upload contains more than 450 writes. Split it into smaller uploads.");
     const batch = writeBatch(db);
     for (const question of toCreate) {
-      const ref = doc(collection(db, "quizQuestions"));
+      const ref = doc(collection(db, "tasks"));
       batch.set(ref, question);
     }
     for (const question of toUpdate) {
@@ -1054,5 +1054,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (menuButton && nav) menuButton.addEventListener("click", () => nav.classList.toggle("open"));
 });
 </script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

@@ -22,6 +22,75 @@ import {
 
 const byId = (id) => document.getElementById(id);
 
+// Avoid briefly showing protected page content while Firebase restores the session.
+document.documentElement.style.visibility = "hidden";
+
+
+/* =========================================
+   SIGN-IN-FIRST ACCESS GATE
+   Public pages: signin.html and signup.html.
+   All other pages require an authenticated user.
+========================================= */
+
+function getSafeNextPath() {
+  const requested = new URLSearchParams(location.search).get("next");
+  if (!requested) return null;
+
+  try {
+    const target = new URL(requested, location.href);
+    if (target.origin !== location.origin) return null;
+
+    const targetPage = target.pathname.split("/").pop().toLowerCase();
+    if (["signin.html", "signup.html"].includes(targetPage)) return null;
+
+    return `${target.pathname}${target.search}${target.hash}`;
+  } catch {
+    return null;
+  }
+}
+
+function getDefaultDestination(user) {
+  return isAdmin(user) ? "admin.html" : "profile.html";
+}
+
+function initAuthenticationGate() {
+  const currentPage = location.pathname.endsWith("/")
+    ? "index.html"
+    : (location.pathname.split("/").pop().toLowerCase() || "index.html");
+  const isPublicAuthPage = ["signin.html", "signup.html"].includes(currentPage);
+  const nextPath = getSafeNextPath();
+
+  // Keep the intended destination when a visitor switches between sign-in
+  // and account creation.
+  if (isPublicAuthPage && nextPath) {
+    document.querySelectorAll('a[href="signin.html"], a[href="signup.html"]').forEach((link) => {
+      const targetPage = link.getAttribute("href");
+      link.href = `${targetPage}?next=${encodeURIComponent(nextPath)}`;
+    });
+  }
+
+  observeAuth((user) => {
+    if (!user && !isPublicAuthPage) {
+      const requestedPage = `${location.pathname}${location.search}${location.hash}`;
+      location.replace(`signin.html?next=${encodeURIComponent(requestedPage)}`);
+      return;
+    }
+
+    if (user && isPublicAuthPage) {
+      location.replace(nextPath || getDefaultDestination(user));
+      return;
+    }
+
+    // Admin-only pages should not be available to ordinary student accounts.
+    if (user && ["admin.html", "add-questions.html"].includes(currentPage) && !isAdmin(user)) {
+      location.replace("dashboard.html");
+      return;
+    }
+
+    document.documentElement.style.visibility = "";
+  });
+}
+
 
 /* =========================================
    UNREAD NAVIGATION INDICATORS
@@ -698,7 +767,7 @@ function initAuthForms() {
         byId("signin-password").value
       );
 
-      location.href = isAdmin(cred.user) ? "admin.html" : "profile.html";
+      location.href = getSafeNextPath() || getDefaultDestination(cred.user);
 
     } catch (error) {
       console.error(error);
@@ -748,7 +817,7 @@ function initAuthForms() {
         byId("signup-name").value.trim()
       );
 
-      location.href = isAdmin(cred.user) ? "admin.html" : "profile.html";
+      location.href = getSafeNextPath() || getDefaultDestination(cred.user);
 
     } catch (error) {
       console.error(error);
@@ -1062,7 +1131,7 @@ function initProfile() {
   byId("signout-button")?.addEventListener("click", async () => {
     try {
       await signOutCurrentUser();
-      location.href = "index.html";
+      location.href = "signin.html";
     } catch (error) {
       console.error("Sign-out failed:", error);
       alert("Could not sign out. Please try again.");
@@ -1548,7 +1617,7 @@ function initDashboard() {
 
     try {
       await signOutCurrentUser();
-      location.href = "index.html";
+      location.href = "signin.html";
 
     } catch (error) {
       console.error("Dashboard sign-out failed:", error);
@@ -1567,6 +1636,7 @@ function initDashboard() {
    START WEBSITE FEATURES
 ========================================= */
 
+initAuthenticationGate();
 initMenu();
 initAuthNav();
 initUnreadNavigationBadges();
