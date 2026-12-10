@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -75,6 +76,101 @@
       padding: 30px;
     }
 
+    /* QUIZ HISTORY */
+
+    .quiz-history-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .quiz-history-stat {
+      background: #fff;
+      border: 1px solid #e1e8f0;
+      border-radius: 12px;
+      padding: 17px;
+    }
+
+    .quiz-history-stat span {
+      display: block;
+      color: #64748b;
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    .quiz-history-stat strong {
+      display: block;
+      color: #087f72;
+      font-size: 24px;
+    }
+
+    .quiz-history-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .quiz-history-card {
+      background: #fff;
+      border: 1px solid #e1e8f0;
+      border-radius: 13px;
+      padding: 19px;
+    }
+
+    .quiz-history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-history-card h3 {
+      margin: 0 0 7px;
+      font-size: 17px;
+    }
+
+    .quiz-history-date {
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .quiz-history-score {
+      color: #087f72;
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    .quiz-history-details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px 18px;
+      margin-top: 15px;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .quiz-history-details span {
+      display: inline-block;
+    }
+
+    .quiz-history-empty {
+      padding: 25px;
+      text-align: center;
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    #quiz-history-status {
+      color: #64748b;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
     @media (max-width: 600px) {
       .dashboard-stat {
         padding: 17px;
@@ -83,6 +179,10 @@
       .dashboard-actions .button {
         width: 100%;
         text-align: center;
+      }
+
+      .quiz-history-card {
+        padding: 15px;
       }
     }
   </style>
@@ -143,6 +243,7 @@
       </section>
 
       <section class="dashboard-grid">
+
         <article class="dashboard-stat">
           <h3>Study resources</h3>
           <strong id="dashboard-resource-count">—</strong>
@@ -167,13 +268,13 @@
           <p>Test your chemistry knowledge across all four university years.</p>
           <a class="text-link" href="quizzes.html">Start practising →</a>
         </article>
+
         <article class="dashboard-stat">
-  <h3>Question Bank</h3>
-  <p>Add and manage chemistry practice questions.</p>
-  <a class="text-link" href="add-questions.html">
-    Add Questions →
-  </a>
-</article>
+          <h3>Question Bank</h3>
+          <p>Add and manage chemistry practice questions.</p>
+          <a class="text-link" href="add-questions.html">Add Questions →</a>
+        </article>
+
       </section>
 
       <section class="dashboard-section">
@@ -199,6 +300,53 @@
 
         <div class="dashboard-actions">
           <a class="button secondary" href="classes.html">View all classes</a>
+        </div>
+      </section>
+
+      <!-- NEW: STUDENT QUIZ HISTORY -->
+
+      <section class="dashboard-section" id="student-quiz-history">
+        <h2>My Quiz History</h2>
+        <p>
+          Track your previous chemistry practice attempts,
+          review your scores and monitor your improvement.
+        </p>
+
+        <div class="quiz-history-summary">
+
+          <article class="quiz-history-stat">
+            <span>Total attempts</span>
+            <strong id="quiz-history-total">—</strong>
+          </article>
+
+          <article class="quiz-history-stat">
+            <span>Average score</span>
+            <strong id="quiz-history-average">—</strong>
+          </article>
+
+          <article class="quiz-history-stat">
+            <span>Best score</span>
+            <strong id="quiz-history-best">—</strong>
+          </article>
+
+        </div>
+
+        <div
+          class="quiz-history-list"
+          id="quiz-history-list"
+          aria-live="polite"
+        >
+          <div class="quiz-history-empty">
+            Loading your quiz history...
+          </div>
+        </div>
+
+        <p id="quiz-history-status" role="status" aria-live="polite"></p>
+
+        <div class="dashboard-actions">
+          <a class="button primary" href="quizzes.html">
+            Practise another quiz
+          </a>
         </div>
       </section>
 
@@ -236,5 +384,6 @@
   </footer>
 
   <script type="module" src="app.js"></script>
+  <script type="module" src="quiz-history.js"></script>
 </body>
 </html>
