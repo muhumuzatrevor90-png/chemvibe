@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ask chemistry questions and learn together with the ChemVibe student community.">
+  <title>Student Forum — ChemVibe</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .forum-intro { margin-bottom: 24px; }
+    .forum-form { display: grid; gap: 14px; }
+    .forum-form label { display: block; font-weight: 700; margin-bottom: 7px; }
+    .forum-form input, .forum-form select, .forum-form textarea {
+      width: 100%; box-sizing: border-box;
+    }
+    .forum-form textarea { min-height: 125px; resize: vertical; }
+    .forum-post { margin-bottom: 18px; }
+    .forum-post-head { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .forum-post-meta { color:#64748b; font-size:.84rem; margin:7px 0 13px; }
+    .forum-post-body { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; }
+    .forum-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+    .forum-replies { border-top:1px solid #e5edf5; margin-top:18px; padding-top:16px; }
+    .forum-reply { padding:13px 15px; background:#f6f9fc; border-radius:10px; margin:10px 0; }
+    .forum-reply p { white-space:pre-wrap; overflow-wrap:anywhere; margin:7px 0 0; }
+    .forum-status { min-height:22px; margin:8px 0 0; color:#087f72; }
+    .forum-empty { text-align:center; padding:28px; }
+    .forum-filter { max-width:260px; margin-bottom:18px; }
+    .forum-post h2 { margin:10px 0 0; font-size:1.2rem; }
+    .forum-small { color:#64748b; font-size:.82rem; }
+    @media(max-width:600px) {
+      .forum-actions .button { width:100%; text-align:center; }
+      .forum-form .button { width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="logo-mark"><span></span><i></i><b></b></span>
+      ChemVibe
+    </a>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
+    <nav class="nav" id="main-nav">
+      <a href="index.html">Library</a>
+      <a href="blog.html">Blog</a>
+      <a href="classes.html">Live classes</a>
+      <a href="quizzes.html">Quizzes</a>
+      <a class="active" href="forum.html">Discussion Forum</a>
+      <a href="notifications.html">Notifications</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="profile.html">Profile</a>
+      <a href="about.html">About</a>
+      <a href="admin.html" hidden>Admin</a>
+      <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="page-hero compact">
+      <span class="eyebrow">CHEMVIBE COMMUNITY</span>
+      <h1>Student Discussion Forum</h1>
+      <p>Ask chemistry questions, share what you know, and learn together with other university students.</p>
+    </section>
+
+    <section class="panel form-panel forum-intro">
+      <h2>Community guidelines</h2>
+      <p class="muted">Be respectful, stay on topic, explain your reasoning, and never share passwords or private information. Posts and replies are visible to signed-in ChemVibe members.</p>
+    </section>
+
+    <section class="panel form-panel">
+      <span class="tag">START A DISCUSSION</span>
+      <h2>Ask the community</h2>
+      <form id="forum-post-form" class="forum-form">
+        <div>
+          <label for="forum-category">Topic</label>
+          <select id="forum-category" required>
+            <option value="General Chemistry">General Chemistry</option>
+            <option value="Organic Chemistry">Organic Chemistry</option>
+            <option value="Inorganic Chemistry">Inorganic Chemistry</option>
+            <option value="Physical Chemistry">Physical Chemistry</option>
+            <option value="Analytical Chemistry">Analytical Chemistry</option>
+            <option value="Biochemistry">Biochemistry</option>
+            <option value="Laboratory Work">Laboratory Work</option>
+            <option value="Study Advice">Study Advice</option>
+          </select>
+        </div>
+        <div>
+          <label for="forum-title">Question or discussion title</label>
+          <input id="forum-title" type="text" maxlength="120" placeholder="e.g. How do I determine the order of a reaction?" required>
+        </div>
+        <div>
+          <label for="forum-body">Explain your question or contribution</label>
+          <textarea id="forum-body" maxlength="4000" placeholder="Add enough detail so other students can understand and help..." required></textarea>
+        </div>
+        <button class="button primary" id="forum-post-submit" type="submit">Publish discussion</button>
+        <p class="forum-status" id="forum-post-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <h2>Recent discussions</h2>
+          <p class="muted">Join a conversation or help another student.</p>
+        </div>
+      </div>
+      <div class="forum-filter">
+        <label for="forum-filter">Filter by topic</label>
+        <select id="forum-filter">
+          <option value="all">All topics</option>
+          <option>General Chemistry</option>
+          <option>Organic Chemistry</option>
+          <option>Inorganic Chemistry</option>
+          <option>Physical Chemistry</option>
+          <option>Analytical Chemistry</option>
+          <option>Biochemistry</option>
+          <option>Laboratory Work</option>
+          <option>Study Advice</option>
+        </select>
+      </div>
+      <p class="muted" id="forum-load-status" role="status">Loading discussions…</p>
+      <div id="forum-posts-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">Learn together. Ask questions. Share chemistry knowledge.</footer>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="forum.js"></script>
+</body>
+</html>
