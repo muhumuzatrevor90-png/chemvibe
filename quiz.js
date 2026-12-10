@@ -59,7 +59,9 @@ function validQuestion(q) {
 
 async function loadQuestionBank() {
   try {
-    const snapshot = await getDocs(collection(db, "tasks"));
+    const snapshot = await getDocs(
+      collection(db, "quizQuestions")
+    );
 
     questionBank = snapshot.docs
       .map(document => ({
@@ -216,7 +218,6 @@ function startTimer() {
     }
 
     timeRemaining--;
-
     updateTimerDisplay();
 
     if (timeRemaining <= 0) {
