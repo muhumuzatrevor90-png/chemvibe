@@ -4,8 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Join chemistry discussions with other ChemVibe students.">
+  <meta name="description" content="Discuss chemistry, ask questions and learn with fellow ChemVibe students.">
   <title>Discussion Forum — ChemVibe</title>
+
   <link rel="stylesheet" href="style.css">
 
   <style>
@@ -14,16 +15,12 @@
       margin: 35px auto;
     }
 
-    .forum-hero {
-      margin-bottom: 28px;
-    }
-
     .forum-panel {
-      background: var(--card, #fff);
-      border-radius: 14px;
       padding: 24px;
       margin-bottom: 24px;
+      border-radius: 14px;
       border: 1px solid rgba(128,128,128,.2);
+      background: var(--card, #fff);
     }
 
     .forum-form {
@@ -48,7 +45,7 @@
     }
 
     .forum-post {
-      padding: 18px 0;
+      padding: 20px 0;
       border-bottom: 1px solid rgba(128,128,128,.25);
     }
 
@@ -56,38 +53,36 @@
       border-bottom: none;
     }
 
-    .forum-post h3 {
-      margin-bottom: 8px;
-    }
-
-    .forum-meta {
-      font-size: .88rem;
-      opacity: .7;
-      margin-bottom: 12px;
-    }
-
-    .forum-reply {
-      margin-top: 14px;
-      padding: 14px;
-      border-left: 3px solid #888;
-      background: rgba(128,128,128,.08);
-      border-radius: 6px;
-    }
-
-    .forum-reply textarea {
-      width: 100%;
-      min-height: 65px;
-      padding: 10px;
-      box-sizing: border-box;
-      margin-bottom: 8px;
-    }
-
+    .forum-post-head,
     .forum-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
-      margin-top: 12px;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .forum-post-meta,
+    .forum-small {
+      font-size: .88rem;
+      opacity: .7;
+    }
+
+    .forum-post-body {
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+
+    .forum-replies {
+      margin-top: 18px;
+    }
+
+    .forum-reply {
+      padding: 14px;
+      margin: 12px 0;
+      border-left: 3px solid #888;
+      background: rgba(128,128,128,.08);
+      border-radius: 6px;
     }
 
     .forum-filter {
@@ -96,19 +91,18 @@
       border-radius: 8px;
     }
 
-    .forum-message {
-      padding: 12px;
-      margin: 12px 0;
-      border-radius: 8px;
-      background: rgba(128,128,128,.1);
+    .forum-status {
+      font-size: .9rem;
     }
 
-    .forum-button {
-      cursor: pointer;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 17px;
-      font: inherit;
+    .forum-empty {
+      padding: 20px 0;
+      opacity: .75;
+    }
+
+    .forum-form button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
     }
   </style>
 </head>
@@ -133,7 +127,7 @@
 
 <main class="forum-container">
 
-  <section class="forum-hero">
+  <section class="page-hero">
     <h1>Student Discussion Forum</h1>
     <p>
       Connect with fellow chemistry students, ask questions,
@@ -143,19 +137,19 @@
 
   <section class="forum-panel">
     <h2>Start a discussion</h2>
-    <p>Share a chemistry question, idea or topic for discussion.</p>
+    <p>Share a chemistry question, idea or topic.</p>
 
-    <form id="forumForm" class="forum-form">
+    <form id="forum-post-form" class="forum-form">
 
       <input
         type="text"
-        id="forumTitle"
-        placeholder="Discussion title"
+        id="forum-title"
+        placeholder="Enter discussion title"
         maxlength="120"
         required
       >
 
-      <select id="forumCategory" required>
+      <select id="forum-category" required>
         <option value="">Choose a category</option>
         <option value="Organic Chemistry">Organic Chemistry</option>
         <option value="Inorganic Chemistry">Inorganic Chemistry</option>
@@ -166,26 +160,42 @@
       </select>
 
       <textarea
-        id="forumBody"
+        id="forum-body"
         placeholder="Write your discussion here..."
         maxlength="4000"
         required
       ></textarea>
 
-      <button type="submit" class="forum-button">
+      <button
+        type="submit"
+        id="forum-post-submit"
+        class="button primary"
+        disabled
+      >
         Publish Discussion
       </button>
 
-    </form>
+      <p
+        id="forum-post-status"
+        class="forum-status"
+        role="status"
+        aria-live="polite"
+      ></p>
 
-    <div id="forumStatus" class="forum-message" hidden></div>
+    </form>
   </section>
 
   <section class="forum-panel">
-    <div class="forum-actions">
-      <h2>Recent Discussions</h2>
 
-      <select id="forumFilter" class="forum-filter">
+    <div class="forum-actions">
+      <div>
+        <h2>Recent Discussions</h2>
+        <p id="forum-load-status" class="forum-small">
+          Waiting for your sign-in...
+        </p>
+      </div>
+
+      <select id="forum-filter" class="forum-filter">
         <option value="all">All categories</option>
         <option value="Organic Chemistry">Organic Chemistry</option>
         <option value="Inorganic Chemistry">Inorganic Chemistry</option>
@@ -196,9 +206,10 @@
       </select>
     </div>
 
-    <div id="forumPosts">
-      <p>Loading discussions...</p>
+    <div id="forum-posts-list">
+      <p class="muted">Loading discussions...</p>
     </div>
+
   </section>
 
 </main>
