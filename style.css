@@ -1060,3 +1060,52 @@ button {
     width: 100%;
   }
 }
+/* ChemVibe Footer Styling */
+.footer {
+  background: #0b2545;
+  color: #dbeafe;
+  border-top: 3px solid #16b8c5;
+  padding: 35px 5vw;
+}
+
+.footer-links h3 {
+  color: #ffffff;
+}
+
+.footer-links nav a,
+.footer-credits a {
+  color: #35d6e5;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer-links nav a:hover,
+.footer-credits a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.footer-credits {
+  color: #dbeafe;
+}
+
+.footer-credits strong {
+  color: #ffffff;
+}
+
+.footer-credits p:last-child {
+  color: #9fb5cc;
+  font-size: 0.8rem;
+  margin-top: 15px;
+}
+
+@media (max-width: 680px) {
+  .footer-content {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .footer-credits {
+    text-align: left;
+  }
+}
