@@ -6,7 +6,10 @@
 <meta name="description" content="ChemVibe administrator bulk question uploader">
 <title>Bulk Question Uploader — ChemVibe</title>
 <link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="chemvibe-logo.png">
 <style>
+.brand-logo{display:block;width:190px;height:64px;object-fit:contain}
+@media(max-width:600px){.brand-logo{width:155px;height:54px}}
 .uploader-wrap{max-width:1050px;margin:32px auto;padding:0 18px}
 .uploader-card{background:#fff;border:1px solid #e1e8f0;border-radius:16px;padding:24px;margin:20px 0;box-shadow:0 8px 24px rgba(20,40,70,.05)}
 .uploader-card h1,.uploader-card h2{color:#172b4d}
@@ -24,7 +27,9 @@
 </head>
 <body>
 <header class="site-header">
-  <a class="brand" href="index.html"><span class="logo-mark"><span></span><i></i><b></b></span>ChemVibe</a>
+  <a class="brand" href="index.html" aria-label="ChemVibe Home">
+    <img src="chemvibe-logo.png" alt="ChemVibe" class="brand-logo">
+  </a>
   <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
   <nav class="nav" id="main-nav">
     <a href="index.html">Library</a><a href="blog.html">Blog</a>
@@ -90,12 +95,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "general",
     "difficulty": "easy",
-    "options": [
-      "4",
-      "6",
-      "8",
-      "12"
-    ],
+    "options": ["4", "6", "8", "12"],
     "correctAnswer": 1,
     "explanation": "The atomic number equals the number of protons. Carbon has six protons.",
     "active": true
@@ -106,12 +106,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "physical",
     "difficulty": "easy",
-    "options": [
-      "16 g/mol",
-      "18 g/mol",
-      "20 g/mol",
-      "22 g/mol"
-    ],
+    "options": ["16 g/mol", "18 g/mol", "20 g/mol", "22 g/mol"],
     "correctAnswer": 1,
     "explanation": "Water contains two hydrogen atoms and one oxygen atom: about 2(1) + 16 = 18 g/mol.",
     "active": true
@@ -122,12 +117,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "general",
     "difficulty": "easy",
-    "options": [
-      "0",
-      "5",
-      "7",
-      "14"
-    ],
+    "options": ["0", "5", "7", "14"],
     "correctAnswer": 2,
     "explanation": "At 25 °C, a neutral aqueous solution has pH 7.",
     "active": true
@@ -154,12 +144,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "inorganic",
     "difficulty": "easy",
-    "options": [
-      "+1",
-      "−1",
-      "+2",
-      "−2"
-    ],
+    "options": ["+1", "−1", "+2", "−2"],
     "correctAnswer": 3,
     "explanation": "Oxygen usually has oxidation number −2 in compounds such as water.",
     "active": true
@@ -170,12 +155,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "physical",
     "difficulty": "easy",
-    "options": [
-      "PV = nRT",
-      "P = nVRT",
-      "PV = RT/n",
-      "PVT = nR"
-    ],
+    "options": ["PV = nRT", "P = nVRT", "PV = RT/n", "PVT = nR"],
     "correctAnswer": 0,
     "explanation": "The ideal gas law relates pressure, volume, amount, and absolute temperature: PV = nRT.",
     "active": true
@@ -250,12 +230,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "general",
     "difficulty": "easy",
-    "options": [
-      "Proton",
-      "Neutron",
-      "Electron",
-      "Alpha particle"
-    ],
+    "options": ["Proton", "Neutron", "Electron", "Alpha particle"],
     "correctAnswer": 2,
     "explanation": "Electrons carry a negative elementary charge.",
     "active": true
@@ -282,12 +257,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "physical",
     "difficulty": "medium",
-    "options": [
-      "0.5 mol",
-      "1 mol",
-      "2 mol",
-      "18 mol"
-    ],
+    "options": ["0.5 mol", "1 mol", "2 mol", "18 mol"],
     "correctAnswer": 2,
     "explanation": "Amount in moles = mass / molar mass = 36 / 18 = 2 mol.",
     "active": true
@@ -298,12 +268,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "organic",
     "difficulty": "easy",
-    "options": [
-      "−COOH",
-      "−OH",
-      "−CHO",
-      "−NH₂"
-    ],
+    "options": ["−COOH", "−OH", "−CHO", "−NH₂"],
     "correctAnswer": 1,
     "explanation": "Alcohols contain a hydroxyl group, −OH, attached to a saturated carbon atom.",
     "active": true
@@ -314,12 +279,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "organic",
     "difficulty": "easy",
-    "options": [
-      "Methanol",
-      "Ethanol",
-      "Propanol",
-      "Ethanal"
-    ],
+    "options": ["Methanol", "Ethanol", "Propanol", "Ethanal"],
     "correctAnswer": 1,
     "explanation": "CH₃CH₂OH has a two-carbon chain and an alcohol group, so it is ethanol.",
     "active": true
@@ -330,12 +290,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "analytical",
     "difficulty": "medium",
-    "options": [
-      "Titration",
-      "Chromatography",
-      "Calorimetry",
-      "Gravimetry"
-    ],
+    "options": ["Titration", "Chromatography", "Calorimetry", "Gravimetry"],
     "correctAnswer": 1,
     "explanation": "Chromatography separates substances through their differing interactions with stationary and mobile phases.",
     "active": true
@@ -346,12 +301,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "organic",
     "difficulty": "medium",
-    "options": [
-      "CH₃OH",
-      "CH₃COO⁻",
-      "CH₃COOH₂⁺",
-      "CH₄"
-    ],
+    "options": ["CH₃OH", "CH₃COO⁻", "CH₃COOH₂⁺", "CH₄"],
     "correctAnswer": 1,
     "explanation": "Loss of H⁺ from CH₃COOH produces the ethanoate ion, CH₃COO⁻.",
     "active": true
@@ -362,12 +312,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "physical",
     "difficulty": "medium",
-    "options": [
-      "mol L⁻¹ s⁻¹",
-      "s⁻¹",
-      "L mol⁻¹ s⁻¹",
-      "mol² L⁻² s⁻¹"
-    ],
+    "options": ["mol L⁻¹ s⁻¹", "s⁻¹", "L mol⁻¹ s⁻¹", "mol² L⁻² s⁻¹"],
     "correctAnswer": 1,
     "explanation": "The first-order rate equation has k with units of inverse time, commonly s⁻¹.",
     "active": true
@@ -410,12 +355,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "inorganic",
     "difficulty": "medium",
-    "options": [
-      "+2",
-      "+4",
-      "+6",
-      "+7"
-    ],
+    "options": ["+2", "+4", "+6", "+7"],
     "correctAnswer": 3,
     "explanation": "Potassium is +1 and oxygen totals −8, so manganese must be +7 for a neutral compound.",
     "active": true
@@ -474,12 +414,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "analytical",
     "difficulty": "medium",
-    "options": [
-      "1",
-      "2",
-      "3",
-      "11"
-    ],
+    "options": ["1", "2", "3", "11"],
     "correctAnswer": 2,
     "explanation": "[H⁺] = 10⁻³ mol L⁻¹, so pH = −log₁₀(10⁻³) = 3.",
     "active": true
@@ -490,12 +425,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "physical",
     "difficulty": "hard",
-    "options": [
-      "Boyle's law",
-      "Graham's law",
-      "Charles's law",
-      "Raoult's law"
-    ],
+    "options": ["Boyle's law", "Graham's law", "Charles's law", "Raoult's law"],
     "correctAnswer": 1,
     "explanation": "Graham's law states that gas diffusion rates are inversely proportional to the square root of molar mass.",
     "active": true
@@ -506,12 +436,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "organic",
     "difficulty": "medium",
-    "options": [
-      "SN2",
-      "SN1",
-      "E2 only",
-      "Free-radical substitution"
-    ],
+    "options": ["SN2", "SN1", "E2 only", "Free-radical substitution"],
     "correctAnswer": 1,
     "explanation": "Tertiary carbocations are relatively stabilised, favouring an SN1 pathway in polar protic solvents.",
     "active": true
@@ -522,12 +447,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "organic",
     "difficulty": "medium",
-    "options": [
-      "Propan-1-ol",
-      "Propan-2-ol",
-      "Propanal",
-      "Propanoic acid"
-    ],
+    "options": ["Propan-1-ol", "Propan-2-ol", "Propanal", "Propanoic acid"],
     "correctAnswer": 1,
     "explanation": "Markovnikov addition places OH on the more substituted carbon, producing propan-2-ol.",
     "active": true
@@ -682,12 +602,7 @@ const STARTER_QUESTIONS = [
     "curriculum": "both",
     "topic": "organic",
     "difficulty": "hard",
-    "options": [
-      "PCC",
-      "Sodium chloride",
-      "Aqueous ammonia",
-      "Sodium bicarbonate"
-    ],
+    "options": ["PCC", "Sodium chloride", "Aqueous ammonia", "Sodium bicarbonate"],
     "correctAnswer": 0,
     "explanation": "Pyridinium chlorochromate (PCC) can oxidise primary alcohols to aldehydes under anhydrous conditions.",
     "active": true
@@ -885,6 +800,7 @@ const STARTER_QUESTIONS = [
     "active": true
   }
 ];
+
 const $ = id => document.getElementById(id);
 const editor = $("question-json");
 const statusEl = $("uploader-status");
@@ -901,31 +817,77 @@ function setStatus(message, type="") {
   statusEl.textContent = message;
   statusEl.className = "uploader-status " + type;
 }
+
 function normalizeQuestion(value) {
   return String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
 }
+
 function validateData(raw) {
   if (!Array.isArray(raw)) throw new Error("The JSON must be an array of question objects.");
   if (raw.length === 0) throw new Error("The question list is empty.");
-  const allowedTopics = new Set(["general","physical","organic","inorganic","analytical","instrumental","biochemistry","environmental","research"]);
+
+  const allowedTopics = new Set([
+    "general","physical","organic","inorganic","analytical",
+    "instrumental","biochemistry","environmental","research"
+  ]);
+
   const allowedDifficulties = new Set(["easy","medium","hard"]);
   const allowedCurricula = new Set(["both","uganda","international"]);
   const seen = new Set();
+
   const cleaned = raw.map((q, index) => {
     const n = index + 1;
-    if (!q || typeof q !== "object" || Array.isArray(q)) throw new Error(`Question ${n}: expected an object.`);
-    if (typeof q.question !== "string" || !q.question.trim()) throw new Error(`Question ${n}: question text is missing.`);
-    if (![1,2,3,4].includes(Number(q.year))) throw new Error(`Question ${n}: year must be 1, 2, 3 or 4.`);
-    if (!allowedCurricula.has(q.curriculum)) throw new Error(`Question ${n}: curriculum must be both, uganda or international.`);
-    if (!allowedTopics.has(q.topic)) throw new Error(`Question ${n}: invalid topic "${q.topic}".`);
-    if (!allowedDifficulties.has(q.difficulty)) throw new Error(`Question ${n}: difficulty must be easy, medium or hard.`);
-    if (!Array.isArray(q.options) || q.options.length < 2 || q.options.some(x => typeof x !== "string" || !x.trim())) throw new Error(`Question ${n}: provide at least two non-empty string options.`);
-    if (!Number.isInteger(q.correctAnswer) || q.correctAnswer < 0 || q.correctAnswer >= q.options.length) throw new Error(`Question ${n}: correctAnswer must be an integer from 0 to ${q.options.length - 1}.`);
-    if (typeof q.explanation !== "string" || !q.explanation.trim()) throw new Error(`Question ${n}: add an explanation.`);
-    if (typeof q.active !== "boolean") throw new Error(`Question ${n}: active must be true or false.`);
+
+    if (!q || typeof q !== "object" || Array.isArray(q)) {
+      throw new Error(`Question ${n}: expected an object.`);
+    }
+
+    if (typeof q.question !== "string" || !q.question.trim()) {
+      throw new Error(`Question ${n}: question text is missing.`);
+    }
+
+    if (![1,2,3,4].includes(Number(q.year))) {
+      throw new Error(`Question ${n}: year must be 1, 2, 3 or 4.`);
+    }
+
+    if (!allowedCurricula.has(q.curriculum)) {
+      throw new Error(`Question ${n}: curriculum must be both, uganda or international.`);
+    }
+
+    if (!allowedTopics.has(q.topic)) {
+      throw new Error(`Question ${n}: invalid topic "${q.topic}".`);
+    }
+
+    if (!allowedDifficulties.has(q.difficulty)) {
+      throw new Error(`Question ${n}: difficulty must be easy, medium or hard.`);
+    }
+
+    if (!Array.isArray(q.options) || q.options.length < 2 ||
+        q.options.some(x => typeof x !== "string" || !x.trim())) {
+      throw new Error(`Question ${n}: provide at least two non-empty string options.`);
+    }
+
+    if (!Number.isInteger(q.correctAnswer) ||
+        q.correctAnswer < 0 || q.correctAnswer >= q.options.length) {
+      throw new Error(`Question ${n}: correctAnswer must be an integer from 0 to ${q.options.length - 1}.`);
+    }
+
+    if (typeof q.explanation !== "string" || !q.explanation.trim()) {
+      throw new Error(`Question ${n}: add an explanation.`);
+    }
+
+    if (typeof q.active !== "boolean") {
+      throw new Error(`Question ${n}: active must be true or false.`);
+    }
+
     const key = normalizeQuestion(q.question);
-    if (seen.has(key)) throw new Error(`Question ${n}: duplicate question text in this upload.`);
+
+    if (seen.has(key)) {
+      throw new Error(`Question ${n}: duplicate question text in this upload.`);
+    }
+
     seen.add(key);
+
     return {
       question: q.question.trim(),
       year: Number(q.year),
@@ -938,16 +900,19 @@ function validateData(raw) {
       active: q.active
     };
   });
+
   return cleaned;
 }
 
 async function loadExisting() {
   const snap = await getDocs(collection(db, "tasks"));
+
   existingQuestionMap = new Map(
     snap.docs
       .filter(d => typeof d.data().question === "string")
       .map(d => [normalizeQuestion(d.data().question), d])
   );
+
   $("count-existing").textContent = existingQuestionMap.size;
 }
 
@@ -959,20 +924,24 @@ function updateCounts(total, valid) {
 observeAuth(async user => {
   currentUser = user;
   adminAllowed = Boolean(user && isAdmin(user));
+
   if (!user) {
     validateButton.disabled = true;
     uploadButton.disabled = true;
     setStatus("Please sign in with the ChemVibe administrator account to use this page.", "error");
     return;
   }
+
   if (!adminAllowed) {
     validateButton.disabled = true;
     uploadButton.disabled = true;
     setStatus("Access denied. This page is restricted to the ChemVibe administrator.", "error");
     return;
   }
+
   validateButton.disabled = false;
   setStatus("Administrator verified. Loading existing question records...");
+
   try {
     await loadExisting();
     setStatus("Administrator verified. Validate the questions before uploading.", "success");
@@ -984,14 +953,24 @@ observeAuth(async user => {
 
 validateButton.addEventListener("click", () => {
   if (!adminAllowed) return;
+
   try {
     const parsed = JSON.parse(editor.value);
     validatedQuestions = validateData(parsed);
-    const newCount = validatedQuestions.filter(q => !existingQuestionMap.has(normalizeQuestion(q.question))).length;
+
+    const newCount = validatedQuestions.filter(
+      q => !existingQuestionMap.has(normalizeQuestion(q.question))
+    ).length;
+
     const updateCount = validatedQuestions.length - newCount;
+
     updateCounts(validatedQuestions.length, "Passed");
     uploadButton.disabled = false;
-    setStatus(`Validation passed: ${validatedQuestions.length} questions are correctly formatted. ${newCount} are new; ${updateCount} matching existing records will be updated so incorrect or missing options can be repaired.`, "success");
+
+    setStatus(
+      `Validation passed: ${validatedQuestions.length} questions are correctly formatted. ${newCount} are new; ${updateCount} matching existing records will be updated so incorrect or missing options can be repaired.`,
+      "success"
+    );
   } catch (error) {
     validatedQuestions = [];
     updateCounts("—", "Failed");
@@ -1002,32 +981,54 @@ validateButton.addEventListener("click", () => {
 
 uploadButton.addEventListener("click", async () => {
   if (!adminAllowed || !currentUser || !validatedQuestions.length) return;
+
   uploadButton.disabled = true;
   validateButton.disabled = true;
   setStatus("Checking for duplicates and uploading questions...");
+
   try {
     await loadExisting();
-    const toCreate = validatedQuestions.filter(q => !existingQuestionMap.has(normalizeQuestion(q.question)));
-    const toUpdate = validatedQuestions.filter(q => existingQuestionMap.has(normalizeQuestion(q.question)));
+
+    const toCreate = validatedQuestions.filter(
+      q => !existingQuestionMap.has(normalizeQuestion(q.question))
+    );
+
+    const toUpdate = validatedQuestions.filter(
+      q => existingQuestionMap.has(normalizeQuestion(q.question))
+    );
+
     const writeCount = toCreate.length + toUpdate.length;
+
     if (!writeCount) {
       setStatus("Nothing to upload.", "success");
       return;
     }
+
     // Firestore batches support up to 500 writes; this uploader caps each run at 450.
-    if (writeCount > 450) throw new Error("This upload contains more than 450 writes. Split it into smaller uploads.");
+    if (writeCount > 450) {
+      throw new Error("This upload contains more than 450 writes. Split it into smaller uploads.");
+    }
+
     const batch = writeBatch(db);
+
     for (const question of toCreate) {
       const ref = doc(collection(db, "tasks"));
       batch.set(ref, question);
     }
+
     for (const question of toUpdate) {
       const existingDoc = existingQuestionMap.get(normalizeQuestion(question.question));
       batch.set(existingDoc.ref, question);
     }
+
     await batch.commit();
     await loadExisting();
-    setStatus(`Success! ${toCreate.length} new questions added and ${toUpdate.length} matching existing records updated. This also repairs missing or mismatched fields in those records. Refresh quizzes.html to use the updated question bank.`, "success");
+
+    setStatus(
+      `Success! ${toCreate.length} new questions added and ${toUpdate.length} matching existing records updated. This also repairs missing or mismatched fields in those records. Refresh quizzes.html to use the updated question bank.`,
+      "success"
+    );
+
     updateCounts(validatedQuestions.length, "Uploaded");
     validatedQuestions = [];
   } catch (error) {
@@ -1041,6 +1042,7 @@ uploadButton.addEventListener("click", async () => {
 
 $("reset-button").addEventListener("click", () => {
   if (!adminAllowed) return;
+
   editor.value = JSON.stringify(STARTER_QUESTIONS, null, 2);
   validatedQuestions = [];
   updateCounts(STARTER_QUESTIONS.length, "Not checked");
@@ -1051,9 +1053,13 @@ $("reset-button").addEventListener("click", () => {
 document.addEventListener("DOMContentLoaded", () => {
   const menuButton = $("menu-toggle");
   const nav = $("main-nav");
-  if (menuButton && nav) menuButton.addEventListener("click", () => nav.classList.toggle("open"));
+
+  if (menuButton && nav) {
+    menuButton.addEventListener("click", () => nav.classList.toggle("open"));
+  }
 });
 </script>
+
 <script type="module" src="app.js"></script>
 </body>
 </html>
