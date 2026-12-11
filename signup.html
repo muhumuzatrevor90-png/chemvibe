@@ -1,11 +1,28 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Create account — ChemVibe</title>
+
+  <link rel="icon" type="image/png" href="chemvibe-logo.png">
   <link rel="stylesheet" href="style.css">
+
   <style>
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      display: block;
+      width: 190px;
+      height: 64px;
+      object-fit: contain;
+    }
+
     .auth-layout { min-height: calc(100vh - 80px); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 60px; padding: 55px 7%; max-width: 1250px; margin: 0 auto; }
     .auth-intro { display: flex; flex-direction: column; justify-content: space-between; align-self: stretch; padding: 20px 0; }
     .auth-intro > div { margin: auto 0; padding: 45px 0; }
@@ -23,7 +40,13 @@
     .auth-card .status { min-height: 20px; margin: 12px 0; line-height: 1.5; }
     .auth-foot { text-align: center; margin-top: 20px; }
     .back-link { display: block; text-align: center; margin-top: 17px; }
+
     @media (max-width: 800px) {
+      .brand-logo {
+        width: 155px;
+        height: 54px;
+      }
+
       .auth-layout { grid-template-columns: 1fr; gap: 25px; padding: 35px 20px; }
       .auth-intro { text-align: center; align-items: center; }
       .auth-intro > div { padding: 30px 0 15px; }
@@ -32,6 +55,7 @@
       .auth-intro small { margin-top: 10px; }
       .auth-card { max-width: 520px; padding: 28px 22px; }
     }
+
     @media (max-width: 420px) {
       .auth-layout { padding: 25px 14px; }
       .auth-card { padding: 24px 17px; }
@@ -39,43 +63,129 @@
     }
   </style>
 </head>
+
 <body class="auth-page">
+
   <main class="auth-layout">
+
     <section class="auth-intro">
-      <a class="brand brand-light" href="signin.html">
-        <span class="logo-mark" aria-hidden="true"><span></span><i></i><b></b></span>
-        ChemVibe
+
+      <a class="brand brand-light" href="signin.html" aria-label="ChemVibe Home">
+        <img
+          class="brand-logo"
+          src="chemvibe-logo.png"
+          alt="ChemVibe — Learn Chemistry. Build Confidence."
+        >
       </a>
+
       <div>
         <span class="eyebrow">YOUR CHEMISTRY STUDY SPACE</span>
+
         <h1>Start your<br><span>ChemVibe era.</span></h1>
-        <p>Create your account to access chemistry study resources, learning updates, live classes and your personal student space.</p>
+
+        <p>
+          Create your account to access chemistry study resources,
+          learning updates, live classes and your personal student space.
+        </p>
       </div>
+
       <small>Independent student project</small>
+
     </section>
+
     <section class="auth-side">
+
       <form class="auth-card" id="signup-form">
+
         <h2>Create account</h2>
-        <p class="muted">Join ChemVibe and make your study experience yours.</p>
-        <label class="field-label" for="signup-name">Display name
-          <input class="field" id="signup-name" name="name" type="text" maxlength="60" autocomplete="name" required placeholder="Enter your name">
+
+        <p class="muted">
+          Join ChemVibe and make your study experience yours.
+        </p>
+
+        <label class="field-label" for="signup-name">
+          Display name
+          <input
+            class="field"
+            id="signup-name"
+            name="name"
+            type="text"
+            maxlength="60"
+            autocomplete="name"
+            required
+            placeholder="Enter your name"
+          >
         </label>
-        <label class="field-label" for="signup-email">Email address
-          <input class="field" id="signup-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+
+        <label class="field-label" for="signup-email">
+          Email address
+          <input
+            class="field"
+            id="signup-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            placeholder="you@example.com"
+          >
         </label>
-        <label class="field-label" for="signup-password">Password
-          <input class="field" id="signup-password" name="password" type="password" minlength="6" autocomplete="new-password" required placeholder="At least 6 characters">
+
+        <label class="field-label" for="signup-password">
+          Password
+          <input
+            class="field"
+            id="signup-password"
+            name="password"
+            type="password"
+            minlength="6"
+            autocomplete="new-password"
+            required
+            placeholder="At least 6 characters"
+          >
         </label>
-        <label class="field-label" for="signup-confirm">Confirm password
-          <input class="field" id="signup-confirm" name="confirm-password" type="password" minlength="6" autocomplete="new-password" required placeholder="Enter your password again">
+
+        <label class="field-label" for="signup-confirm">
+          Confirm password
+          <input
+            class="field"
+            id="signup-confirm"
+            name="confirm-password"
+            type="password"
+            minlength="6"
+            autocomplete="new-password"
+            required
+            placeholder="Enter your password again"
+          >
         </label>
-        <button class="button primary full" id="signup-submit" type="submit">Create account</button>
-        <p class="status" id="signup-status" role="status" aria-live="polite"></p>
-        <p class="auth-foot">Already registered? <a href="signin.html">Sign in</a></p>
+
+        <button
+          class="button primary full"
+          id="signup-submit"
+          type="submit"
+        >
+          Create account
+        </button>
+
+        <p
+          class="status"
+          id="signup-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+        <p class="auth-foot">
+          Already registered? <a href="signin.html">Sign in</a>
+        </p>
+
         <a class="back-link" href="signin.html">← Back to sign in</a>
+
       </form>
+
     </section>
+
   </main>
+
   <script type="module" src="app.js"></script>
+
 </body>
 </html>
