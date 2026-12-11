@@ -1,4 +1,3 @@
-
 import {
   collection,
   getDocs,
@@ -12,6 +11,7 @@ import { db, observeAuth } from "./firebase.js";
 // CHEMVIBE QUIZ ENGINE
 // Question bank: quizQuestions
 // Results collection: quizAttempts
+// Automatic question-based timing
 // --------------------------------------------------
 
 const $ = (id) => document.getElementById(id);
@@ -34,11 +34,33 @@ let userAnswers = {};
 let currentQuestionIndex = 0;
 let timerInterval = null;
 let remainingSeconds = 0;
+let allocatedTimeSeconds = 0;
 let quizStartedAt = null;
 
 let quizFinished = false;
+let timeExpired = false;
 let isLoadingQuestions = false;
 let questionLoadPromise = null;
+
+// --------------------------------------------------
+// AUTOMATIC TIMING SETTINGS
+// --------------------------------------------------
+
+// Base time allocated to each question.
+const DIFFICULTY_TIME = {
+  easy: 45,
+  medium: 75,
+  hard: 120
+};
+
+// Academic year adjustment.
+// Earlier years receive slightly more time.
+const YEAR_TIME_FACTOR = {
+  1: 1.15,
+  2: 1.10,
+  3: 1.05,
+  4: 1.00
+};
 
 // --------------------------------------------------
 // GENERAL HELPERS
@@ -51,6 +73,16 @@ function showStatus(message, type = "info") {
 
   status.textContent = message;
   status.dataset.type = type;
+
+  status.classList.remove("error", "success");
+
+  if (type === "error") {
+    status.classList.add("error");
+  }
+
+  if (type === "success") {
+    status.classList.add("success");
+  }
 }
 
 function shuffleArray(items) {
@@ -73,6 +105,23 @@ function getSelectedValue(id) {
   return $(id)?.value || "";
 }
 
+function formatDurationLabel(seconds) {
+  const totalSeconds = Math.max(0, Math.ceil(seconds));
+
+  const minutes = Math.floor(totalSeconds / 60);
+  const remaining = totalSeconds % 60;
+
+  if (minutes === 0) {
+    return `${remaining} seconds`;
+  }
+
+  if (remaining === 0) {
+    return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+  }
+
+  return `${minutes} min ${remaining} sec`;
+}
+
 function updateButtonStates() {
   if (previousButton) {
     previousButton.disabled =
@@ -83,6 +132,136 @@ function updateButtonStates() {
     nextButton.disabled =
       currentQuestionIndex >= quizQuestions.length - 1;
   }
+}
+
+// --------------------------------------------------
+// AUTOMATIC QUESTION TIME CALCULATION
+// --------------------------------------------------
+
+function estimateQuestionSeconds(question) {
+  const difficulty = normaliseText(
+    question.difficulty || "medium"
+  );
+
+  let seconds = DIFFICULTY_TIME[difficulty] || 75;
+
+  // Adjust according to the question's academic year.
+  const year = Number(question.year);
+
+  seconds *= YEAR_TIME_FACTOR[year] || 1;
+
+  const questionText = String(question.question || "");
+
+  // Identify questions likely to require calculations.
+  const calculationKeywords =
+    /\b(calculate|determine|compute|molar|concentration|volume|mass|moles|enthalpy|entropy|equilibrium|oxidation state|pH|rate constant|energy|percentage|yield|titration|kinetics|standard deviation|mean|molecular weight|molarity)\b/i;
+
+  if (calculationKeywords.test(questionText)) {
+    seconds += 25;
+  }
+
+  // Longer question statements may require more reading time.
+  if (questionText.length > 180) {
+    seconds += 10;
+  }
+
+  // Additional numerical information can indicate calculations.
+  const numbers = questionText.match(/\d+(?:\.\d+)?/g) || [];
+
+  if (numbers.length >= 3) {
+    seconds += 15;
+  }
+
+  // Detect common mathematical and chemical notation.
+  if (/[=±√∑∫^₀₁₂₃₄₅₆₇₈₉]/.test(questionText)) {
+    seconds += 10;
+  }
+
+  // Optional advanced timing metadata.
+  const estimatedSteps = Number(question.estimatedSteps);
+
+  if (
+    Number.isFinite(estimatedSteps) &&
+    estimatedSteps > 1
+  ) {
+    seconds += Math.min(estimatedSteps - 1, 5) * 15;
+  }
+
+  const timeWeight = Number(question.timeWeight);
+
+  if (
+    Number.isFinite(timeWeight) &&
+    timeWeight >= 0.75 &&
+    timeWeight <= 2
+  ) {
+    seconds *= timeWeight;
+  }
+
+  // Minimum 30 seconds and maximum 5 minutes per question.
+  return Math.min(
+    300,
+    Math.max(30, Math.ceil(seconds))
+  );
+}
+
+// Add the time for every selected question.
+// There is no overall 60-minute limit.
+function calculateQuizDuration(questions) {
+  return questions.reduce(
+    (total, question) => {
+      return total + estimateQuestionSeconds(question);
+    },
+    0
+  );
+}
+
+// --------------------------------------------------
+// SETUP TIME PREVIEW
+// --------------------------------------------------
+
+function updateTimeEstimate() {
+  const estimateElement = $("quiz-time-estimate");
+
+  if (!estimateElement) return;
+
+  const count = Number(getSelectedValue("quiz-count")) || 10;
+
+  const difficulty = getSelectedValue("quiz-difficulty");
+
+  const year = getSelectedValue("quiz-year");
+
+  let baseTime;
+
+  if (difficulty === "all") {
+    baseTime = (
+      DIFFICULTY_TIME.easy +
+      DIFFICULTY_TIME.medium +
+      DIFFICULTY_TIME.hard
+    ) / 3;
+  } else {
+    baseTime = DIFFICULTY_TIME[difficulty] || 75;
+  }
+
+  let yearFactor;
+
+  if (year === "all") {
+    yearFactor = (
+      YEAR_TIME_FACTOR[1] +
+      YEAR_TIME_FACTOR[2] +
+      YEAR_TIME_FACTOR[3] +
+      YEAR_TIME_FACTOR[4]
+    ) / 4;
+  } else {
+    yearFactor = YEAR_TIME_FACTOR[Number(year)] || 1;
+  }
+
+  // This is only an estimate before the questions are loaded.
+  const estimatedSeconds = Math.ceil(
+    count * baseTime * yearFactor * 1.15
+  );
+
+  estimateElement.textContent =
+    `Approximately ${formatDurationLabel(estimatedSeconds)} for ${count} questions. Final time will depend on the actual questions selected.`;
 }
 
 // --------------------------------------------------
@@ -211,6 +390,8 @@ async function loadQuestionBank() {
         `${questionBank.length} chemistry questions are available. Choose your quiz settings.`,
         "success"
       );
+
+      updateTimeEstimate();
 
       return true;
 
@@ -358,15 +539,16 @@ async function startQuiz() {
     userAnswers = {};
     currentQuestionIndex = 0;
     quizFinished = false;
+    timeExpired = false;
 
     quizStartedAt = Date.now();
 
-    const durationMinutes = Math.max(
-      0,
-      Number(getSelectedValue("quiz-duration")) || 0
+    // Calculate the final time from the actual selected questions.
+    allocatedTimeSeconds = calculateQuizDuration(
+      quizQuestions
     );
 
-    remainingSeconds = durationMinutes * 60;
+    remainingSeconds = allocatedTimeSeconds;
 
     if (setup) setup.hidden = true;
     if (session) session.hidden = false;
@@ -377,15 +559,8 @@ async function startQuiz() {
     renderQuestion();
     updateProgress();
 
-    if (durationMinutes > 0) {
-      startTimer();
-    } else {
-      const timer = $("quiz-timer");
-
-      if (timer) {
-        timer.textContent = "Untimed practice";
-      }
-    }
+    // Every quiz now has an automatically calculated timer.
+    startTimer();
 
     showStatus(
       "Your quiz has started.",
@@ -557,6 +732,7 @@ function startTimer() {
 
     if (remainingSeconds <= 0) {
       remainingSeconds = 0;
+      timeExpired = true;
 
       clearInterval(timerInterval);
 
@@ -706,9 +882,13 @@ function displayResults(score) {
       `${score.percentage}%`;
   }
 
+  const answeredCount = quizQuestions.filter(
+    question => userAnswers[question.id] !== undefined
+  ).length;
+
   if (summary) {
     summary.textContent =
-      `You answered ${score.correctAnswers} out of ${score.total} questions correctly.`;
+      `You answered ${answeredCount} out of ${score.total} questions. You got ${score.correctAnswers} correct (${score.percentage}%).`;
   }
 
   if (!reviewContainer) return;
@@ -765,6 +945,10 @@ async function saveAttempt(score, durationSeconds) {
     throw new Error("No signed-in user.");
   }
 
+  const answeredQuestions = quizQuestions.filter(
+    question => userAnswers[question.id] !== undefined
+  ).length;
+
   const attempt = {
     studentUid: currentUser.uid,
 
@@ -787,11 +971,20 @@ async function saveAttempt(score, durationSeconds) {
 
     totalQuestions: score.total,
 
+    answeredQuestions,
+
+    unansweredQuestions:
+      score.total - answeredQuestions,
+
     correctAnswers: score.correctAnswers,
 
     scorePercent: score.percentage,
 
     durationSeconds,
+
+    allocatedTimeSeconds,
+
+    timeExpired,
 
     answers: quizQuestions.map(question => ({
       questionId: question.id,
@@ -824,8 +1017,10 @@ function resetQuiz() {
 
   currentQuestionIndex = 0;
   remainingSeconds = 0;
+  allocatedTimeSeconds = 0;
   quizStartedAt = null;
   quizFinished = false;
+  timeExpired = false;
 
   if (results) results.hidden = true;
   if (session) session.hidden = true;
@@ -844,6 +1039,8 @@ function resetQuiz() {
   if (currentUser && startButton) {
     startButton.disabled = false;
   }
+
+  updateTimeEstimate();
 
   showStatus(
     "Choose your settings and start another practice quiz.",
@@ -920,3 +1117,15 @@ if (tryAgainButton) {
     resetQuiz
   );
 }
+
+// Update the estimated time whenever these settings change.
+["quiz-year", "quiz-difficulty", "quiz-count"].forEach(id => {
+  const field = $(id);
+
+  if (field) {
+    field.addEventListener("change", updateTimeEstimate);
+  }
+});
+
+// Show an estimate when the page first loads.
+updateTimeEstimate();
