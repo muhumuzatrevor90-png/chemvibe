@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -49,7 +50,7 @@
   <section class="uploader-card">
     <h2>Question bank upload</h2>
     <p class="uploader-muted">The starter set contains 50 questions across Years 1–4. You can edit the JSON or replace it with your own questions using the same format.</p>
-    <div class="warning"><strong>Administrator only.</strong> Keep this page linked only as an admin tool. Firestore security rules must restrict tasks writes to your administrator account. These are practice questions, not secure examination material.</div>
+    <div class="warning"><strong>Administrator only.</strong> Keep this page linked only as an admin tool. Firestore security rules must restrict tasks reads and writes to your administrator account. These are practice questions, not secure examination material.</div>
     <div class="uploader-stats">
       <div class="uploader-stat"><strong id="count-total">50</strong><span>Questions in editor</span></div>
       <div class="uploader-stat"><strong id="count-valid">Not checked</strong><span>Validation status</span></div>
@@ -58,9 +59,9 @@
     <label for="question-json"><strong>Questions JSON</strong></label>
     <textarea id="question-json" spellcheck="false"></textarea>
     <div class="uploader-actions">
-      <button class="button secondary" id="validate-button" type="button">Validate questions</button>
+      <button class="button secondary" id="validate-button" type="button" disabled>Validate questions</button>
       <button class="button primary" id="upload-button" type="button" disabled>Upload valid questions</button>
-      <button class="button secondary" id="reset-button" type="button">Restore starter 50</button>
+      <button class="button secondary" id="reset-button" type="button" disabled>Restore starter 50</button>
     </div>
     <p id="uploader-status" class="uploader-status" role="status" aria-live="polite">Checking administrator access...</p>
   </section>
@@ -85,8 +86,18 @@
 <footer class="footer">ChemVibe administrator tools. Sign out when finished on a shared device.</footer>
 
 <script type="module">
-import { collection, getDocs, writeBatch, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { db, observeAuth, isAdmin, signOutCurrentUser } from "./firebase.js";
+import {
+  collection,
+  getDocs,
+  writeBatch,
+  doc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+  db,
+  observeAuth,
+  isAdmin
+} from "./firebase.js";
 
 const STARTER_QUESTIONS = [
   {
@@ -806,14 +817,17 @@ const editor = $("question-json");
 const statusEl = $("uploader-status");
 const validateButton = $("validate-button");
 const uploadButton = $("upload-button");
+const resetButton = $("reset-button");
+
 let currentUser = null;
 let adminAllowed = false;
+let bankLoaded = false;
 let validatedQuestions = [];
 let existingQuestionMap = new Map();
 
 editor.value = JSON.stringify(STARTER_QUESTIONS, null, 2);
 
-function setStatus(message, type="") {
+function setStatus(message, type = "") {
   statusEl.textContent = message;
   statusEl.className = "uploader-status " + type;
 }
@@ -823,19 +837,24 @@ function normalizeQuestion(value) {
 }
 
 function validateData(raw) {
-  if (!Array.isArray(raw)) throw new Error("The JSON must be an array of question objects.");
-  if (raw.length === 0) throw new Error("The question list is empty.");
+  if (!Array.isArray(raw)) {
+    throw new Error("The JSON must be an array of question objects.");
+  }
+
+  if (raw.length === 0) {
+    throw new Error("The question list is empty.");
+  }
 
   const allowedTopics = new Set([
-    "general","physical","organic","inorganic","analytical",
-    "instrumental","biochemistry","environmental","research"
+    "general", "physical", "organic", "inorganic", "analytical",
+    "instrumental", "biochemistry", "environmental", "research"
   ]);
 
-  const allowedDifficulties = new Set(["easy","medium","hard"]);
-  const allowedCurricula = new Set(["both","uganda","international"]);
+  const allowedDifficulties = new Set(["easy", "medium", "hard"]);
+  const allowedCurricula = new Set(["both", "uganda", "international"]);
   const seen = new Set();
 
-  const cleaned = raw.map((q, index) => {
+  return raw.map((q, index) => {
     const n = index + 1;
 
     if (!q || typeof q !== "object" || Array.isArray(q)) {
@@ -846,7 +865,7 @@ function validateData(raw) {
       throw new Error(`Question ${n}: question text is missing.`);
     }
 
-    if (![1,2,3,4].includes(Number(q.year))) {
+    if (![1, 2, 3, 4].includes(Number(q.year))) {
       throw new Error(`Question ${n}: year must be 1, 2, 3 or 4.`);
     }
 
@@ -900,11 +919,10 @@ function validateData(raw) {
       active: q.active
     };
   });
-
-  return cleaned;
 }
 
 async function loadExisting() {
+  // Read from the same collection used by the uploader and quiz bank.
   const snap = await getDocs(collection(db, "tasks"));
 
   existingQuestionMap = new Map(
@@ -914,6 +932,7 @@ async function loadExisting() {
   );
 
   $("count-existing").textContent = existingQuestionMap.size;
+  bankLoaded = true;
 }
 
 function updateCounts(total, valid) {
@@ -921,41 +940,60 @@ function updateCounts(total, valid) {
   $("count-valid").textContent = valid;
 }
 
+function setControls(enabled) {
+  validateButton.disabled = !enabled;
+  resetButton.disabled = !enabled;
+  uploadButton.disabled = true;
+}
+
 observeAuth(async user => {
   currentUser = user;
   adminAllowed = Boolean(user && isAdmin(user));
+  bankLoaded = false;
+  validatedQuestions = [];
+  existingQuestionMap.clear();
+
+  setControls(false);
 
   if (!user) {
-    validateButton.disabled = true;
-    uploadButton.disabled = true;
     setStatus("Please sign in with the ChemVibe administrator account to use this page.", "error");
     return;
   }
 
   if (!adminAllowed) {
-    validateButton.disabled = true;
-    uploadButton.disabled = true;
     setStatus("Access denied. This page is restricted to the ChemVibe administrator.", "error");
     return;
   }
 
-  validateButton.disabled = false;
   setStatus("Administrator verified. Loading existing question records...");
 
   try {
     await loadExisting();
+    setControls(true);
     setStatus("Administrator verified. Validate the questions before uploading.", "success");
   } catch (error) {
-    console.error(error);
-    setStatus("Could not read the question bank. Check Firestore rules and your connection.", "error");
+    console.error("Question bank read failed:", error);
+    setStatus(
+      `Could not read the question bank: ${error.message}. Check that Firestore rules allow your administrator to read the tasks collection.`,
+      "error"
+    );
   }
 });
 
 validateButton.addEventListener("click", () => {
-  if (!adminAllowed) return;
+  if (!adminAllowed || !bankLoaded) return;
 
   try {
-    const parsed = JSON.parse(editor.value);
+    let parsed;
+
+    try {
+      parsed = JSON.parse(editor.value);
+    } catch (jsonError) {
+      throw new Error(
+        `Invalid JSON: ${jsonError.message}. Remove comments such as // ======= because JSON does not support comments.`
+      );
+    }
+
     validatedQuestions = validateData(parsed);
 
     const newCount = validatedQuestions.filter(
@@ -968,7 +1006,7 @@ validateButton.addEventListener("click", () => {
     uploadButton.disabled = false;
 
     setStatus(
-      `Validation passed: ${validatedQuestions.length} questions are correctly formatted. ${newCount} are new; ${updateCount} matching existing records will be updated so incorrect or missing options can be repaired.`,
+      `Validation passed: ${validatedQuestions.length} questions are correctly formatted. ${newCount} are new; ${updateCount} matching existing records will be updated.`,
       "success"
     );
   } catch (error) {
@@ -980,10 +1018,14 @@ validateButton.addEventListener("click", () => {
 });
 
 uploadButton.addEventListener("click", async () => {
-  if (!adminAllowed || !currentUser || !validatedQuestions.length) return;
+  if (!adminAllowed || !currentUser || !bankLoaded || !validatedQuestions.length) {
+    return;
+  }
 
   uploadButton.disabled = true;
   validateButton.disabled = true;
+  resetButton.disabled = true;
+
   setStatus("Checking for duplicates and uploading questions...");
 
   try {
@@ -999,12 +1041,11 @@ uploadButton.addEventListener("click", async () => {
 
     const writeCount = toCreate.length + toUpdate.length;
 
-    if (!writeCount) {
+    if (writeCount === 0) {
       setStatus("Nothing to upload.", "success");
       return;
     }
 
-    // Firestore batches support up to 500 writes; this uploader caps each run at 450.
     if (writeCount > 450) {
       throw new Error("This upload contains more than 450 writes. Split it into smaller uploads.");
     }
@@ -1025,7 +1066,7 @@ uploadButton.addEventListener("click", async () => {
     await loadExisting();
 
     setStatus(
-      `Success! ${toCreate.length} new questions added and ${toUpdate.length} matching existing records updated. This also repairs missing or mismatched fields in those records. Refresh quizzes.html to use the updated question bank.`,
+      `Success! ${toCreate.length} new questions added and ${toUpdate.length} matching existing records updated. Refresh quizzes.html to use the updated question bank.`,
       "success"
     );
 
@@ -1033,31 +1074,38 @@ uploadButton.addEventListener("click", async () => {
     validatedQuestions = [];
   } catch (error) {
     console.error("Bulk upload failed:", error);
-    setStatus(`Upload failed: ${error.message || "Unknown error"}. Check your Firestore rules and connection.`, "error");
+
+    setStatus(
+      `Upload failed: ${error.message || "Unknown error"}. Check that your administrator account has permission to read and write the tasks collection.`,
+      "error"
+    );
   } finally {
-    validateButton.disabled = !adminAllowed;
+    validateButton.disabled = !adminAllowed || !bankLoaded;
+    resetButton.disabled = !adminAllowed || !bankLoaded;
     uploadButton.disabled = true;
   }
 });
 
-$("reset-button").addEventListener("click", () => {
-  if (!adminAllowed) return;
+resetButton.addEventListener("click", () => {
+  if (!adminAllowed || !bankLoaded) return;
 
   editor.value = JSON.stringify(STARTER_QUESTIONS, null, 2);
   validatedQuestions = [];
+
   updateCounts(STARTER_QUESTIONS.length, "Not checked");
   uploadButton.disabled = true;
-  setStatus("Starter 50 restored in the editor. Click Validate questions before uploading.");
+
+  setStatus("Starter questions restored in the editor. Click Validate questions before uploading.");
 });
 
-document.addEventListener("DOMContentLoaded", () => {
-  const menuButton = $("menu-toggle");
-  const nav = $("main-nav");
+const menuButton = $("menu-toggle");
+const nav = $("main-nav");
 
-  if (menuButton && nav) {
-    menuButton.addEventListener("click", () => nav.classList.toggle("open"));
-  }
-});
+if (menuButton && nav) {
+  menuButton.addEventListener("click", () => {
+    nav.classList.toggle("open");
+  });
+}
 </script>
 
 <script type="module" src="app.js"></script>
