@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -29,6 +30,89 @@
         height: 54px;
       }
     }
+
+    /* CHEMVIBE ANNOUNCEMENT MARQUEE */
+    .chemvibe-marquee {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 46px;
+      overflow: hidden;
+      background: #102b46;
+      color: #ffffff;
+      border-bottom: 2px solid #1b9aaa;
+    }
+
+    .marquee-label {
+      flex-shrink: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      background: #1b9aaa;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      z-index: 2;
+    }
+
+    .marquee-track {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .marquee-content {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      animation: chemvibe-scroll 40s linear infinite;
+    }
+
+    .marquee-content span {
+      flex-shrink: 0;
+      padding: 0 30px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .chemvibe-marquee:hover .marquee-content {
+      animation-play-state: paused;
+    }
+
+    @keyframes chemvibe-scroll {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .chemvibe-marquee {
+        height: 42px;
+      }
+
+      .marquee-label {
+        padding: 0 10px;
+        font-size: 9px;
+      }
+
+      .marquee-content span {
+        padding: 0 18px;
+        font-size: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-content {
+        animation: none;
+      }
+    }
   </style>
 </head>
 
@@ -58,6 +142,27 @@
       <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
     </nav>
   </header>
+
+  <!-- CHEMVIBE ANNOUNCEMENT MARQUEE -->
+  <div class="chemvibe-marquee" role="region" aria-label="ChemVibe announcements">
+    <span class="marquee-label">CHEMVIBE NEWS</span>
+
+    <div class="marquee-track">
+      <div class="marquee-content">
+        <span>🧪 Welcome to ChemVibe — Learn Chemistry. Build Confidence.</span>
+        <span>📚 Explore study resources and chemistry notes.</span>
+        <span>⚡ Practise quizzes and improve your chemistry skills.</span>
+        <span>💬 Connect and share knowledge in the Discussion Forum.</span>
+        <span>🎓 Stay focused. Keep learning. Keep growing!</span>
+
+        <span aria-hidden="true">🧪 Welcome to ChemVibe — Learn Chemistry. Build Confidence.</span>
+        <span aria-hidden="true">📚 Explore study resources and chemistry notes.</span>
+        <span aria-hidden="true">⚡ Practise quizzes and improve your chemistry skills.</span>
+        <span aria-hidden="true">💬 Connect and share knowledge in the Discussion Forum.</span>
+        <span aria-hidden="true">🎓 Stay focused. Keep learning. Keep growing!</span>
+      </div>
+    </div>
+  </div>
 
   <main class="container">
     <section class="page-hero compact">
