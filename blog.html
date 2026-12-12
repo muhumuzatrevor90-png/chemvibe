@@ -7,7 +7,269 @@
   <title>Chemistry Blog — ChemVibe</title>
 
   <link rel="icon" type="image/png" href="chemvibe-logo.png">
+  <link rel="stylesheet" href="style.css"a
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read chemistry explainers and study tips on ChemVibe.">
+  <title>Chemistry Blog — ChemVibe</title>
+
+  <link rel="icon" type="image/png" href="chemvibe-logo.png">
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      display: block;
+      width: 190px;
+      height: 64px;
+      object-fit: contain;
+    }
+
+    @media (max-width: 600px) {
+      .brand-logo {
+        width: 155px;
+        height: 54px;
+      }
+    }
+
+    /* CHEMVIBE ANNOUNCEMENT MARQUEE */
+    .chemvibe-marquee {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 46px;
+      overflow: hidden;
+      background: #102b46;
+      color: #ffffff;
+      border-bottom: 2px solid #1b9aaa;
+    }
+
+    .marquee-label {
+      flex-shrink: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      background: #1b9aaa;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      z-index: 2;
+    }
+
+    .marquee-track {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .marquee-content {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      animation: chemvibe-scroll 40s linear infinite;
+    }
+
+    .marquee-content span {
+      flex-shrink: 0;
+      padding: 0 30px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .chemvibe-marquee:hover .marquee-content {
+      animation-play-state: paused;
+    }
+
+    @keyframes chemvibe-scroll {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .chemvibe-marquee {
+        height: 42px;
+      }
+
+      .marquee-label {
+        padding: 0 10px;
+        font-size: 9px;
+      }
+
+      .marquee-content span {
+        padding: 0 18px;
+        font-size: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-content {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="ChemVibe Home">
+      <img
+        class="brand-logo"
+        src="chemvibe-logo.png"
+        alt="ChemVibe — Learn Chemistry. Build Confidence."
+      >
+    </a>
+
+    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
+
+    <nav class="nav" id="main-nav">
+      <a href="index.html">Library</a>
+      <a class="active" href="blog.html">Blog</a>
+      <a href="classes.html">Live classes</a>
+      <a href="quizzes.html">Quizzes</a>
+      <a href="notifications.html">Notifications</a>
+      <a href="profile.html">Profile</a>
+      <a href="about.html">About</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="forum.html">Discussion Forum</a>
+      <a href="admin.html">Admin</a>
+      <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
+    </nav>
+  </header>
+
+  <!-- CHEMVIBE ANNOUNCEMENT MARQUEE -->
+  <div class="chemvibe-marquee" role="region" aria-label="ChemVibe announcements">
+    <span class="marquee-label">CHEMVIBE NEWS</span>
+
+    <div class="marquee-track">
+      <div class="marquee-content">
+        <span>🧪 Welcome to ChemVibe — Learn Chemistry. Build Confidence.</span>
+        <span>📚 Explore study resources and chemistry notes.</span>
+        <span>⚡ Practise quizzes and improve your chemistry skills.</span>
+        <span>💬 Connect and share knowledge in the Discussion Forum.</span>
+        <span>🎓 Stay focused. Keep learning. Keep growing!</span>
+
+        <span aria-hidden="true">🧪 Welcome to ChemVibe — Learn Chemistry. Build Confidence.</span>
+        <span aria-hidden="true">📚 Explore study resources and chemistry notes.</span>
+        <span aria-hidden="true">⚡ Practise quizzes and improve your chemistry skills.</span>
+        <span aria-hidden="true">💬 Connect and share knowledge in the Discussion Forum.</span>
+        <span aria-hidden="true">🎓 Stay focused. Keep learning. Keep growing!</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <section class="page-hero">
+      <span class="eyebrow">CHEMVIBE BLOG</span>
+      <h1>Chemistry concepts,<br><span>made clearer.</span></h1>
+      <p>Starter explainers for common chemistry topics. Adapt these to your course and add your own articles.</p>
+    </section>
+
+    <section class="panel search-panel">
+      <label class="search-box">
+        <span>⌕</span>
+        <input id="blog-search" type="search" placeholder="Search concepts">
+      </label>
+    </section>
+
+    <section class="section">
+      <div class="card-grid" id="blog-list">
+
+        <article class="card blog-card" data-search="atomic structure protons neutrons electrons">
+          <span class="tag">FOUNDATIONS</span>
+          <h2>Atomic structure</h2>
+          <p>Atoms contain a nucleus of protons and neutrons, with electrons occupying regions around it. Proton number identifies the element; neutron number can vary between isotopes.</p>
+        </article>
+
+        <article class="card blog-card" data-search="periodic trends atomic radius ionization energy">
+          <span class="tag">INORGANIC</span>
+          <h2>Periodic trends</h2>
+          <p>Across a period, effective nuclear charge generally increases. Down a group, additional occupied shells affect atomic size and shielding. Use these ideas to explain trends rather than memorizing arrows alone.</p>
+        </article>
+
+        <article class="card blog-card" data-search="mole stoichiometry balanced equations calculations">
+          <span class="tag">PHYSICAL</span>
+          <h2>The mole and stoichiometry</h2>
+          <p>Balance the equation, convert known quantities to moles, use the coefficients as mole ratios, then convert to the requested units. Check your units and identify limiting reactants when needed.</p>
+        </article>
+
+        <article class="card blog-card" data-search="organic chemistry functional groups alcohol carbonyl">
+          <span class="tag">ORGANIC</span>
+          <h2>Functional groups</h2>
+          <p>Functional groups are recurring atom arrangements that influence a molecule’s properties and reactions. Learn to recognize groups such as hydroxyl, carbonyl, and carboxyl.</p>
+        </article>
+
+        <article class="card blog-card" data-search="chemical bonding ionic covalent electrons">
+          <span class="tag">BONDING</span>
+          <h2>Ionic and covalent bonding</h2>
+          <p>Ionic models describe attraction between charged ions; covalent models describe shared electron pairs. Many bonds have mixed character, so treat these as useful models.</p>
+        </article>
+
+        <article class="card blog-card" data-search="redox oxidation reduction electron transfer">
+          <span class="tag">INORGANIC</span>
+          <h2>Redox basics</h2>
+          <p>Oxidation is electron loss and reduction is electron gain. Oxidation-state changes provide a bookkeeping method for identifying what is oxidized and reduced.</p>
+        </article>
+
+      </div>
+
+      <div class="empty-state" id="blog-empty" hidden>
+        No matching articles.
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+
+      <div class="footer-links">
+        <h3>Quick Links</h3>
+        <nav>
+          <a href="index.html#library">Library</a>
+          <a href="blog.html">Blog</a>
+          <a href="classes.html">Live Classes</a>
+          <a href="quizzes.html">Quizzes</a>
+          <a href="notifications.html">Notifications</a>
+          <a href="forum.html">Discussion Forum</a>
+          <a href="about.html">About</a>
+          <a href="dashboard.html">Dashboard</a>
+        </nav>
+      </div>
+
+      <div class="footer-credits">
+        <p><strong>Website Creator &amp; Founder:</strong><br>
+          Muhumuza Trevor Mbabazi
+        </p>
+
+        <p><strong>Content Creator:</strong><br>
+          Dr. Ruth Mbabazi
+        </p>
+
+        <p>© 2026 ChemVibe. All rights reserved.</p>
+      </div>
+
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
+>
 
   <style>
     .brand {
