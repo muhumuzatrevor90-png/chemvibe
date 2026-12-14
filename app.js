@@ -7,7 +7,9 @@ import {
   query,
   where,
   onSnapshot,
-  serverTimestamp
+  serverTimestamp,
+  doc,
+  updateDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import {
@@ -21,280 +23,6 @@ import {
 } from "./firebase.js";
 
 const byId = (id) => document.getElementById(id);
-
-// Avoid briefly showing protected page content while Firebase restores the session.
-document.documentElement.style.visibility = "hidden";
-
-
-/* =========================================
-   SIGN-IN-FIRST ACCESS GATE
-   Public pages: signin.html and signup.html.
-   All other pages require an authenticated user.
-========================================= */
-
-function getSafeNextPath() {
-  const requested = new URLSearchParams(location.search).get("next");
-  if (!requested) return null;
-
-  try {
-    const target = new URL(requested, location.href);
-    if (target.origin !== location.origin) return null;
-
-    const targetPage = target.pathname.split("/").pop().toLowerCase();
-    if (["signin.html", "signup.html"].includes(targetPage)) return null;
-
-    return `${target.pathname}${target.search}${target.hash}`;
-  } catch {
-    return null;
-  }
-}
-
-function getDefaultDestination(user) {
-  return isAdmin(user) ? "admin.html" : "profile.html";
-}
-
-function initAuthenticationGate() {
-  const currentPage = location.pathname.endsWith("/")
-    ? "index.html"
-    : (location.pathname.split("/").pop().toLowerCase() || "index.html");
-  const isPublicAuthPage = ["signin.html", "signup.html"].includes(currentPage);
-  const nextPath = getSafeNextPath();
-
-  // Keep the intended destination when a visitor switches between sign-in
-  // and account creation.
-  if (isPublicAuthPage && nextPath) {
-    document.querySelectorAll('a[href="signin.html"], a[href="signup.html"]').forEach((link) => {
-      const targetPage = link.getAttribute("href");
-      link.href = `${targetPage}?next=${encodeURIComponent(nextPath)}`;
-    });
-  }
-
-  observeAuth((user) => {
-    if (!user && !isPublicAuthPage) {
-      const requestedPage = `${location.pathname}${location.search}${location.hash}`;
-      location.replace(`signin.html?next=${encodeURIComponent(requestedPage)}`);
-      return;
-    }
-
-    if (user && isPublicAuthPage) {
-      location.replace(nextPath || getDefaultDestination(user));
-      return;
-    }
-
-    // Admin-only pages should not be available to ordinary student accounts.
-    if (user && ["admin.html", "add-questions.html"].includes(currentPage) && !isAdmin(user)) {
-      location.replace("dashboard.html");
-      return;
-    }
-
-    document.documentElement.style.visibility = "";
-  });
-}
-
-
-/* =========================================
-   UNREAD NAVIGATION INDICATORS
-   Read status is stored per signed-in user
-   in this browser (no Firestore schema changes).
-========================================= */
-
-function initUnreadNavigationBadges() {
-  const nav = byId("main-nav");
-  if (!nav || !configured || !db) return;
-
-  // Add the small badge styling once, without changing style.css.
-  if (!document.getElementById("chemvibe-unread-badge-style")) {
-    const style = document.createElement("style");
-    style.id = "chemvibe-unread-badge-style";
-    style.textContent = `
-      #main-nav a { position: relative; }
-      #main-nav .nav-unread-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 17px;
-        height: 17px;
-        margin-left: 6px;
-        padding: 0 5px;
-        border-radius: 999px;
-        background: #e5484d;
-        color: #fff;
-        font-size: 10px;
-        font-weight: 800;
-        line-height: 1;
-        vertical-align: middle;
-      }
-      #main-nav .nav-unread-badge[hidden] { display: none !important; }
-    `;
-    document.head.appendChild(style);
-  }
-
-  const notificationsLink = nav.querySelector('a[href="notifications.html"]');
-  const profileLink = nav.querySelector('a[href="profile.html"]');
-
-  function ensureBadge(link, id, label) {
-    if (!link) return null;
-
-    let badge = link.querySelector(`#${id}`);
-    if (!badge) {
-      badge = document.createElement("span");
-      badge.id = id;
-      badge.className = "nav-unread-badge";
-      badge.hidden = true;
-      badge.setAttribute("aria-label", label);
-      badge.setAttribute("aria-live", "polite");
-      link.appendChild(badge);
-    }
-    return badge;
-  }
-
-  const notificationBadge = ensureBadge(
-    notificationsLink,
-    "nav-notification-unread",
-    "Unread notifications"
-  );
-  const messageBadge = ensureBadge(
-    profileLink,
-    "nav-message-unread",
-    "Unread messages"
-  );
-
-  // On pages without a separate Profile link, the auth link becomes Profile
-  // after sign-in; attach the message badge there as a fallback.
-  const authLink = byId("nav-auth-link");
-  const fallbackMessageBadge = !profileLink
-    ? ensureBadge(authLink, "nav-message-unread-fallback", "Unread messages")
-    : null;
-
-  function readSeenSet(key) {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(key) || "[]");
-      return new Set(Array.isArray(parsed) ? parsed : []);
-    } catch {
-      return new Set();
-    }
-  }
-
-  function saveSeenSet(key, values) {
-    try {
-      localStorage.setItem(key, JSON.stringify([...values]));
-    } catch (error) {
-      console.warn("Could not save ChemVibe read status in this browser:", error);
-    }
-  }
-
-  function setBadge(badge, count) {
-    if (!badge) return;
-    badge.textContent = count > 9 ? "9+" : String(count);
-    badge.hidden = count <= 0;
-  }
-
-  let stopListeners = [];
-
-  observeAuth((user) => {
-    stopListeners.forEach((stop) => stop());
-    stopListeners = [];
-
-    setBadge(notificationBadge, 0);
-    setBadge(messageBadge || fallbackMessageBadge, 0);
-
-    if (!user) return;
-
-    const notificationSeenKey = `chemvibe_seen_notifications_${user.uid}`;
-    const messageSeenKey = `chemvibe_seen_messages_${user.uid}`;
-    const notificationSeen = readSeenSet(notificationSeenKey);
-    const messageSeen = readSeenSet(messageSeenKey);
-
-    const isNotificationsPage = Boolean(byId("notifications-list"));
-    const isProfilePage = Boolean(byId("student-messages-list"));
-
-    // Announcements published through the admin Notifications form.
-    const stopNotifications = onSnapshot(
-      query(collection(db, "notifications"), orderBy("createdAt", "desc")),
-      (snapshot) => {
-        const ids = snapshot.docs.map((docSnap) => docSnap.id);
-
-        if (isNotificationsPage) {
-          ids.forEach((id) => notificationSeen.add(id));
-          saveSeenSet(notificationSeenKey, notificationSeen);
-        }
-
-        const unread = ids.filter((id) => !notificationSeen.has(id)).length;
-        setBadge(notificationBadge, unread);
-      },
-      (error) => {
-        console.warn("Unread notification indicator could not update:", error);
-      }
-    );
-    stopListeners.push(stopNotifications);
-
-    // Student's own message threads, direct admin messages, and broadcasts.
-    const messageGroups = [new Map(), new Map(), new Map()];
-
-    function makeMessageReadKey(item) {
-      if (item.senderRole === "admin") {
-        const created = item.createdAt?.seconds || item.createdAt?.toMillis?.() || 0;
-        return `${item.id}:admin:${created}`;
-      }
-
-      const replied = item.repliedAt?.seconds || item.repliedAt?.toMillis?.() || item.reply || "";
-      return `${item.id}:reply:${replied}`;
-    }
-
-    function refreshMessageBadge() {
-      const all = new Map();
-      messageGroups.forEach((group) => {
-        group.forEach((item, id) => all.set(id, item));
-      });
-
-      const unreadItems = [...all.values()].filter((item) => {
-        if (item.senderRole === "admin") return true;
-        return Boolean(item.reply && String(item.reply).trim());
-      });
-
-      if (isProfilePage) {
-        unreadItems.forEach((item) => messageSeen.add(makeMessageReadKey(item)));
-        saveSeenSet(messageSeenKey, messageSeen);
-      }
-
-      const unreadCount = unreadItems.filter(
-        (item) => !messageSeen.has(makeMessageReadKey(item))
-      ).length;
-
-      setBadge(messageBadge || fallbackMessageBadge, unreadCount);
-    }
-
-    const messagesRef = collection(db, "messages");
-    const messageQueries = [
-      query(messagesRef, where("studentUid", "==", user.uid)),
-      query(messagesRef, where("recipientUid", "==", user.uid)),
-      query(messagesRef, where("recipientUid", "==", "ALL"))
-    ];
-
-    messageQueries.forEach((messageQuery, index) => {
-      const stop = onSnapshot(
-        messageQuery,
-        (snapshot) => {
-          messageGroups[index].clear();
-
-          snapshot.docs.forEach((docSnap) => {
-            messageGroups[index].set(docSnap.id, {
-              id: docSnap.id,
-              ...docSnap.data()
-            });
-          });
-
-          refreshMessageBadge();
-        },
-        (error) => {
-          console.warn("Unread message indicator could not update:", error);
-        }
-      );
-
-      stopListeners.push(stop);
-    });
-  });
-}
 
 
 /* =========================================
@@ -767,7 +495,7 @@ function initAuthForms() {
         byId("signin-password").value
       );
 
-      location.href = getSafeNextPath() || getDefaultDestination(cred.user);
+      location.href = isAdmin(cred.user) ? "admin.html" : "profile.html";
 
     } catch (error) {
       console.error(error);
@@ -817,7 +545,7 @@ function initAuthForms() {
         byId("signup-name").value.trim()
       );
 
-      location.href = getSafeNextPath() || getDefaultDestination(cred.user);
+      location.href = isAdmin(cred.user) ? "admin.html" : "profile.html";
 
     } catch (error) {
       console.error(error);
@@ -838,7 +566,7 @@ function initAuthForms() {
 
 /* =========================================
    STUDENT MESSAGES
-   REAL-TIME FIRESTORE LISTENERS
+   REAL-TIME CHAT WITH READ RECEIPTS
 ========================================= */
 
 function listenStudentMessages(uid) {
@@ -846,50 +574,136 @@ function listenStudentMessages(uid) {
 
   if (!listEl || !db || !uid) return () => {};
 
-  const studentMessages = new Map();
-  const directMessages = new Map();
-  const announcements = new Map();
+  const messageGroups = [
+    new Map(),
+    new Map(),
+    new Map()
+  ];
 
   const queryErrors = new Set();
+  const markingRead = new Set();
+
+  function formatMessageTime(timestamp) {
+    if (!timestamp?.toDate) return "";
+
+    return timestamp.toDate().toLocaleString([], {
+      dateStyle: "short",
+      timeStyle: "short"
+    });
+  }
+
+  function markAdminMessageAsRead(item) {
+    if (
+      item.chatVersion !== 2 ||
+      item.senderRole !== "admin" ||
+      item.readByStudent === true ||
+      markingRead.has(item.id)
+    ) {
+      return;
+    }
+
+    markingRead.add(item.id);
+
+    updateDoc(doc(db, "messages", item.id), {
+      readByStudent: true,
+      readAtStudent: serverTimestamp()
+    })
+      .catch((error) => {
+        console.warn("Could not update message read receipt:", error);
+      })
+      .finally(() => {
+        markingRead.delete(item.id);
+      });
+  }
 
   function renderMessages() {
-    const allMessages = new Map([
-      ...studentMessages,
-      ...directMessages,
-      ...announcements
-    ]);
+    const allMessages = new Map();
+
+    messageGroups.forEach((group) => {
+      group.forEach((item, id) => {
+        allMessages.set(id, item);
+      });
+    });
 
     const visibleItems = [...allMessages.values()].sort((a, b) => {
       const aSec = a.createdAt?.seconds ?? 0;
       const bSec = b.createdAt?.seconds ?? 0;
 
-      return bSec - aSec;
+      return aSec - bSec;
     });
 
     listEl.innerHTML = "";
 
     if (queryErrors.size > 0) {
-      const errorNotice = document.createElement("p");
-      errorNotice.className = "muted";
-      errorNotice.textContent =
-        "Some messages could not be loaded. Please check your connection or contact the administrator.";
+      const notice = document.createElement("p");
+      notice.className = "muted";
+      notice.textContent =
+        "Some messages could not be loaded. Check your connection.";
 
-      listEl.appendChild(errorNotice);
+      listEl.appendChild(notice);
     }
 
     if (visibleItems.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.style.gridColumn = "1 / -1";
-      empty.textContent = queryErrors.size > 0
+      empty.textContent = queryErrors.size
         ? "Messages are temporarily unavailable."
-        : "No messages yet.";
+        : "Your conversation will appear here.";
 
       listEl.appendChild(empty);
       return;
     }
 
     visibleItems.forEach((item) => {
+      if (item.chatVersion === 2) {
+        const isAdminMessage = item.senderRole === "admin";
+
+        const bubble = document.createElement("article");
+
+        bubble.className = isAdminMessage
+          ? "chat-message chat-message--incoming"
+          : "chat-message chat-message--outgoing";
+
+        const sender = document.createElement("strong");
+        sender.className = "chat-message-sender";
+        sender.textContent = isAdminMessage
+          ? "ChemVibe Admin"
+          : "You";
+
+        const body = document.createElement("p");
+        body.className = "chat-message-body";
+        body.textContent = item.message || "";
+
+        const footer = document.createElement("div");
+        footer.className = "chat-message-footer";
+
+        const time = document.createElement("small");
+        time.textContent = formatMessageTime(item.createdAt);
+
+        footer.appendChild(time);
+
+        if (!isAdminMessage) {
+          const receipt = document.createElement("small");
+          receipt.className = "chat-message-receipt";
+          receipt.textContent = item.readByAdmin
+            ? "✓✓ Read by admin"
+            : "✓ Sent";
+
+          footer.appendChild(receipt);
+        }
+
+        bubble.append(sender, body, footer);
+        listEl.appendChild(bubble);
+
+        if (isAdminMessage) {
+          markAdminMessageAsRead(item);
+        }
+
+        return;
+      }
+
+      // Keep displaying existing messages and replies.
       const card = document.createElement("article");
       card.className = "card";
 
@@ -897,10 +711,9 @@ function listenStudentMessages(uid) {
       tag.className = "tag";
 
       if (item.senderRole === "admin") {
-        tag.textContent =
-          item.recipientUid === "ALL"
-            ? "ADMIN ANNOUNCEMENT"
-            : "FROM ADMIN";
+        tag.textContent = item.recipientUid === "ALL"
+          ? "ADMIN ANNOUNCEMENT"
+          : "FROM ADMIN";
       } else {
         tag.textContent = item.reply ? "REPLIED" : "SENT";
       }
@@ -908,34 +721,32 @@ function listenStudentMessages(uid) {
       const heading = document.createElement("h3");
       heading.textContent = item.subject || "Message";
 
-      const description = document.createElement("p");
-      description.textContent = item.message || "";
+      const body = document.createElement("p");
+      body.textContent = item.message || "";
 
-      card.append(tag, heading, description);
+      card.append(tag, heading, body);
 
       if (item.senderRole !== "admin") {
-        const replyEl = document.createElement("p");
-        replyEl.style.marginTop = "10px";
-
-        replyEl.textContent = item.reply
+        const reply = document.createElement("p");
+        reply.style.marginTop = "10px";
+        reply.textContent = item.reply
           ? `Admin reply: ${item.reply}`
           : "Awaiting admin reply.";
 
-        card.appendChild(replyEl);
+        card.appendChild(reply);
       }
 
       listEl.appendChild(card);
     });
   }
 
-
   function handleSnapshot(snapshot, targetMap, errorKey) {
     targetMap.clear();
 
-    snapshot.docs.forEach((document) => {
-      targetMap.set(document.id, {
-        id: document.id,
-        ...document.data()
+    snapshot.docs.forEach((messageDoc) => {
+      targetMap.set(messageDoc.id, {
+        id: messageDoc.id,
+        ...messageDoc.data()
       });
     });
 
@@ -943,54 +754,40 @@ function listenStudentMessages(uid) {
     renderMessages();
   }
 
-
   function handleQueryError(error, errorKey) {
-    console.error(`Student messages listener (${errorKey}) failed:`, error);
+    console.error(
+      `Student messages listener (${errorKey}) failed:`,
+      error
+    );
 
     queryErrors.add(errorKey);
     renderMessages();
   }
 
-
   const messagesRef = collection(db, "messages");
 
-  const unsubscribeStudent = onSnapshot(
+  const queries = [
     query(messagesRef, where("studentUid", "==", uid)),
-    (snapshot) => {
-      handleSnapshot(snapshot, studentMessages, "student");
-    },
-    (error) => {
-      handleQueryError(error, "student");
-    }
-  );
-
-
-  const unsubscribeDirect = onSnapshot(
     query(messagesRef, where("recipientUid", "==", uid)),
-    (snapshot) => {
-      handleSnapshot(snapshot, directMessages, "direct");
-    },
-    (error) => {
-      handleQueryError(error, "direct");
-    }
-  );
+    query(messagesRef, where("recipientUid", "==", "ALL"))
+  ];
 
+  const names = ["student", "direct", "announcements"];
 
-  const unsubscribeAnnouncements = onSnapshot(
-    query(messagesRef, where("recipientUid", "==", "ALL")),
-    (snapshot) => {
-      handleSnapshot(snapshot, announcements, "announcements");
-    },
-    (error) => {
-      handleQueryError(error, "announcements");
-    }
-  );
-
+  const unsubscribers = queries.map((messageQuery, index) => {
+    return onSnapshot(
+      messageQuery,
+      (snapshot) => {
+        handleSnapshot(snapshot, messageGroups[index], names[index]);
+      },
+      (error) => {
+        handleQueryError(error, names[index]);
+      }
+    );
+  });
 
   return () => {
-    unsubscribeStudent();
-    unsubscribeDirect();
-    unsubscribeAnnouncements();
+    unsubscribers.forEach((unsubscribe) => unsubscribe());
   };
 }
 
@@ -1021,7 +818,7 @@ function initStudentMessaging() {
 
       if (listEl) {
         listEl.innerHTML =
-          '<div class="empty-state" style="grid-column: 1 / -1;">Sign in to view your messages and admin replies.</div>';
+          '<div class="empty-state">Sign in to view your messages.</div>';
       }
 
       return;
@@ -1033,13 +830,12 @@ function initStudentMessaging() {
     unsubscribe = listenStudentMessages(user.uid);
   });
 
-
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     if (!configured || !db || !currentUser) {
       if (statusEl) {
-        statusEl.textContent = "Please sign in first to send a message.";
+        statusEl.textContent = "Please sign in before sending a message.";
       }
       return;
     }
@@ -1047,12 +843,7 @@ function initStudentMessaging() {
     const subjectEl = byId("msg-subject");
     const messageEl = byId("msg-body");
 
-    if (!subjectEl || !messageEl) {
-      if (statusEl) {
-        statusEl.textContent = "The message form is incomplete.";
-      }
-      return;
-    }
+    if (!subjectEl || !messageEl) return;
 
     const subject = subjectEl.value.trim();
     const message = messageEl.value.trim();
@@ -1064,34 +855,43 @@ function initStudentMessaging() {
       return;
     }
 
+    const combinedMessage = `${subject}\n\n${message}`;
+
+    if (combinedMessage.length > 5000) {
+      if (statusEl) {
+        statusEl.textContent = "Your message is too long.";
+      }
+      return;
+    }
+
     if (submitBtn) submitBtn.disabled = true;
-    if (statusEl) statusEl.textContent = "Sending message…";
+    if (statusEl) statusEl.textContent = "Sending...";
 
     try {
       await addDoc(collection(db, "messages"), {
+        chatVersion: 2,
         senderRole: "student",
+        senderUid: currentUser.uid,
         studentUid: currentUser.uid,
-        studentName: currentUser.displayName || "ChemVibe student",
-        studentEmail: currentUser.email || "",
         recipientUid: "ADMIN",
-        subject,
-        message,
-        reply: "",
-        createdAt: serverTimestamp()
+        message: combinedMessage,
+        createdAt: serverTimestamp(),
+        readByAdmin: false,
+        readByStudent: true
       });
 
       form.reset();
 
       if (statusEl) {
-        statusEl.textContent = "Message sent successfully.";
+        statusEl.textContent = "Message sent.";
       }
 
-    } catch (err) {
-      console.error("Could not send student message:", err);
+    } catch (error) {
+      console.error("Could not send chat message:", error);
 
       if (statusEl) {
         statusEl.textContent =
-          `Could not send message: ${err.message}`;
+          "Message could not be sent. Please try again.";
       }
 
     } finally {
@@ -1131,14 +931,13 @@ function initProfile() {
   byId("signout-button")?.addEventListener("click", async () => {
     try {
       await signOutCurrentUser();
-      location.href = "signin.html";
+      location.href = "index.html";
     } catch (error) {
       console.error("Sign-out failed:", error);
       alert("Could not sign out. Please try again.");
     }
   });
 }
-
 
 
 /* =========================================
@@ -1149,7 +948,6 @@ function initDashboard() {
   const content = byId("dashboard-content");
   const authNote = byId("dashboard-auth-note");
 
-  // Do nothing on pages that are not the dashboard.
   if (!content || !authNote) return;
 
   const userName = byId("dashboard-user");
@@ -1424,8 +1222,7 @@ function initDashboard() {
         card.className = "quiz-history-card";
 
         const heading = document.createElement("h3");
-        heading.textContent =
-          `Quiz attempt ${index + 1}`;
+        heading.textContent = `Quiz attempt ${index + 1}`;
 
         const score = document.createElement("p");
         score.className = "quiz-history-score";
@@ -1591,7 +1388,6 @@ function initDashboard() {
       userEmail.textContent = user.email || "";
     }
 
-    // Only administrators should see the question-upload shortcut.
     if (questionBankCard) {
       questionBankCard.hidden = !isAdmin(user);
     }
@@ -1617,7 +1413,7 @@ function initDashboard() {
 
     try {
       await signOutCurrentUser();
-      location.href = "signin.html";
+      location.href = "index.html";
 
     } catch (error) {
       console.error("Dashboard sign-out failed:", error);
@@ -1636,10 +1432,8 @@ function initDashboard() {
    START WEBSITE FEATURES
 ========================================= */
 
-initAuthenticationGate();
 initMenu();
 initAuthNav();
-initUnreadNavigationBadges();
 initLibrary();
 initClasses();
 initBlog();
