@@ -21,7 +21,7 @@
 
 html {
   scroll-behavior: smooth;
-  overflow-x: clip;
+  overflow-x: hidden;
 }
 
 body {
@@ -31,7 +31,7 @@ body {
   color: var(--ink);
   background: var(--paper);
   font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  overflow-x: clip;
+  overflow-x: hidden;
 }
 
 a {
@@ -63,7 +63,6 @@ iframe {
   position: sticky;
   top: 0;
   z-index: 1000;
-  isolation: isolate;
   min-height: 72px;
   padding: 0 max(5vw, calc((100vw - 1180px)/2));
   display: flex;
