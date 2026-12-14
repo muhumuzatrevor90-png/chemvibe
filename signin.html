@@ -2,145 +2,85 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in — ChemVibe</title>
-
   <link rel="icon" type="image/png" href="chemvibe-logo.png">
-
-  <!-- Main website stylesheet -->
-  <link rel="stylesheet" href="./style.css" />
-
-  <style>
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      text-decoration: none;
-    }
-
-    .brand-logo {
-      display: block;
-      width: 190px;
-      height: 64px;
-      object-fit: contain;
-    }
-
-    @media (max-width: 600px) {
-      .brand-logo {
-        width: 155px;
-        height: 54px;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="./style.css">
 </head>
 
 <body class="auth-page">
 
-  <header id="site-header" class="site-header">
+  <header class="site-header">
     <a class="brand" href="index.html" aria-label="ChemVibe Home">
-      <img
-        class="brand-logo"
-        src="chemvibe-logo.png"
-        alt="ChemVibe — Learn Chemistry. Build Confidence."
-      >
+      <img class="brand-logo" src="chemvibe-logo.png" alt="ChemVibe">
     </a>
-
-    <button
-      id="menu-toggle"
-      class="menu-toggle"
-      type="button"
-      aria-label="Toggle navigation"
-    >
-      Menu
-    </button>
-
-    <nav id="main-nav" class="main-nav">
-      <a href="index.html">Library</a>
-      <a href="classes.html">Classes</a>
-      <a href="blog.html">Blog</a>
-      <a href="notifications.html">Updates</a>
-      <a href="admin.html" hidden>Admin</a>
-      <a id="nav-auth-link" class="nav-button" href="signin.html">
-        Sign in
-      </a>
-    </nav>
   </header>
 
   <main class="auth-layout">
 
-    <!-- LEFT SIDE: WELCOME SECTION -->
-    <section class="auth-hero">
+    <section class="auth-intro">
+      <a class="brand brand-light" href="index.html">
+        <img class="brand-logo" src="chemvibe-logo.png" alt="ChemVibe">
+      </a>
 
-      <p class="eyebrow">
-        YOUR CHEMISTRY STUDY SPACE
-      </p>
+      <div>
+        <span class="eyebrow">YOUR CHEMISTRY STUDY SPACE</span>
 
-      <h1>
-        Welcome back to
-        <span class="accent">ChemVibe.</span>
-      </h1>
+        <h1>
+          Welcome back to
+          <span>ChemVibe.</span>
+        </h1>
 
-      <p class="auth-description">
-        Sign in to access your study profile and student space.
-      </p>
+        <p>
+          Sign in to continue learning, access your chemistry
+          resources, follow class updates and manage your student space.
+        </p>
+      </div>
 
-      <p class="auth-credit">
-        Independent student project
-      </p>
-
+      <small>Independent student project</small>
     </section>
 
-    <!-- RIGHT SIDE: SIGN IN FORM -->
-    <section class="auth-panel">
-
+    <section class="auth-side">
       <div class="auth-card">
 
         <h2>Sign in</h2>
 
-        <p class="muted">
-          Enter your email and password.
+        <p class="auth-subtitle">
+          Welcome back! Enter your account details below.
         </p>
 
-        <form id="signin-form" class="auth-form">
+        <form id="signin-form">
 
-          <div class="field">
-
-            <label for="signin-email">
-              Email
-            </label>
-
+          <label class="field-label" for="signin-email">
+            Email address
             <input
+              class="field"
               id="signin-email"
               name="email"
               type="email"
               placeholder="Enter your email address"
               autocomplete="email"
               required
-            />
+            >
+          </label>
 
-          </div>
-
-          <div class="field">
-
-            <label for="signin-password">
-              Password
-            </label>
-
+          <label class="field-label" for="signin-password">
+            Password
             <input
+              class="field"
               id="signin-password"
               name="password"
               type="password"
               placeholder="Enter your password"
               autocomplete="current-password"
               required
-            />
-
-          </div>
+            >
+          </label>
 
           <button
             id="signin-submit"
-            class="button primary auth-submit"
+            class="button primary full"
             type="submit"
           >
             Sign in
@@ -148,30 +88,27 @@
 
           <p
             id="signin-status"
-            class="status-text"
+            class="status"
             role="status"
             aria-live="polite"
           ></p>
 
         </form>
 
-        <p class="auth-switch">
+        <p class="auth-foot">
           New to ChemVibe?
           <a href="signup.html">Create account</a>
         </p>
 
-        <p class="auth-back">
-          <a href="signup.html">← Create an account instead</a>
-        </p>
+        <a class="back-link" href="index.html">
+          ← Back to home
+        </a>
 
       </div>
-
     </section>
 
   </main>
 
-  <!-- KEEP YOUR EXISTING JAVASCRIPT AND FIREBASE INTEGRATION -->
   <script type="module" src="./app.js"></script>
-
 </body>
 </html>
