@@ -1,13 +1,27 @@
 
-/* =====================================================
-   CHEMVIBE MODERN DESIGN REFRESH
-   Add this section at the VERY BOTTOM of style.css.
-   Keeps existing functionality and sign-in design.
-===================================================== */
+/* =========================================================
+   CHEMVIBE — COMPLETE WEBSITE STYLESHEET
+   Original design + Modern Design Refresh
+   Preserves authentication and responsive layouts
+========================================================= */
 
-/* ---------- GLOBAL SPACING AND COLOURS ---------- */
+/* =========================================================
+   1. ORIGINAL COLOURS AND GLOBAL SETTINGS
+========================================================= */
 
 :root {
+  --navy: #101a2c;
+  --navy2: #1c2b43;
+  --cyan: #35c4e8;
+  --teal: #55d6bc;
+  --ink: #1b2639;
+  --muted: #68758b;
+  --paper: #f5f7fb;
+  --line: #e3e8f0;
+  --white: #fff;
+  --shadow: 0 14px 38px #18223812;
+
+  /* Modern refresh colours */
   --cv-blue: #12345a;
   --cv-blue-light: #e8f3ff;
   --cv-cyan: #16a6c7;
@@ -22,8 +36,181 @@
   --cv-shadow: 0 12px 32px rgba(18, 52, 90, .09);
 }
 
+* {
+  box-sizing: border-box;
+}
+
 html {
+  scroll-behavior: smooth;
   scroll-padding-top: 90px;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* =========================================================
+   2. HEADER AND LOGO
+========================================================= */
+
+.site-header {
+  position: relative;
+  z-index: 1000;
+  min-height: 72px;
+  padding: 0 max(5vw, calc((100vw - 1180px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+body:not(.auth-page) .site-header {
+  background: rgba(255, 255, 255, .96);
+  border-bottom: 1px solid var(--cv-border);
+  box-shadow: 0 5px 20px rgba(18, 52, 90, .06);
+  backdrop-filter: blur(14px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--cv-blue);
+  font-size: 1.17rem;
+  font-weight: 900;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Actual ChemVibe image logo */
+
+.brand-logo {
+  display: block;
+  width: 190px;
+  height: 64px;
+  object-fit: contain;
+}
+
+/* Original CSS logo mark retained for pages that still use it */
+
+.logo-mark {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: inline-block;
+  border: 2px solid var(--cyan);
+  border-radius: 50%;
+  background: var(--navy);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.logo-mark span {
+  position: absolute;
+  width: 23px;
+  height: 9px;
+  left: 5px;
+  top: 9px;
+  border-top: 2px solid var(--cyan);
+  border-radius: 50%;
+  transform: rotate(-20deg);
+}
+
+.logo-mark i,
+.logo-mark b {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+.logo-mark i {
+  left: 7px;
+  top: 20px;
+}
+
+.logo-mark b {
+  right: 5px;
+  top: 8px;
+}
+
+/* Navigation */
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav a {
+  padding: 9px 11px;
+  color: var(--muted);
+  font-size: .88rem;
+  font-weight: 750;
+  border-radius: 9px;
+  white-space: nowrap;
+  transition: background .2s ease, color .2s ease;
+}
+
+.nav a:hover,
+.nav a.active {
+  color: #087e9f;
+  background: #eafaff;
+}
+
+.nav .nav-button {
+  color: white;
+  background: linear-gradient(135deg, var(--navy), #087e9f);
+  border-radius: 10px;
+}
+
+.nav .nav-button:hover {
+  color: white;
+  background: var(--cv-cyan);
+}
+
+.menu-toggle {
+  display: none;
+  border: 0;
+  background: transparent;
+  font-size: 1.4rem;
+  color: var(--navy);
+}
+
+/* =========================================================
+   3. GENERAL PAGE LAYOUT
+========================================================= */
+
+.container {
+  width: min(1120px, 90vw);
+  margin: 0 auto;
 }
 
 body:not(.auth-page) {
@@ -44,46 +231,22 @@ body:not(.auth-page) .section {
   margin-bottom: 55px;
 }
 
-/* ---------- HEADER ---------- */
+/* =========================================================
+   4. HERO SECTIONS
+========================================================= */
 
-.site-header:not(.auth-page .site-header) {
-  background: rgba(255, 255, 255, .96);
-  border-bottom: 1px solid var(--cv-border);
-  box-shadow: 0 5px 20px rgba(18, 52, 90, .06);
-  backdrop-filter: blur(14px);
+.hero,
+.page-hero {
+  margin-top: 30px;
+  padding: 64px 24px;
+  border-radius: 24px;
+  color: #fff;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 15% 8%, #35c4e844, transparent 35%),
+    radial-gradient(ellipse at 86% 88%, #55d6bc22, transparent 35%),
+    linear-gradient(125deg, var(--navy), #203653 58%, #14233b);
 }
-
-.brand {
-  color: var(--cv-blue);
-}
-
-.nav a,
-.main-nav a {
-  transition: background .2s ease, color .2s ease;
-}
-
-.nav a:hover,
-.nav a.active,
-.main-nav a:hover,
-.main-nav a.active {
-  color: var(--cv-cyan);
-  background: #e6f7fc;
-}
-
-.nav .nav-button,
-.main-nav .nav-button {
-  background: linear-gradient(135deg, var(--cv-blue), #087e9f);
-  color: white;
-  border-radius: 10px;
-}
-
-.nav .nav-button:hover,
-.main-nav .nav-button:hover {
-  color: white;
-  background: var(--cv-cyan);
-}
-
-/* ---------- HERO SECTIONS ---------- */
 
 body:not(.auth-page) .hero,
 body:not(.auth-page) .page-hero {
@@ -101,6 +264,19 @@ body:not(.auth-page) .page-hero {
   box-shadow: 0 20px 45px rgba(16, 26, 44, .15);
 }
 
+.hero h1,
+.page-hero h1 {
+  margin: 17px auto 12px;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -.065em;
+}
+
+.hero h1 span,
+.page-hero h1 span {
+  color: var(--cyan);
+}
+
 body:not(.auth-page) .hero h1,
 body:not(.auth-page) .page-hero h1 {
   max-width: 850px;
@@ -108,15 +284,111 @@ body:not(.auth-page) .page-hero h1 {
   letter-spacing: -.055em;
 }
 
+.hero p,
+.page-hero p {
+  max-width: 650px;
+  margin: 0 auto 22px;
+  color: #d0deed;
+  font-size: 1.04rem;
+}
+
 body:not(.auth-page) .hero p,
 body:not(.auth-page) .page-hero p {
   line-height: 1.8;
 }
 
-/* ---------- SEARCH AREA ---------- */
+.page-hero {
+  text-align: left;
+  padding: 44px;
+}
+
+.page-hero h1,
+.page-hero p {
+  margin-left: 0;
+}
+
+.page-hero.compact {
+  padding: 34px;
+}
+
+.eyebrow {
+  display: inline-block;
+  padding: 7px 12px;
+  border: 1px solid #ffffff3b;
+  border-radius: 999px;
+  background: #ffffff12;
+  color: #cbf5ff;
+  font-size: .75rem;
+  font-weight: 850;
+  letter-spacing: .1em;
+}
+
+/* =========================================================
+   5. BUTTONS
+========================================================= */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 45px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 11px;
+  font-weight: 800;
+  transition: .2s ease;
+}
+
+.button.primary {
+  color: white;
+  background: linear-gradient(135deg, #087e9f, #16b5c7);
+  box-shadow: 0 5px 13px #087e9f25;
+}
+
+.button.primary:hover {
+  background: linear-gradient(135deg, #076b88, #0795a9);
+  box-shadow: 0 8px 18px #087e9f35;
+}
+
+.button.secondary {
+  color: var(--navy);
+  background: #e8f2fb;
+}
+
+.button.secondary:hover {
+  background: #d8eaf8;
+}
+
+.button.danger {
+  color: #aa2c40;
+  background: #ffedf0;
+}
+
+.button.full {
+  width: 100%;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* =========================================================
+   6. SEARCH AND FILTERS
+========================================================= */
+
+.panel,
+.card {
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: white;
+  box-shadow: 0 3px 15px #17243b08;
+}
 
 .search-panel {
-  margin-top: -25px;
+  position: relative;
+  margin: -25px auto 0;
   padding: clamp(18px, 3vw, 28px);
   border: 1px solid var(--cv-border);
   border-radius: 20px;
@@ -125,25 +397,60 @@ body:not(.auth-page) .page-hero p {
 }
 
 .search-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   min-height: 55px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
   border-radius: 13px;
   background: #f5f9fd;
+  color: var(--muted);
+  font-size: 1.3rem;
+}
+
+.search-box:focus-within {
+  border-color: #19a7c5;
+  box-shadow: 0 0 0 3px #35c4e822;
+}
+
+.search-box input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: .95rem;
 }
 
 .filter-row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: center;
+  gap: 12px;
   margin-top: 20px;
+  font-size: .9rem;
   row-gap: 12px;
 }
 
 .chips {
-  padding: 7px;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+  padding: 7px;
   border: 1px solid #e5edf5;
+  border-radius: 11px;
   background: #f1f6fb;
 }
 
 .chip {
   padding: 9px 14px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  font-size: .83rem;
+  font-weight: 750;
   transition: .2s ease;
 }
 
@@ -153,31 +460,52 @@ body:not(.auth-page) .page-hero p {
 }
 
 .chip.active {
-  background: linear-gradient(135deg, #e0f8ff, #e1f8f1);
   color: #087e9f;
+  background: linear-gradient(135deg, #e0f8ff, #e1f8f1);
   box-shadow: 0 2px 8px #12345a12;
 }
 
-/* ---------- SECTION HEADINGS ---------- */
+/* =========================================================
+   7. SECTIONS AND HEADINGS
+========================================================= */
+
+.section {
+  margin: 44px 0;
+}
 
 .section-heading {
-  margin-bottom: 23px;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
   gap: 18px;
+  margin-bottom: 23px;
 }
 
 .section-heading h2 {
+  margin: 0;
   color: var(--cv-blue);
   font-size: clamp(1.45rem, 3vw, 1.9rem);
+  letter-spacing: -.045em;
+}
+
+.section-heading p,
+.muted {
+  margin: 4px 0 0;
+  color: var(--cv-muted);
+  font-size: .9rem;
+  line-height: 1.7;
 }
 
 .section-heading p {
   max-width: 650px;
-  line-height: 1.7;
 }
 
-/* ---------- COLOURED CONTENT CARDS ---------- */
+/* =========================================================
+   8. CONTENT CARDS
+========================================================= */
 
 .card-grid {
+  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
   align-items: stretch;
@@ -220,12 +548,14 @@ body:not(.auth-page) .page-hero p {
   line-height: 1.75;
 }
 
-/* RESOURCE CARDS */
+/* Resource cards */
 
 .resource-card {
   min-height: 245px;
-  background:
-    linear-gradient(145deg, #ffffff, #f0f9ff);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: linear-gradient(145deg, #ffffff, #f0f9ff);
   border-top: 4px solid var(--cv-cyan);
 }
 
@@ -248,12 +578,18 @@ body:not(.auth-page) .page-hero p {
   margin-top: auto;
 }
 
-/* FEATURE CARDS */
+/* Feature cards */
 
 .feature-card {
   min-height: 220px;
+  display: flex;
+  flex-direction: column;
   border-top: 4px solid var(--cv-teal);
   background: linear-gradient(145deg, #ffffff, #eefaf7);
+}
+
+.feature-card h3 {
+  margin: 10px 0 5px;
 }
 
 .feature-card:nth-child(3n + 2) {
@@ -285,13 +621,33 @@ body:not(.auth-page) .page-hero p {
   background: #fff0d9;
 }
 
-/* ---------- TAGS AND PRICES ---------- */
+.text-link {
+  margin-top: auto;
+  padding-top: 15px;
+  color: #087e9f;
+  font-weight: 850;
+}
+
+/* =========================================================
+   9. TAGS, PRICES AND BLOG CARDS
+========================================================= */
+
+.card-meta {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
 
 .tag {
   padding: 7px 11px;
+  border-radius: 999px;
   background: #e1f8f1;
   color: #087e70;
   font-size: .72rem;
+  font-weight: 900;
+  letter-spacing: .04em;
 }
 
 .price {
@@ -299,44 +655,22 @@ body:not(.auth-page) .page-hero p {
   border-radius: 8px;
   background: #e4f8f0;
   color: #087d63;
+  font-weight: 850;
+  font-size: .86rem;
 }
 
-/* ---------- BUTTONS ---------- */
-
-.button {
-  min-height: 45px;
-  padding: 11px 18px;
-  border-radius: 11px;
-  transition: .2s ease;
+.blog-card h2 {
+  margin: 15px 0 8px;
+  font-size: 1.2rem;
 }
 
-.button.primary {
-  background: linear-gradient(135deg, #087e9f, #16b5c7);
-  box-shadow: 0 5px 13px #087e9f25;
-}
+/* =========================================================
+   10. FORMS AND INPUTS
+========================================================= */
 
-.button.primary:hover {
-  background: linear-gradient(135deg, #076b88, #0795a9);
-  box-shadow: 0 8px 18px #087e9f35;
-}
-
-.button.secondary {
-  background: #e8f2fb;
-  color: var(--cv-blue);
-}
-
-.button.secondary:hover {
-  background: #d8eaf8;
-}
-
-.button-row {
-  gap: 12px;
-}
-
-/* ---------- FORMS AND INPUTS ---------- */
-
-body:not(.auth-page) .form-panel,
-body:not(.auth-page) .note-panel {
+.form-panel,
+.note-panel {
+  margin: 28px 0;
   padding: clamp(20px, 3vw, 32px);
   border-radius: 20px;
   background: linear-gradient(145deg, #ffffff, #f0f8ff);
@@ -373,7 +707,9 @@ body:not(.auth-page) label {
   line-height: 1.5;
 }
 
-/* ---------- DASHBOARD AND STAT CARDS ---------- */
+/* =========================================================
+   11. DASHBOARD AND STAT CARDS
+========================================================= */
 
 .dashboard-grid {
   display: grid;
@@ -415,7 +751,9 @@ body:not(.auth-page) label {
   line-height: 1.2;
 }
 
-/* ---------- EMPTY STATES ---------- */
+/* =========================================================
+   12. EMPTY STATES AND NOTICES
+========================================================= */
 
 .empty-state {
   padding: 40px 22px;
@@ -424,9 +762,17 @@ body:not(.auth-page) label {
   background: linear-gradient(135deg, #f0f8ff, #f0fbf7);
   color: var(--cv-muted);
   line-height: 1.7;
+  text-align: center;
 }
 
-/* ---------- FOOTER ---------- */
+.notice {
+  color: var(--cv-muted);
+  font-size: .83rem;
+}
+
+/* =========================================================
+   13. FOOTER
+========================================================= */
 
 .footer {
   margin-top: 65px;
@@ -437,6 +783,8 @@ body:not(.auth-page) label {
     linear-gradient(120deg, #0b1d35, #123c5b);
   color: #dbeafe;
   line-height: 1.8;
+  text-align: center;
+  font-size: .84rem;
 }
 
 .footer a {
@@ -447,7 +795,153 @@ body:not(.auth-page) label {
   color: white;
 }
 
-/* ---------- RESPONSIVE TABLET ---------- */
+/* =========================================================
+   14. SIGN IN AND SIGN UP — ORIGINAL DARK DESIGN
+   These rules are deliberately kept separate from the
+   modern styling applied to normal website pages.
+========================================================= */
+
+.auth-page {
+  min-height: 100vh;
+  background: var(--navy);
+  color: white;
+}
+
+.auth-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.auth-intro {
+  padding: 8vh 9%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(145deg, #17263d, #142137);
+}
+
+.brand-light {
+  color: white;
+}
+
+.auth-intro h1 {
+  margin: 17px 0;
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -.06em;
+}
+
+.auth-intro h1 span {
+  color: var(--cyan);
+}
+
+.auth-intro p {
+  max-width: 500px;
+  color: #afc0d6;
+}
+
+.auth-intro small {
+  color: #8192aa;
+}
+
+.auth-side {
+  display: grid;
+  place-items: center;
+  padding: 30px;
+}
+
+.auth-card {
+  width: min(100%, 430px);
+  padding: 34px;
+  border: 1px solid #35455d;
+  border-radius: 18px;
+  background: #202d41;
+  box-shadow: 0 20px 55px #0004;
+}
+
+.auth-card h2 {
+  margin: 0;
+  font-size: 1.55rem;
+}
+
+.field-label {
+  display: grid;
+  gap: 7px;
+  margin: 16px 0;
+  color: #e4edf8;
+  font-size: .88rem;
+  font-weight: 750;
+}
+
+.field {
+  height: 45px;
+  padding: 0 12px;
+  border: 1px solid #42516a;
+  border-radius: 9px;
+  outline: 0;
+  background: #101a2c;
+  color: #fff;
+}
+
+.field:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px #35c4e822;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 17px 0;
+  color: #dce5f2;
+  font-size: .87rem;
+}
+
+.check-row input {
+  accent-color: #078eae;
+}
+
+.auth-foot {
+  text-align: center;
+  color: #b4c1d3;
+  font-size: .86rem;
+}
+
+.auth-foot a,
+.back-link {
+  color: #58d1ed;
+  font-weight: 800;
+}
+
+.back-link {
+  display: block;
+  text-align: center;
+  font-size: .86rem;
+}
+
+.status {
+  min-height: 20px;
+  color: #b9eafa;
+  font-size: .85rem;
+}
+
+/* Keep authentication header separate from normal navigation */
+
+.auth-page .site-header {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.auth-page .site-header .nav,
+.auth-page .site-header .menu-toggle {
+  display: none;
+}
+
+/* =========================================================
+   15. TABLET RESPONSIVENESS
+========================================================= */
 
 @media (max-width: 1000px) {
   body:not(.auth-page) .container {
@@ -469,18 +963,76 @@ body:not(.auth-page) label {
   }
 }
 
-/* ---------- RESPONSIVE MOBILE ---------- */
+/* =========================================================
+   16. MOBILE RESPONSIVENESS
+========================================================= */
+
+@media (max-width: 850px) {
+  .site-header {
+    padding: 12px 5vw;
+  }
+
+  .nav {
+    gap: 2px;
+  }
+
+  .nav a {
+    padding: 8px;
+    font-size: .8rem;
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
 @media (max-width: 680px) {
+  .site-header {
+    flex-wrap: wrap;
+  }
+
+  .brand-logo {
+    width: 155px;
+    height: 54px;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .nav {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .nav.open {
+    display: flex;
+  }
+
+  .nav a {
+    font-size: .92rem;
+  }
+
+  .container {
+    width: 91vw;
+  }
+
   body:not(.auth-page) .container {
     width: calc(100% - 30px);
   }
 
-  body:not(.auth-page) .hero,
-  body:not(.auth-page) .page-hero {
+  .hero,
+  body:not(.auth-page) .hero {
     margin-top: 18px;
     padding: 38px 20px;
     border-radius: 19px;
+  }
+
+  .page-hero,
+  .page-hero.compact {
+    padding: 28px 22px;
   }
 
   body:not(.auth-page) .hero h1,
@@ -554,9 +1106,30 @@ body:not(.auth-page) label {
     margin-top: 42px;
     padding: 30px 20px;
   }
+
+  /* Authentication layout */
+
+  .auth-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-intro {
+    min-height: 330px;
+    padding: 28px 7vw;
+  }
+
+  .auth-side {
+    padding: 22px 6vw 42px;
+  }
+
+  .auth-card {
+    padding: 27px 23px;
+  }
 }
 
-/* ---------- EXTRA SMALL PHONES ---------- */
+/* =========================================================
+   17. EXTRA SMALL PHONES
+========================================================= */
 
 @media (max-width: 380px) {
   body:not(.auth-page) .container {
@@ -578,12 +1151,19 @@ body:not(.auth-page) label {
     padding: 7px 9px;
   }
 
-  .button {
+  /* Only make full-width buttons when explicitly requested */
+  .button.full {
+    width: 100%;
+  }
+
+  .button-row .button {
     width: 100%;
   }
 }
 
-/* ---------- ACCESSIBILITY ---------- */
+/* =========================================================
+   18. ACCESSIBILITY
+========================================================= */
 
 a:focus-visible,
 button:focus-visible,
