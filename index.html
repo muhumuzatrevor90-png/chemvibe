@@ -1,308 +1,95 @@
 
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ChemVibe helps university chemistry students study smarter.">
-  <title>ChemVibe — Chemistry study hub</title>
+/* =========================================
+   CHEMVIBE - MAIN WEBSITE STYLES
+========================================= */
+:root {
+  --navy: #101a2c;
+  --navy2: #1c2b43;
+  --cyan: #35c4e8;
+  --teal: #55d6bc;
+  --ink: #1b2639;
+  --muted: #68758b;
+  --paper: #f5f7fb;
+  --line: #e3e8f0;
+  --white: #fff;
+  --shadow: 0 14px 38px #18223812;
+}
 
-  <link rel="stylesheet" href="style.css">
-  <link rel="icon" type="image/png" href="chemvibe-logo.png">
+* {
+  box-sizing: border-box;
+}
 
-  <style>
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      text-decoration: none;
-    }
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
 
-    .brand-logo {
-      display: block;
-      width: 190px;
-      height: 64px;
-      object-fit: contain;
-    }
+body {
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow-x: hidden;
+}
 
-    @media (max-width: 600px) {
-      .brand-logo {
-        width: 155px;
-        height: 54px;
-      }
-    }
+a {
+  color: inherit;
+  text-decoration: none;
+}
 
-    /* CHEMVIBE ANNOUNCEMENT MARQUEE */
-    .chemvibe-marquee {
-      display: flex;
-      align-items: center;
-      width: 100%;
-      height: 46px;
-      overflow: hidden;
-      background: #102b46;
-      color: #ffffff;
-      border-bottom: 2px solid #1b9aaa;
-    }
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
 
-    .marquee-label {
-      flex-shrink: 0;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      padding: 0 16px;
-      background: #1b9aaa;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      z-index: 2;
-    }
+button {
+  cursor: pointer;
+}
 
-    .marquee-track {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-    }
+img,
+video,
+iframe {
+  max-width: 100%;
+}
 
-    .marquee-content {
-      display: flex;
-      align-items: center;
-      width: max-content;
-      animation: chemvibe-scroll 40s linear infinite;
-    }
+/* =========================================
+   HEADER AND NAVIGATION
+========================================= */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  min-height: 72px;
+  padding: 0 max(5vw, calc((100vw - 1180px)/2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
 
-    .marquee-content span {
-      flex-shrink: 0;
-      padding: 0 30px;
-      font-size: 13px;
-      font-weight: 500;
-      white-space: nowrap;
-    }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 1.17rem;
+  font-weight: 900;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
 
-    .chemvibe-marquee:hover .marquee-content {
-      animation-play-state: paused;
-    }
-
-    @keyframes chemvibe-scroll {
-      from {
-        transform: translateX(0);
-      }
-
-      to {
-        transform: translateX(-50%);
-      }
-    }
-
-    @media (max-width: 600px) {
-      .chemvibe-marquee {
-        height: 42px;
-      }
-
-      .marquee-label {
-        padding: 0 10px;
-        font-size: 9px;
-      }
-
-      .marquee-content span {
-        padding: 0 18px;
-        font-size: 12px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .marquee-content {
-        animation: none;
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <header class="site-header">
-    <a class="brand" href="index.html" aria-label="ChemVibe Home">
-      <img
-        class="brand-logo"
-        src="chemvibe-logo.png"
-        alt="ChemVibe — Learn Chemistry. Build Confidence."
-      >
-    </a>
-
-    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
-
-    <nav class="nav" id="main-nav">
-      <a class="active" href="index.html">Library</a>
-      <a href="blog.html">Blog</a>
-      <a href="classes.html">Live classes</a>
-      <a href="quizzes.html">Quizzes</a>
-      <a href="notifications.html">Notifications</a>
-      <a href="profile.html">Profile</a>
-      <a href="about.html">About</a>
-      <a href="dashboard.html">Dashboard</a>
-      <a href="forum.html">Discussion Forum</a>
-      <a href="admin.html">Admin</a>
-      <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
-    </nav>
-  </header>
-
-  <!-- CHEMVIBE ANNOUNCEMENT MARQUEE -->
-  <div class="chemvibe-marquee" role="region" aria-label="ChemVibe announcements">
-    <span class="marquee-label">CHEMVIBE NEWS</span>
-
-    <div class="marquee-track">
-      <div class="marquee-content">
-        <span>🧪 Welcome to ChemVibe — Learn Chemistry. Build Confidence.</span>
-        <span>📚 Explore study resources and chemistry notes.</span>
-        <span>⚡ Practise quizzes and improve your chemistry skills.</span>
-        <span>💬 Connect and share knowledge in the Discussion Forum.</span>
-        <span>🎓 Stay focused. Keep learning. Keep growing!</span>
-
-        <span aria-hidden="true">🧪 Welcome to ChemVibe — Learn Chemistry. Build Confidence.</span>
-        <span aria-hidden="true">📚 Explore study resources and chemistry notes.</span>
-        <span aria-hidden="true">⚡ Practise quizzes and improve your chemistry skills.</span>
-        <span aria-hidden="true">💬 Connect and share knowledge in the Discussion Forum.</span>
-        <span aria-hidden="true">🎓 Stay focused. Keep learning. Keep growing!</span>
-      </div>
-    </div>
-  </div>
-
-  <main class="container">
-
-    <section class="hero">
-      <span class="eyebrow">CHEMISTRY, WITH A BETTER VIBE</span>
-
-      <h1>Make chemistry<br><span>click.</span></h1>
-
-      <p>
-        Find clear study resources, explore chemistry concepts,
-        and stay on track with your university studies.
-      </p>
-
-      <a class="button primary" href="#library">Explore resources</a>
-    </section>
-
-    <section class="search-panel">
-      <label class="search-box">
-        <span aria-hidden="true">⌕</span>
-        <input
-          id="resource-search"
-          type="search"
-          placeholder="Search topics or resources"
-        >
-      </label>
-
-      <div class="filter-row">
-        <strong>Resource type</strong>
-
-        <div class="chips" id="resource-filters">
-          <button class="chip active" type="button" data-type="all">All</button>
-          <button class="chip" type="button" data-type="Notes">Notes</button>
-          <button class="chip" type="button" data-type="Practice">Practice</button>
-          <button class="chip" type="button" data-type="Past paper">Past papers</button>
-          <button class="chip" type="button" data-type="Guide">Study guides</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="library">
-      <div class="section-heading">
-        <div>
-          <h2>Chemistry library</h2>
-          <p>Study resources published by the ChemVibe administrator.</p>
-        </div>
-
-        <span class="muted" id="resource-count">Loading resources...</span>
-      </div>
-
-      <div class="card-grid" id="resource-list"></div>
-
-      <div class="empty-state" id="resource-empty" hidden>
-        No resources have been published yet.
-      </div>
-
-      <p class="notice">
-        Resources published by the administrator will appear here.
-      </p>
-    </section>
-
-    <section class="section">
-      <div class="section-heading">
-        <div>
-          <h2>Keep your study momentum</h2>
-          <p>Explore the ChemVibe student space.</p>
-        </div>
-      </div>
-
-      <div class="card-grid">
-
-        <a class="card feature-card" href="blog.html">
-          <span class="feature-icon">✍️</span>
-          <h3>Chemistry blog</h3>
-          <p>Short explainers for key chemistry concepts.</p>
-          <span class="text-link">Read articles →</span>
-        </a>
-
-        <a class="card feature-card" href="classes.html">
-          <span class="feature-icon">🎥</span>
-          <h3>Live classes</h3>
-          <p>Browse sessions and join with a host-provided link.</p>
-          <span class="text-link">View classes →</span>
-        </a>
-
-        <a class="card feature-card" href="quizzes.html">
-          <span class="feature-icon">🧪</span>
-          <h3>Chemistry Quizzes</h3>
-          <p>Test your knowledge, practise questions and discover areas to improve.</p>
-          <span class="text-link">Start practising →</span>
-        </a>
-
-        <a class="card feature-card" href="signup.html">
-          <span class="feature-icon">⚡</span>
-          <h3>Create your account</h3>
-          <p>Sign up to start building your ChemVibe profile.</p>
-          <span class="text-link">Get started →</span>
-        </a>
-
-      </div>
-    </section>
-
-  </main>
-
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="footer-content">
-
-      <div class="footer-links">
-        <h3>Quick Links</h3>
-
-        <nav aria-label="Footer navigation">
-          <a href="#library">Library</a>
-          <a href="blog.html">Blog</a>
-          <a href="classes.html">Live Classes</a>
-          <a href="quizzes.html">Quizzes</a>
-          <a href="notifications.html">Notifications</a>
-          <a href="forum.html">Discussion Forum</a>
-          <a href="about.html">About</a>
-          <a href="dashboard.html">Dashboard</a>
-        </nav>
-      </div>
-
-      <div class="footer-credits">
-        <p>
-          <strong>Website Creator &amp; Founder:</strong><br>
-          Muhumuza Trevor Mbabazi
-        </p>
-
-        <p>
-          <strong>Content Creator:</strong><br>
-          Dr. Ruth Mbabazi
-        </p>
-
-        <p>© 2026 ChemVibe. All rights reserved.</p>
-      </div>
-
-    </div>
-  </footer>
-
-  <script type="module" src="app.js"></script>
-</body>
-</html>
-s
+.logo-mark {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: inline-block;
+  border: 2px solid var(--cyan);
+  border-radius: 50%;
+  background: var(--navy);
+  overflow: hidden;
+}
