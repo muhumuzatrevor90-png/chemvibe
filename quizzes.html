@@ -24,47 +24,73 @@
       display: none !important;
     }
 
+    /* STICKY QUIZ HEADER */
     .quiz-nav {
-      background: #102b50;
-      color: white;
-      padding: 15px 6%;
+      position: sticky;
+      top: 0;
+      z-index: 10000;
+      width: 100%;
+      background: linear-gradient(120deg, #101a2c, #1c2b43);
+      color: #ffffff;
+      padding: 12px 5%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 18px;
+      gap: 20px;
       flex-wrap: wrap;
+      border-bottom: 3px solid #35c4e8;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.22);
     }
 
+    /* LOGO VISIBILITY */
     .quiz-brand {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 5px 12px;
+      background: #ffffff;
+      border-radius: 10px;
       text-decoration: none;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
     }
 
-    .brand-logo {
+    .quiz-brand .brand-logo {
       display: block;
-      width: 190px;
-      height: 64px;
+      width: 175px;
+      height: 58px;
       object-fit: contain;
     }
 
+    /* HEADER NAVIGATION */
     .quiz-nav-links {
       display: flex;
       align-items: center;
-      gap: 22px;
+      justify-content: flex-end;
+      gap: 10px 19px;
       flex-wrap: wrap;
     }
 
     .quiz-nav-links a {
-      color: #e8f3ff;
+      color: #f0f7ff;
       text-decoration: none;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
+      padding: 9px 3px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s ease, border-color 0.2s ease;
     }
 
     .quiz-nav-links a:hover,
     .quiz-nav-links a.active {
-      color: #48d6d0;
+      color: #55d6bc;
+      border-bottom-color: #55d6bc;
+    }
+
+    .quiz-nav-links a:focus-visible {
+      outline: 2px solid #35c4e8;
+      outline-offset: 4px;
+      border-radius: 3px;
     }
 
     /* CHEMVIBE ANNOUNCEMENT MARQUEE */
@@ -520,19 +546,36 @@
       margin-top: 15px;
     }
 
-    @media (max-width: 650px) {
+    /* RESPONSIVE HEADER AND PAGE */
+    @media (max-width: 900px) {
       .quiz-nav {
         justify-content: center;
       }
 
-      .brand-logo {
+      .quiz-nav-links {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .quiz-nav {
+        padding: 10px 12px;
+        gap: 10px;
+      }
+
+      .quiz-brand .brand-logo {
         width: 155px;
-        height: 54px;
+        height: 52px;
       }
 
       .quiz-nav-links {
         justify-content: center;
-        gap: 15px;
+        gap: 5px 13px;
+      }
+
+      .quiz-nav-links a {
+        font-size: 13px;
+        padding: 7px 2px;
       }
 
       .quiz-hero {
