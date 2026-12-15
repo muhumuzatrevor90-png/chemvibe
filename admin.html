@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -10,12 +9,16 @@
 </head>
 <body class="admin-page">
   <header class="site-header">
-    <a class="brand" href="index.html"><span class="logo-mark" aria-hidden="true"><span></span><i></i><b></b></span>ChemVibe</a>
+    <a class="brand" href="index.html">
+      <span class="logo-mark" aria-hidden="true"><span></span><i></i><b></b></span>
+      ChemVibe
+    </a>
     <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
     <nav class="nav" id="main-nav">
       <a href="index.html">Library</a>
       <a href="blog.html">Blog</a>
       <a href="classes.html">Live classes</a>
+      <a href="videos.html">Video Learning</a>
       <a href="notifications.html">Notifications</a>
       <a href="profile.html">Profile</a>
       <a href="about.html">About</a>
@@ -30,15 +33,17 @@
     <section class="page-hero compact">
       <span class="eyebrow">RESTRICTED ACCESS</span>
       <h1>ChemVibe admin<br><span>control panel.</span></h1>
-      <p>Authorized administrator: Muhumuza Trevor Mbabazi (muhumuzatrevormbabazi@gmail.com).</p>
+      <p>Authorized administrator: Muhumuza Trevor Mbabazi.</p>
     </section>
 
     <section class="section" id="admin-denied" hidden>
       <div class="panel form-panel">
         <span class="tag">RESTRICTED</span>
-        <h2 style="margin-top: 14px;">Access restricted</h2>
-        <p class="muted" id="admin-denied-reason">Sign in with muhumuzatrevormbabazi@gmail.com to publish study resources, schedule live classes, write blog posts, or post notifications.</p>
-        <div class="button-row" style="margin-top: 18px;">
+        <h2 style="margin-top:14px;">Access restricted</h2>
+        <p class="muted" id="admin-denied-reason">
+          Sign in with the administrator account to access this dashboard.
+        </p>
+        <div class="button-row" style="margin-top:18px;">
           <a class="button primary" href="signin.html">Sign in</a>
           <a class="button secondary" href="index.html">Back to library</a>
         </div>
@@ -47,6 +52,7 @@
 
     <section class="section" id="admin-controls" hidden>
       <div class="card-grid">
+
         <article class="card admin-form-card">
           <span class="tag">LIBRARY MANAGER</span>
           <h2>Upload new study resource</h2>
@@ -115,10 +121,41 @@
               <input class="field" id="notif-title" type="text" placeholder="e.g., Weekend Organic Q&amp;A Session" required>
             </label>
             <label class="field-label" for="notif-message">Message
-              <textarea class="field textarea-field" id="notif-message" placeholder="Write the update to show on Notifications..." required></textarea>
+              <textarea class="field textarea-field" id="notif-message" placeholder="Write the update..." required></textarea>
             </label>
             <button class="button primary full" type="submit">Publish notification</button>
             <p class="status" id="notification-status" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+
+        <article class="card admin-form-card">
+          <span class="tag">VIDEO LEARNING CENTRE</span>
+          <h2>Publish a YouTube lesson</h2>
+          <p class="muted">Add a chemistry lesson for students to watch in ChemVibe.</p>
+          <form id="video-form">
+            <label class="field-label" for="video-title">Video title
+              <input class="field" id="video-title" type="text" placeholder="e.g., Introduction to Chemical Bonding" required>
+            </label>
+            <label class="field-label" for="video-topic">Chemistry topic
+              <select class="field" id="video-topic" required>
+                <option value="">Choose a topic</option>
+                <option value="General Chemistry">General Chemistry</option>
+                <option value="Organic Chemistry">Organic Chemistry</option>
+                <option value="Inorganic Chemistry">Inorganic Chemistry</option>
+                <option value="Physical Chemistry">Physical Chemistry</option>
+                <option value="Analytical Chemistry">Analytical Chemistry</option>
+                <option value="Biochemistry">Biochemistry</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+            <label class="field-label" for="video-description">Lesson description
+              <textarea class="field textarea-field" id="video-description" placeholder="Briefly explain what students will learn..." required></textarea>
+            </label>
+            <label class="field-label" for="video-youtube-url">YouTube video URL
+              <input class="field" id="video-youtube-url" type="url" placeholder="https://www.youtube.com/watch?v=..." required>
+            </label>
+            <button class="button primary full" type="submit">Publish video lesson</button>
+            <p class="status" id="video-status" role="status" aria-live="polite"></p>
           </form>
         </article>
       </div>
@@ -127,7 +164,7 @@
         <div class="section-heading">
           <div>
             <h2>Student messages inbox &amp; direct send</h2>
-            <p>Updates live: send messages to a student or all students, reply to conversations, or delete messages.</p>
+            <p>Send messages to students, reply to conversations, and manage messages.</p>
           </div>
         </div>
 
@@ -144,7 +181,7 @@
               <input class="field" id="admin-msg-subject" type="text" placeholder="e.g., Lab Reminder or Study Tip" required>
             </label>
             <label class="field-label" for="admin-msg-body">Message
-              <textarea class="field textarea-field" id="admin-msg-body" placeholder="Write your message to students..." required></textarea>
+              <textarea class="field textarea-field" id="admin-msg-body" placeholder="Write your message..." required></textarea>
             </label>
             <button class="button primary" type="submit">Send message</button>
             <p class="status" id="admin-send-status" role="status" aria-live="polite"></p>
@@ -159,7 +196,7 @@
         <div class="section-heading">
           <div>
             <h2>Manage published content</h2>
-            <p>Edit or delete items stored in Firestore across Library, Live Classes, Blog, and Notifications.</p>
+            <p>Edit or delete content from the Library, Live Classes, Blog, Notifications and Video Learning Centre.</p>
           </div>
           <button class="button secondary" id="refresh-content-btn" type="button">Refresh list</button>
         </div>
@@ -188,6 +225,9 @@
 
         <h3 class="admin-list-heading">Published notifications</h3>
         <div class="card-grid" id="manage-notifications"></div>
+
+        <h3 class="admin-list-heading">Published video lessons</h3>
+        <div class="card-grid" id="manage-videos"></div>
       </div>
     </section>
   </main>
@@ -196,24 +236,11 @@
 
   <script type="module">
     import {
-      collection,
-      addDoc,
-      getDocs,
-      doc,
-      updateDoc,
-      deleteDoc,
-      orderBy,
-      query,
-      onSnapshot,
-      serverTimestamp
+      collection, addDoc, getDocs, doc, updateDoc,
+      deleteDoc, orderBy, query, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    import {
-      configured,
-      db,
-      observeAuth,
-      isAdmin
-    } from "./firebase.js";
+    import { configured, db, observeAuth, isAdmin } from "./firebase.js";
 
     const controls = document.getElementById("admin-controls");
     const denied = document.getElementById("admin-denied");
@@ -229,14 +256,45 @@
 
     const markingRead = new Set();
 
+    function extractYouTubeVideoId(value) {
+      try {
+        const url = new URL(value.trim());
+        if (url.protocol !== "https:") return "";
+
+        const host = url.hostname.toLowerCase().replace(/^www\./, "");
+        let videoId = "";
+
+        if (host === "youtu.be") {
+          videoId = url.pathname.split("/").filter(Boolean)[0] || "";
+        } else if (
+          host === "youtube.com" ||
+          host === "m.youtube.com" ||
+          host === "youtube-nocookie.com"
+        ) {
+          if (url.pathname === "/watch") {
+            videoId = url.searchParams.get("v") || "";
+          } else {
+            const parts = url.pathname.split("/").filter(Boolean);
+            if (["embed", "shorts", "live"].includes(parts[0])) {
+              videoId = parts[1] || "";
+            }
+          }
+        }
+
+        return /^[a-zA-Z0-9_-]{11}$/.test(videoId) ? videoId : "";
+      } catch {
+        return "";
+      }
+    }
+
     const SCHEMAS = {
       resources: {
         label: "Study Resource",
         containerId: "manage-resources",
         emptyText: "No published resources in Firestore yet.",
-        badge: (d) => (d.type || "RESOURCE").toUpperCase(),
-        heading: (d) => d.title || "Untitled resource",
-        meta: (d) => `${d.price || "Free"} • ${d.link || ""}`,
+        badge: d => (d.type || "RESOURCE").toUpperCase(),
+        heading: d => d.title || "Untitled resource",
+        meta: d => `${d.price || "Free"} • ${d.link || ""}`,
         fields: [
           { key: "title", label: "Resource title", type: "text", required: true },
           { key: "type", label: "Resource type", type: "text", required: true },
@@ -249,8 +307,8 @@
         containerId: "manage-classes",
         emptyText: "No scheduled classes in Firestore yet.",
         badge: () => "LIVE SESSION",
-        heading: (d) => d.topic || "Chemistry Session",
-        meta: (d) => `${d.time || "Schedule TBA"} • ${d.link || ""}`,
+        heading: d => d.topic || "Chemistry Session",
+        meta: d => `${d.time || "Schedule TBA"} • ${d.link || ""}`,
         fields: [
           { key: "topic", label: "Session topic", type: "text", required: true },
           { key: "time", label: "Date & time", type: "text", required: true },
@@ -261,9 +319,9 @@
         label: "Blog Post",
         containerId: "manage-posts",
         emptyText: "No published blog posts in Firestore yet.",
-        badge: (d) => (d.tag || "ARTICLE").toUpperCase(),
-        heading: (d) => d.title || "Untitled article",
-        meta: (d) => d.summary || "",
+        badge: d => (d.tag || "ARTICLE").toUpperCase(),
+        heading: d => d.title || "Untitled article",
+        meta: d => d.summary || "",
         fields: [
           { key: "tag", label: "Topic tag", type: "text", required: true },
           { key: "title", label: "Article title", type: "text", required: true },
@@ -274,20 +332,33 @@
         label: "Notification",
         containerId: "manage-notifications",
         emptyText: "No published notifications in Firestore yet.",
-        badge: (d) => (d.tag || "UPDATE").toUpperCase(),
-        heading: (d) => d.title || "Update",
-        meta: (d) => d.message || "",
+        badge: d => (d.tag || "UPDATE").toUpperCase(),
+        heading: d => d.title || "Update",
+        meta: d => d.message || "",
         fields: [
           { key: "tag", label: "Update badge", type: "text", required: true },
           { key: "title", label: "Notification title", type: "text", required: true },
           { key: "message", label: "Message", type: "textarea", required: true }
+        ]
+      },
+      videos: {
+        label: "Video Lesson",
+        containerId: "manage-videos",
+        emptyText: "No video lessons published yet.",
+        badge: d => d.topic || "VIDEO LESSON",
+        heading: d => d.title || "Untitled video lesson",
+        meta: d => d.description || d.youtubeUrl || "",
+        fields: [
+          { key: "title", label: "Video title", type: "text", required: true },
+          { key: "topic", label: "Chemistry topic", type: "text", required: true },
+          { key: "description", label: "Lesson description", type: "textarea", required: true },
+          { key: "youtubeUrl", label: "YouTube video URL", type: "url", required: true }
         ]
       }
     };
 
     function formatMessageTime(timestamp) {
       if (!timestamp?.toDate) return "";
-
       return timestamp.toDate().toLocaleString([], {
         dateStyle: "short",
         timeStyle: "short"
@@ -301,11 +372,10 @@
       const previousValue = select.value;
       const students = new Map();
 
-      items.forEach((item) => {
+      items.forEach(item => {
         if (item.senderRole !== "admin" && item.studentUid) {
           const label =
             `${item.studentName || "Student"} (${item.studentEmail || item.studentUid})`;
-
           students.set(item.studentUid, label);
         }
       });
@@ -324,7 +394,7 @@
         select.appendChild(option);
       });
 
-      if ([...select.options].some((option) => option.value === previousValue)) {
+      if ([...select.options].some(option => option.value === previousValue)) {
         select.value = previousValue;
       }
     }
@@ -335,22 +405,18 @@
         item.senderRole !== "student" ||
         item.readByAdmin === true ||
         markingRead.has(item.id)
-      ) {
-        return;
-      }
+      ) return;
 
       markingRead.add(item.id);
 
       updateDoc(doc(db, "messages", item.id), {
         readByAdmin: true,
         readAtAdmin: serverTimestamp()
-      })
-        .catch((error) => {
-          console.warn("Could not update admin read receipt:", error);
-        })
-        .finally(() => {
-          markingRead.delete(item.id);
-        });
+      }).catch(error => {
+        console.warn("Could not update admin read receipt:", error);
+      }).finally(() => {
+        markingRead.delete(item.id);
+      });
     }
 
     function createMessageCard(item) {
@@ -384,7 +450,6 @@
           : "Sent by ChemVibe Admin";
 
         body.textContent = item.message || "";
-
         const time = document.createElement("small");
         time.textContent = formatMessageTime(item.createdAt);
         time.style.display = "block";
@@ -440,12 +505,9 @@
 
               replyBox.value = "";
               inboxStatus.textContent = "Reply sent to the student.";
-
             } catch (error) {
               console.error("Could not send chat reply:", error);
-              inboxStatus.textContent =
-                `Could not send reply: ${error.message}`;
-
+              inboxStatus.textContent = `Could not send reply: ${error.message}`;
             } finally {
               sendReplyButton.disabled = false;
             }
@@ -458,16 +520,13 @@
           receipt.textContent = item.readByStudent
             ? "✓✓ Read by student"
             : "✓ Sent to student";
-
           card.appendChild(receipt);
         }
-
       } else {
         if (item.senderRole === "admin") {
-          tag.textContent =
-            item.recipientUid === "ALL"
-              ? "ADMIN BROADCAST"
-              : "SENT BY ADMIN";
+          tag.textContent = item.recipientUid === "ALL"
+            ? "ADMIN BROADCAST"
+            : "SENT BY ADMIN";
         } else {
           tag.textContent = item.reply ? "REPLIED" : "NEW MESSAGE";
         }
@@ -475,17 +534,15 @@
         heading.textContent = item.subject || "Message";
 
         if (item.senderRole === "admin") {
-          metaLine.textContent =
-            item.recipientUid === "ALL"
-              ? "To: All students"
-              : `To: ${item.recipientLabel || item.recipientUid}`;
+          metaLine.textContent = item.recipientUid === "ALL"
+            ? "To: All students"
+            : `To: ${item.recipientLabel || item.recipientUid}`;
         } else {
           metaLine.textContent =
             `From: ${item.studentName || "Student"} (${item.studentEmail || ""})`;
         }
 
         body.textContent = item.message || "";
-
         card.append(tag, heading, metaLine, body);
 
         if (item.senderRole !== "admin") {
@@ -513,14 +570,10 @@
                 reply: replyBox.value.trim(),
                 repliedAt: serverTimestamp()
               });
-
               inboxStatus.textContent = "Reply saved.";
-
             } catch (error) {
               console.error(error);
-              inboxStatus.textContent =
-                `Error saving reply: ${error.message}`;
-
+              inboxStatus.textContent = `Error saving reply: ${error.message}`;
             } finally {
               saveReplyButton.disabled = false;
             }
@@ -538,20 +591,17 @@
 
       deleteButton.addEventListener("click", async () => {
         if (!confirm("Delete this message?")) return;
-
         try {
           await deleteDoc(doc(db, "messages", item.id));
           inboxStatus.textContent = "Message deleted.";
         } catch (error) {
           console.error(error);
-          inboxStatus.textContent =
-            `Error deleting message: ${error.message}`;
+          inboxStatus.textContent = `Error deleting message: ${error.message}`;
         }
       });
 
       actions.appendChild(deleteButton);
       card.appendChild(actions);
-
       return card;
     }
 
@@ -569,56 +619,45 @@
         orderBy("createdAt", "desc")
       );
 
-      unsubscribeMessages = onSnapshot(
-        messagesQuery,
-        (snapshot) => {
-          const items = snapshot.docs.map((messageDoc) => ({
-            id: messageDoc.id,
-            ...messageDoc.data()
-          }));
+      unsubscribeMessages = onSnapshot(messagesQuery, snapshot => {
+        const items = snapshot.docs.map(messageDoc => ({
+          id: messageDoc.id,
+          ...messageDoc.data()
+        }));
 
-          syncRecipientOptions(items);
+        syncRecipientOptions(items);
+        container.innerHTML = "";
 
-          container.innerHTML = "";
-
-          if (items.length === 0) {
-            const empty = document.createElement("div");
-            empty.className = "empty-state";
-            empty.style.gridColumn = "1 / -1";
-            empty.textContent = "No student messages yet.";
-            container.appendChild(empty);
-            return;
-          }
-
-          items.forEach((item) => {
-            container.appendChild(createMessageCard(item));
-          });
-        },
-        (error) => {
-          console.error("Messages inbox listener failed:", error);
-          container.innerHTML = "";
-
-          const message = document.createElement("p");
-          message.className = "muted";
-          message.textContent =
-            `Could not load messages: ${error.message}`;
-
-          container.appendChild(message);
+        if (items.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.style.gridColumn = "1 / -1";
+          empty.textContent = "No student messages yet.";
+          container.appendChild(empty);
+          return;
         }
-      );
+
+        items.forEach(item => container.appendChild(createMessageCard(item)));
+      }, error => {
+        console.error("Messages inbox listener failed:", error);
+        container.innerHTML = "";
+
+        const message = document.createElement("p");
+        message.className = "muted";
+        message.textContent = `Could not load messages: ${error.message}`;
+        container.appendChild(message);
+      });
     }
 
-    document.getElementById("admin-send-form")?.addEventListener("submit", async (event) => {
+    document.getElementById("admin-send-form")?.addEventListener("submit", async event => {
       event.preventDefault();
 
       const sendStatus = document.getElementById("admin-send-status");
       const recipientSelect = document.getElementById("admin-recipient");
       const recipientUid = recipientSelect.value;
-
-      const recipientLabel =
-        recipientUid === "ALL"
-          ? "All students"
-          : recipientSelect.options[recipientSelect.selectedIndex]?.textContent || recipientUid;
+      const recipientLabel = recipientUid === "ALL"
+        ? "All students"
+        : recipientSelect.options[recipientSelect.selectedIndex]?.textContent || recipientUid;
 
       const subject = document.getElementById("admin-msg-subject").value.trim();
       const message = document.getElementById("admin-msg-body").value.trim();
@@ -637,7 +676,6 @@
 
       try {
         if (recipientUid === "ALL") {
-          // Keep broadcasts in the existing compatible format.
           await addDoc(collection(db, "messages"), {
             senderRole: "admin",
             senderUid: currentAdmin.uid,
@@ -651,7 +689,6 @@
             createdAt: serverTimestamp()
           });
         } else {
-          // Direct messages use the new real-time chat format.
           await addDoc(collection(db, "messages"), {
             chatVersion: 2,
             senderRole: "admin",
@@ -667,11 +704,9 @@
 
         sendStatus.textContent = "Message sent.";
         event.target.reset();
-
       } catch (error) {
         console.error(error);
-        sendStatus.textContent =
-          `Error sending message: ${error.message}`;
+        sendStatus.textContent = `Error sending message: ${error.message}`;
       }
     });
 
@@ -685,7 +720,7 @@
 
       editFieldsContainer.innerHTML = "";
 
-      schema.fields.forEach((field) => {
+      schema.fields.forEach(field => {
         const label = document.createElement("label");
         label.className = "field-label";
         label.textContent = field.label;
@@ -694,14 +729,11 @@
           field.type === "textarea" ? "textarea" : "input"
         );
 
-        input.className =
-          field.type === "textarea"
-            ? "field textarea-field"
-            : "field";
+        input.className = field.type === "textarea"
+          ? "field textarea-field"
+          : "field";
 
-        if (field.type !== "textarea") {
-          input.type = field.type;
-        }
+        if (field.type !== "textarea") input.type = field.type;
 
         input.name = field.key;
         input.required = Boolean(field.required);
@@ -712,10 +744,7 @@
       });
 
       editPanel.hidden = false;
-      editPanel.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest"
-      });
+      editPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     document.getElementById("cancel-edit-btn")?.addEventListener("click", () => {
@@ -724,9 +753,8 @@
       editStatus.textContent = "";
     });
 
-    document.getElementById("edit-item-form")?.addEventListener("submit", async (event) => {
+    document.getElementById("edit-item-form")?.addEventListener("submit", async event => {
       event.preventDefault();
-
       if (!activeEdit || !db) return;
 
       editStatus.textContent = "Saving changes...";
@@ -735,51 +763,45 @@
       const schema = SCHEMAS[currentEdit.colName];
       const updates = {};
 
-      schema.fields.forEach((field) => {
-        const input = editFieldsContainer.querySelector(
-          `[name="${field.key}"]`
-        );
-
+      schema.fields.forEach(field => {
+        const input = editFieldsContainer.querySelector(`[name="${field.key}"]`);
         updates[field.key] = (input?.value || "").trim();
       });
 
+      if (
+        currentEdit.colName === "videos" &&
+        !extractYouTubeVideoId(updates.youtubeUrl || "")
+      ) {
+        editStatus.textContent = "Enter a valid HTTPS YouTube video link.";
+        return;
+      }
+
       try {
-        await updateDoc(
-          doc(db, currentEdit.colName, currentEdit.id),
-          {
-            ...updates,
-            updatedAt: serverTimestamp()
-          }
-        );
+        await updateDoc(doc(db, currentEdit.colName, currentEdit.id), {
+          ...updates,
+          updatedAt: serverTimestamp()
+        });
 
         editStatus.textContent = "Changes saved.";
         editPanel.hidden = true;
         activeEdit = null;
-
         await loadCollectionManager(currentEdit.colName);
-
       } catch (error) {
         console.error(error);
-        editStatus.textContent =
-          `Error updating item: ${error.message}`;
+        editStatus.textContent = `Error updating item: ${error.message}`;
       }
     });
 
     async function loadCollectionManager(colName) {
       const schema = SCHEMAS[colName];
       const container = document.getElementById(schema.containerId);
-
       if (!container || !db) return;
 
-      container.innerHTML =
-        `<p class="muted">Loading ${schema.label.toLowerCase()}s...</p>`;
+      container.innerHTML = `<p class="muted">Loading ${schema.label.toLowerCase()}s...</p>`;
 
       try {
         const snapshot = await getDocs(
-          query(
-            collection(db, colName),
-            orderBy("createdAt", "desc")
-          )
+          query(collection(db, colName), orderBy("createdAt", "desc"))
         );
 
         container.innerHTML = "";
@@ -789,12 +811,11 @@
           empty.className = "empty-state";
           empty.style.gridColumn = "1 / -1";
           empty.textContent = schema.emptyText;
-
           container.appendChild(empty);
           return;
         }
 
-        snapshot.forEach((documentSnapshot) => {
+        snapshot.forEach(documentSnapshot => {
           const item = documentSnapshot.data();
 
           const card = document.createElement("article");
@@ -817,7 +838,6 @@
           editButton.type = "button";
           editButton.className = "button secondary";
           editButton.textContent = "Edit";
-
           editButton.addEventListener("click", () => {
             openEditor(colName, documentSnapshot.id, item);
           });
@@ -828,14 +848,10 @@
           deleteButton.textContent = "Delete";
 
           deleteButton.addEventListener("click", async () => {
-            if (!confirm(`Delete this ${schema.label.toLowerCase()}?`)) {
-              return;
-            }
+            if (!confirm(`Delete this ${schema.label.toLowerCase()}?`)) return;
 
             try {
-              await deleteDoc(
-                doc(db, colName, documentSnapshot.id)
-              );
+              await deleteDoc(doc(db, colName, documentSnapshot.id));
 
               if (
                 activeEdit &&
@@ -847,7 +863,6 @@
               }
 
               await loadCollectionManager(colName);
-
             } catch (error) {
               console.error(error);
               alert(`Error deleting item: ${error.message}`);
@@ -858,26 +873,21 @@
           card.append(tag, heading, description, actions);
           container.appendChild(card);
         });
-
       } catch (error) {
         console.error(error);
-
         container.innerHTML = "";
 
         const message = document.createElement("p");
         message.className = "muted";
         message.textContent =
           `Could not load ${schema.label.toLowerCase()}s: ${error.message}`;
-
         container.appendChild(message);
       }
     }
 
     async function loadAllManagedContent() {
       await Promise.all(
-        Object.keys(SCHEMAS).map((colName) =>
-          loadCollectionManager(colName)
-        )
+        Object.keys(SCHEMAS).map(colName => loadCollectionManager(colName))
       );
     }
 
@@ -891,9 +901,8 @@
       denied.hidden = false;
       deniedReason.textContent = "Firebase is not configured yet.";
     } else {
-      observeAuth((user) => {
+      observeAuth(user => {
         const authorized = isAdmin(user);
-
         currentAdmin = authorized ? user : null;
 
         controls.hidden = !authorized;
@@ -909,15 +918,14 @@
           }
 
           deniedReason.textContent = user
-            ? `Signed in as ${user.email}. Only muhumuzatrevormbabazi@gmail.com has admin access.`
-            : "You must sign in with muhumuzatrevormbabazi@gmail.com to access the admin dashboard.";
+            ? `Signed in as ${user.email}. Only the administrator account has access.`
+            : "You must sign in with the administrator account to access this dashboard.";
         }
       });
     }
 
-    document.getElementById("resource-form")?.addEventListener("submit", async (event) => {
+    document.getElementById("resource-form")?.addEventListener("submit", async event => {
       event.preventDefault();
-
       const status = document.getElementById("resource-status");
       status.textContent = "Publishing resource...";
 
@@ -932,19 +940,15 @@
 
         status.textContent = "Study resource published to Firestore.";
         event.target.reset();
-
         await loadCollectionManager("resources");
-
       } catch (error) {
         console.error(error);
-        status.textContent =
-          `Error saving resource: ${error.message}`;
+        status.textContent = `Error saving resource: ${error.message}`;
       }
     });
 
-    document.getElementById("class-form")?.addEventListener("submit", async (event) => {
+    document.getElementById("class-form")?.addEventListener("submit", async event => {
       event.preventDefault();
-
       const status = document.getElementById("class-status");
       status.textContent = "Posting class schedule...";
 
@@ -958,19 +962,15 @@
 
         status.textContent = "Live class scheduled in Firestore.";
         event.target.reset();
-
         await loadCollectionManager("classes");
-
       } catch (error) {
         console.error(error);
-        status.textContent =
-          `Error scheduling class: ${error.message}`;
+        status.textContent = `Error scheduling class: ${error.message}`;
       }
     });
 
-    document.getElementById("blog-form")?.addEventListener("submit", async (event) => {
+    document.getElementById("blog-form")?.addEventListener("submit", async event => {
       event.preventDefault();
-
       const status = document.getElementById("blog-status");
       status.textContent = "Publishing blog post...";
 
@@ -984,19 +984,15 @@
 
         status.textContent = "Blog post published to Firestore.";
         event.target.reset();
-
         await loadCollectionManager("posts");
-
       } catch (error) {
         console.error(error);
-        status.textContent =
-          `Error publishing blog post: ${error.message}`;
+        status.textContent = `Error publishing blog post: ${error.message}`;
       }
     });
 
-    document.getElementById("notification-form")?.addEventListener("submit", async (event) => {
+    document.getElementById("notification-form")?.addEventListener("submit", async event => {
       event.preventDefault();
-
       const status = document.getElementById("notification-status");
       status.textContent = "Publishing notification...";
 
@@ -1010,13 +1006,43 @@
 
         status.textContent = "Notification published to Firestore.";
         event.target.reset();
-
         await loadCollectionManager("notifications");
-
       } catch (error) {
         console.error(error);
-        status.textContent =
-          `Error publishing notification: ${error.message}`;
+        status.textContent = `Error publishing notification: ${error.message}`;
+      }
+    });
+
+    document.getElementById("video-form")?.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const status = document.getElementById("video-status");
+      const youtubeUrl = document.getElementById("video-youtube-url").value.trim();
+      const videoId = extractYouTubeVideoId(youtubeUrl);
+
+      if (!videoId) {
+        status.textContent = "Please enter a valid HTTPS YouTube link.";
+        return;
+      }
+
+      status.textContent = "Publishing video lesson...";
+
+      try {
+        await addDoc(collection(db, "videos"), {
+          title: document.getElementById("video-title").value.trim(),
+          topic: document.getElementById("video-topic").value,
+          description: document.getElementById("video-description").value.trim(),
+          youtubeUrl,
+          youtubeVideoId: videoId,
+          createdAt: serverTimestamp()
+        });
+
+        status.textContent = "Video lesson published to the Video Learning Centre.";
+        event.target.reset();
+        await loadCollectionManager("videos");
+      } catch (error) {
+        console.error(error);
+        status.textContent = `Error publishing video lesson: ${error.message}`;
       }
     });
   </script>
