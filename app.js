@@ -1456,7 +1456,6 @@ function registerChemVibeServiceWorker() {
 /* =========================================
    START WEBSITE FEATURES
 ========================================= */
-
 initMenu();
 initAuthNav();
 initLibrary();
@@ -1467,3 +1466,5 @@ initAuthForms();
 initProfile();
 initStudentMessaging();
 initDashboard();
+
+registerChemVibeServiceWorker();
