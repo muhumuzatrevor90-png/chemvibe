@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a2c">
+  <title>Offline — ChemVibe</title>
+
+  <style>
+    :root {
+      --navy: #101a2c;
+      --navy2: #1c2b43;
+      --cyan: #35c4e8;
+      --teal: #55d6bc;
+      --paper: #f5f7fb;
+      --muted: #aebbd0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      background: var(--navy);
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    .offline-card {
+      width: 100%;
+      max-width: 480px;
+      padding: 42px 28px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 22px;
+      background: var(--navy2);
+      box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    }
+
+    .offline-icon {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 22px;
+      background: rgba(53,196,232,.12);
+      color: var(--cyan);
+      font-size: 38px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: 30px;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 26px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 14px 24px;
+      background: var(--cyan);
+      color: var(--navy);
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--teal);
+    }
+
+    .brand {
+      margin-top: 28px;
+      color: var(--cyan);
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="offline-card">
+    <div class="offline-icon">⌁</div>
+
+    <h1>You're Offline</h1>
+
+    <p>
+      It looks like your internet connection is unavailable.
+      Please reconnect to the internet and try again.
+      Your ChemVibe learning experience will be ready when
+      you're back online.
+    </p>
+
+    <button onclick="window.location.reload()">
+      Try Again
+    </button>
+
+    <div class="brand">CHEMVIBE</div>
+  </main>
+</body>
+</html>
