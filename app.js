@@ -1427,6 +1427,31 @@ function initDashboard() {
   });
 }
 
+/* =========================================
+   PROGRESSIVE WEB APP (PWA)
+========================================= */
+
+function registerChemVibeServiceWorker() {
+  if (!("serviceWorker" in navigator)) {
+    console.log("This browser does not support service workers.");
+    return;
+  }
+
+  navigator.serviceWorker.register("./service-worker.js")
+    .then((registration) => {
+      console.log(
+        "ChemVibe service worker registered:",
+        registration.scope
+      );
+    })
+    .catch((error) => {
+      console.error(
+        "ChemVibe service worker registration failed:",
+        error
+      );
+    });
+}
+
 
 /* =========================================
    START WEBSITE FEATURES
