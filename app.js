@@ -1426,6 +1426,54 @@ function initDashboard() {
     }
   });
 }
+/* =========================================
+   CHEMVIBE APP INSTALLATION
+========================================= */
+
+let deferredInstallPrompt = null;
+
+function initChemVibeInstall() {
+  const installButton = byId("install-app-button");
+
+  if (!installButton) return;
+
+  const isInstalled =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    navigator.standalone === true;
+
+  if (isInstalled) return;
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+
+    deferredInstallPrompt = event;
+    installButton.hidden = false;
+  });
+
+  installButton.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) {
+      alert(
+        "To install ChemVibe, open your browser menu and select Install app or Add to Home screen."
+      );
+      return;
+    }
+
+    deferredInstallPrompt.prompt();
+
+    const result = await deferredInstallPrompt.userChoice;
+
+    deferredInstallPrompt = null;
+
+    if (result.outcome === "accepted") {
+      installButton.hidden = true;
+    }
+  });
+
+  window.addEventListener("appinstalled", () => {
+    installButton.hidden = true;
+    deferredInstallPrompt = null;
+  });
+}
 
 /* =========================================
    PROGRESSIVE WEB APP (PWA)
