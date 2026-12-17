@@ -7,9 +7,11 @@ import {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
-  updateProfile
+  updateProfile,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ChemVibe Firebase configuration
@@ -66,4 +68,23 @@ export async function signOutCurrentUser() {
 // Monitor authentication state
 export function observeAuth(callback) {
   return onAuthStateChanged(auth, callback);
+}
+// Change the password of the currently signed-in user
+export async function changeCurrentPassword(currentPassword, newPassword) {
+  const user = auth.currentUser;
+
+  if (!user || !user.email) {
+    throw new Error("You must be signed in to change your password.");
+  }
+
+  const credential = EmailAuthProvider.credential(
+    user.email,
+    currentPassword
+  );
+
+  // Confirm the user's current password first.
+  await reauthenticateWithCredential(user, credential);
+
+  // Save the new password.
+  await updatePassword(user, newPassword);
 }
