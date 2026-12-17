@@ -122,52 +122,6 @@
       color: #c5d8e5;
     }
 
-    /* STUDENT DIRECTORY */
-
-    .student-directory-panel {
-      padding: 22px;
-      overflow-x: auto;
-      border: 1px solid var(--line, #e3e8f0);
-      border-radius: 16px;
-      background: #fff;
-      box-shadow: 0 8px 25px rgba(16, 26, 44, .045);
-    }
-
-    .student-table {
-      width: 100%;
-      min-width: 650px;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    .student-table th,
-    .student-table td {
-      padding: 14px;
-      border-bottom: 1px solid #e3e8f0;
-      text-align: left;
-    }
-
-    .student-table th {
-      color: #172b4d;
-      background: #f5f7fb;
-      font-size: .9rem;
-    }
-
-    .student-table td {
-      color: #526176;
-      font-size: .9rem;
-    }
-
-    .student-table tbody tr:hover {
-      background: #f5fbfd;
-    }
-
-    #student-directory-status {
-      margin-bottom: 15px;
-      color: #68758b;
-      font-size: .9rem;
-    }
-
     .admin-overview {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -248,10 +202,6 @@
         padding: 22px;
       }
 
-      .student-directory-panel {
-        padding: 14px;
-      }
-
       .admin-nav-dropdown {
         display: block;
         width: 100%;
@@ -306,6 +256,7 @@
 
       <div class="admin-nav-menu">
         <a href="admin.html">Admin Home</a>
+        <a href="admin-students.html">Student Accounts</a>
         <a href="admin-post.html">Post &amp; Upload</a>
         <a href="admin-manage.html">Manage Published Work</a>
         <a href="add-questions.html">Add Quiz Questions</a>
@@ -414,51 +365,6 @@
     </div>
 
 
-    <!-- REGISTERED STUDENTS DIRECTORY -->
-
-    <section class="section" id="student-directory">
-
-      <div class="section-heading">
-
-        <div>
-          <span class="tag">STUDENT RECORDS</span>
-
-          <h2>Registered Students</h2>
-
-          <p>
-            View the students who have created ChemVibe accounts.
-          </p>
-        </div>
-
-      </div>
-
-      <div class="student-directory-panel">
-
-        <p id="student-directory-status" aria-live="polite">
-          Loading student records...
-        </p>
-
-        <table class="student-table">
-
-          <thead>
-            <tr>
-              <th>No.</th>
-              <th>Student name</th>
-              <th>Email address</th>
-              <th>Registration date</th>
-            </tr>
-          </thead>
-
-          <tbody id="registered-students-list">
-          </tbody>
-
-        </table>
-
-      </div>
-
-    </section>
-
-
     <!-- ADMIN TOOLS -->
 
     <div class="section-heading">
@@ -478,6 +384,24 @@
 
 
     <div class="admin-overview">
+
+      <article class="admin-option">
+
+        <span class="tag">STUDENT MANAGEMENT</span>
+
+        <h2>Student Accounts</h2>
+
+        <p>
+          View registered student accounts, search student names and email
+          addresses, and monitor registration records.
+        </p>
+
+        <a class="button primary" href="admin-students.html">
+          View students
+        </a>
+
+      </article>
+
 
       <article class="admin-option">
 
@@ -640,10 +564,6 @@ const adminDropdown = document.getElementById("admin-nav-dropdown");
 const totalStudents = document.getElementById("total-students");
 const studentCountStatus = document.getElementById("student-count-status");
 
-const studentList = document.getElementById("registered-students-list");
-const studentDirectoryStatus =
-  document.getElementById("student-directory-status");
-
 let unsubscribeStudents = null;
 
 
@@ -657,21 +577,6 @@ function stopStudentCounter() {
 }
 
 
-function formatRegistrationDate(timestamp) {
-
-  if (!timestamp || typeof timestamp.toDate !== "function") {
-    return "Not available";
-  }
-
-  return timestamp.toDate().toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric"
-  });
-
-}
-
-
 function startStudentCounter() {
 
   stopStudentCounter();
@@ -681,11 +586,6 @@ function startStudentCounter() {
   studentCountStatus.textContent =
     "Loading student accounts...";
 
-  studentDirectoryStatus.textContent =
-    "Loading student records...";
-
-  studentList.replaceChildren();
-
 
   unsubscribeStudents = onSnapshot(
 
@@ -694,29 +594,15 @@ function startStudentCounter() {
     (snapshot) => {
 
       // Exclude administrator accounts.
-      const students = snapshot.docs
+      const students = snapshot.docs.filter((studentDoc) => {
 
-        .filter((studentDoc) => {
+        const student = studentDoc.data();
 
-          const student = studentDoc.data();
+        return student.role !== "admin"
+          && (student.email || "").toLowerCase()
+            !== "muhumuzatrevormbabazi@gmail.com";
 
-          return student.role !== "admin"
-            && student.email?.toLowerCase()
-              !== "muhumuzatrevormbabazi@gmail.com";
-
-        })
-
-        .sort((a, b) => {
-
-          const nameA =
-            (a.data().name || "").toLowerCase();
-
-          const nameB =
-            (b.data().name || "").toLowerCase();
-
-          return nameA.localeCompare(nameB);
-
-        });
+      });
 
 
       // UPDATE TOTAL STUDENT COUNT
@@ -727,77 +613,17 @@ function startStudentCounter() {
       studentCountStatus.textContent =
         "Student account records successfully loaded.";
 
-
-      // CLEAR OLD DIRECTORY ROWS
-
-      studentList.replaceChildren();
-
-
-      if (students.length === 0) {
-
-        studentDirectoryStatus.textContent =
-          "No student profiles have been registered in the users collection yet.";
-
-        return;
-
-      }
-
-
-      studentDirectoryStatus.textContent =
-        `Showing ${students.length} registered student account(s).`;
-
-
-      // DISPLAY STUDENT RECORDS
-
-      students.forEach((studentDoc, index) => {
-
-        const student = studentDoc.data();
-
-        const row = document.createElement("tr");
-
-        const numberCell = document.createElement("td");
-        const nameCell = document.createElement("td");
-        const emailCell = document.createElement("td");
-        const dateCell = document.createElement("td");
-
-
-        numberCell.textContent = index + 1;
-
-        nameCell.textContent =
-          student.name || "Name not provided";
-
-        emailCell.textContent =
-          student.email || "Email not available";
-
-        dateCell.textContent =
-          formatRegistrationDate(student.createdAt);
-
-
-        row.append(
-          numberCell,
-          nameCell,
-          emailCell,
-          dateCell
-        );
-
-        studentList.appendChild(row);
-
-      });
-
     },
 
 
     (error) => {
 
-      console.error("Student directory error:", error);
+      console.error("Student counter error:", error);
 
       totalStudents.textContent = "—";
 
       studentCountStatus.textContent =
-        "Unable to load student accounts.";
-
-      studentDirectoryStatus.textContent =
-        "Could not retrieve student records. Check Firestore permissions.";
+        "Unable to load student accounts. Check Firestore permissions.";
 
     }
 
@@ -839,8 +665,6 @@ if (!configured || !db) {
       stopStudentCounter();
 
       totalStudents.textContent = "—";
-
-      studentList.replaceChildren();
 
       if (user) {
 
