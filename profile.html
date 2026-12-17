@@ -1,85 +1,447 @@
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#101a2c">
+  <meta name="theme-color" content="#101a2c">
   <meta name="description" content="Manage your ChemVibe account and communicate with the administrator.">
   <title>Profile — ChemVibe</title>
   <link rel="icon" type="image/png" href="chemvibe-logo.png">
   <link rel="stylesheet" href="style.css">
+
   <style>
-    .brand { display:inline-flex; align-items:center; text-decoration:none; }
-    .brand-logo { display:block; width:190px; height:64px; object-fit:contain; }
-    .chemvibe-marquee { display:flex; align-items:center; width:100%; height:46px; overflow:hidden; background:#102b46; color:#fff; border-bottom:2px solid #1b9aaa; }
-    .marquee-label { flex-shrink:0; height:100%; display:flex; align-items:center; padding:0 16px; background:#1b9aaa; color:#fff; font-size:11px; font-weight:800; letter-spacing:1px; z-index:2; }
-    .marquee-track { flex:1; min-width:0; overflow:hidden; }
-    .marquee-content { display:flex; align-items:center; width:max-content; animation:chemvibe-scroll 40s linear infinite; }
-    .marquee-content span { flex-shrink:0; padding:0 30px; font-size:13px; font-weight:500; white-space:nowrap; }
-    .chemvibe-marquee:hover .marquee-content { animation-play-state:paused; }
-    @keyframes chemvibe-scroll { from { transform:translateX(0); } to { transform:translateX(-50%); } }
-    @media(max-width:600px) {
-      .brand-logo { width:155px; height:54px; }
-      .chemvibe-marquee { height:42px; }
-      .marquee-label { padding:0 10px; font-size:9px; }
-      .marquee-content span { padding:0 18px; font-size:12px; }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
     }
-    @media(prefers-reduced-motion:reduce) { .marquee-content { animation:none; } }
-    .account-panel { max-width:900px; margin:28px auto; }
-    #student-message-panel { max-width:900px; margin:28px auto; padding:30px; border:1px solid #e1e8f0; border-radius:18px; background:#fff; box-shadow:0 8px 28px rgba(20,40,70,.06); }
-    #student-message-panel .tag { display:inline-block; padding:7px 12px; border-radius:30px; background:#e5f8f5; color:#087f72; font-size:11px; font-weight:800; letter-spacing:1px; }
-    #student-message-panel h2 { margin:15px 0 10px; color:#17263c; font-size:25px; }
-    #student-message-panel .message-intro { max-width:680px; margin-bottom:22px; color:#64748b; line-height:1.7; }
-    #student-message-panel .message-auth-note { padding:12px 15px; border-radius:9px; background:#fff7e8; color:#8a5b12; font-size:13px; }
-    #student-message-panel .chat-window { overflow:hidden; border:1px solid #dce6ed; border-radius:15px; background:#edf3f5; }
-    #student-message-panel .chat-header { display:flex; align-items:center; gap:13px; padding:17px 20px; background:#102b46; color:#fff; }
-    #student-message-panel .admin-avatar { display:flex; flex-shrink:0; align-items:center; justify-content:center; width:43px; height:43px; border-radius:50%; background:#1b9aaa; color:#fff; font-size:17px; font-weight:800; }
-    #student-message-panel .chat-contact { min-width:0; }
-    #student-message-panel .chat-contact strong { display:block; font-size:14px; font-weight:800; }
-    #student-message-panel .chat-contact span { display:block; margin-top:4px; color:#c4d5e2; font-size:12px; }
-    #student-message-panel .chat-online-dot { display:inline-block; width:7px; height:7px; margin-right:5px; border-radius:50%; background:#55d6bc; }
-    #student-message-panel .chat-conversation { display:flex; flex-direction:column; gap:13px; min-height:260px; max-height:480px; padding:22px 18px; overflow-y:auto; background-color:#edf3f5; background-image:radial-gradient(#dce6e9 .7px,transparent .7px); background-size:16px 16px; }
-    #student-messages-list { display:flex; flex-direction:column; gap:13px; width:100%; margin:0; }
-    #student-messages-list .empty-state { align-self:center; width:100%; box-sizing:border-box; padding:22px; border:1px dashed #cbd8df; border-radius:12px; background:rgba(255,255,255,.85); color:#64748b; text-align:center; font-size:13px; line-height:1.7; }
-    #student-messages-list .chat-message { display:flex; flex-direction:column; width:fit-content; max-width:78%; padding:11px 14px 8px; border-radius:13px; box-shadow:0 2px 5px rgba(20,40,70,.06); overflow-wrap:anywhere; }
-    #student-messages-list .student-message { align-self:flex-end; border:1px solid #bce8dc; border-top-right-radius:4px; background:#d9f8ed; color:#173c34; }
-    #student-messages-list .admin-message { align-self:flex-start; border:1px solid #e0e7ed; border-top-left-radius:4px; background:#fff; color:#24344b; }
-    #student-messages-list .chat-message .message-sender { margin:0 0 5px; color:#087f72; font-size:11px; font-weight:800; }
-    #student-messages-list .chat-message .message-text { margin:0; font-size:14px; line-height:1.6; white-space:pre-wrap; }
-    #student-messages-list .chat-message .message-time { align-self:flex-end; margin-top:6px; color:#718096; font-size:10px; }
-    #student-messages-list .chat-message .message-receipt { margin-left:5px; color:#087f72; font-size:10px; font-weight:700; }
-    #student-messages-list .chat-message .message-subject { display:block; margin-bottom:5px; font-size:11px; font-weight:800; }
-    #student-message-panel .message-composer { padding:19px; border-top:1px solid #dce6ed; background:#fff; }
-    #student-message-panel .field-label { display:block; margin:0 0 15px; color:#24344b; font-size:13px; font-weight:750; }
-    #student-message-panel .field { display:block; box-sizing:border-box; width:100%; margin-top:8px; padding:12px 14px; border:1px solid #cbd5e1; border-radius:9px; background:#fff; color:#17263c; font:inherit; font-size:14px; transition:border-color .2s,box-shadow .2s; }
-    #student-message-panel input.field { min-height:45px; }
-    #student-message-panel textarea.field { min-height:95px; resize:vertical; line-height:1.6; }
-    #student-message-panel .field:focus { outline:none; border-color:#0795b1; box-shadow:0 0 0 3px rgba(7,149,177,.13); }
-    #student-message-panel .field::placeholder { color:#94a3b8; }
-    #student-message-panel .composer-bottom { display:flex; align-items:center; justify-content:space-between; gap:15px; flex-wrap:wrap; }
-    #student-message-panel .send-button { min-width:155px; min-height:45px; padding:11px 19px; border:0; border-radius:9px; font-size:14px; font-weight:750; cursor:pointer; }
-    #student-message-panel .send-button:disabled { opacity:.55; cursor:not-allowed; }
-    #student-message-panel .message-status { min-height:20px; margin:10px 0 0; color:#087f72; font-size:12px; }
-    #student-message-panel .chat-hint { margin:0; color:#8190a2; font-size:11px; line-height:1.5; }
-    @media(max-width:600px) {
-      #student-message-panel { margin:18px auto; padding:15px; }
-      #student-message-panel h2 { font-size:22px; }
-      #student-message-panel .chat-header { padding:14px; }
-      #student-message-panel .chat-conversation { min-height:230px; max-height:420px; padding:15px 11px; }
-      #student-messages-list .chat-message { max-width:88%; }
-      #student-message-panel .message-composer { padding:14px; }
-      #student-message-panel .send-button { width:100%; }
-      #student-message-panel .composer-bottom { align-items:stretch; flex-direction:column; }
+
+    .brand-logo {
+      display: block;
+      width: 190px;
+      height: 64px;
+      object-fit: contain;
+    }
+
+    .chemvibe-marquee {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 46px;
+      overflow: hidden;
+      background: #102b46;
+      color: #fff;
+      border-bottom: 2px solid #1b9aaa;
+    }
+
+    .marquee-label {
+      flex-shrink: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      background: #1b9aaa;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      z-index: 2;
+    }
+
+    .marquee-track {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .marquee-content {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      animation: chemvibe-scroll 40s linear infinite;
+    }
+
+    .marquee-content span {
+      flex-shrink: 0;
+      padding: 0 30px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .chemvibe-marquee:hover .marquee-content {
+      animation-play-state: paused;
+    }
+
+    @keyframes chemvibe-scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @media (max-width: 600px) {
+      .brand-logo {
+        width: 155px;
+        height: 54px;
+      }
+
+      .chemvibe-marquee {
+        height: 42px;
+      }
+
+      .marquee-label {
+        padding: 0 10px;
+        font-size: 9px;
+      }
+
+      .marquee-content span {
+        padding: 0 18px;
+        font-size: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-content {
+        animation: none;
+      }
+    }
+
+    .account-panel {
+      max-width: 900px;
+      margin: 28px auto;
+    }
+
+    #student-message-panel {
+      max-width: 900px;
+      margin: 28px auto;
+      padding: 30px;
+      border: 1px solid #e1e8f0;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 8px 28px rgba(20,40,70,.06);
+    }
+
+    #student-message-panel .tag {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 30px;
+      background: #e5f8f5;
+      color: #087f72;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    #student-message-panel h2 {
+      margin: 15px 0 10px;
+      color: #17263c;
+      font-size: 25px;
+    }
+
+    #student-message-panel .message-intro {
+      max-width: 680px;
+      margin-bottom: 22px;
+      color: #64748b;
+      line-height: 1.7;
+    }
+
+    #student-message-panel .message-auth-note {
+      padding: 12px 15px;
+      border-radius: 9px;
+      background: #fff7e8;
+      color: #8a5b12;
+      font-size: 13px;
+    }
+
+    #student-message-panel .chat-window {
+      overflow: hidden;
+      border: 1px solid #dce6ed;
+      border-radius: 15px;
+      background: #edf3f5;
+    }
+
+    #student-message-panel .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 17px 20px;
+      background: #102b46;
+      color: #fff;
+    }
+
+    #student-message-panel .admin-avatar {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 43px;
+      height: 43px;
+      border-radius: 50%;
+      background: #1b9aaa;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    #student-message-panel .chat-contact {
+      min-width: 0;
+    }
+
+    #student-message-panel .chat-contact strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    #student-message-panel .chat-contact span {
+      display: block;
+      margin-top: 4px;
+      color: #c4d5e2;
+      font-size: 12px;
+    }
+
+    #student-message-panel .chat-online-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 5px;
+      border-radius: 50%;
+      background: #55d6bc;
+    }
+
+    #student-message-panel .chat-conversation {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      min-height: 260px;
+      max-height: 480px;
+      padding: 22px 18px;
+      overflow-y: auto;
+      background-color: #edf3f5;
+      background-image: radial-gradient(#dce6e9 .7px, transparent .7px);
+      background-size: 16px 16px;
+    }
+
+    #student-messages-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      width: 100%;
+      margin: 0;
+    }
+
+    #student-messages-list .empty-state {
+      align-self: center;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 22px;
+      border: 1px dashed #cbd8df;
+      border-radius: 12px;
+      background: rgba(255,255,255,.85);
+      color: #64748b;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    #student-messages-list .chat-message {
+      display: flex;
+      flex-direction: column;
+      width: fit-content;
+      max-width: 78%;
+      padding: 11px 14px 8px;
+      border-radius: 13px;
+      box-shadow: 0 2px 5px rgba(20,40,70,.06);
+      overflow-wrap: anywhere;
+    }
+
+    #student-messages-list .student-message {
+      align-self: flex-end;
+      border: 1px solid #bce8dc;
+      border-top-right-radius: 4px;
+      background: #d9f8ed;
+      color: #173c34;
+    }
+
+    #student-messages-list .admin-message {
+      align-self: flex-start;
+      border: 1px solid #e0e7ed;
+      border-top-left-radius: 4px;
+      background: #fff;
+      color: #24344b;
+    }
+
+    #student-messages-list .chat-message .message-sender {
+      margin: 0 0 5px;
+      color: #087f72;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    #student-messages-list .chat-message .message-text {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    #student-messages-list .chat-message .message-time {
+      align-self: flex-end;
+      margin-top: 6px;
+      color: #718096;
+      font-size: 10px;
+    }
+
+    #student-messages-list .chat-message .message-receipt {
+      margin-left: 5px;
+      color: #087f72;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    #student-messages-list .chat-message .message-subject {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    #student-message-panel .message-composer {
+      padding: 19px;
+      border-top: 1px solid #dce6ed;
+      background: #fff;
+    }
+
+    #student-message-panel .field-label {
+      display: block;
+      margin: 0 0 15px;
+      color: #24344b;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    #student-message-panel .field {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #fff;
+      color: #17263c;
+      font: inherit;
+      font-size: 14px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    #student-message-panel input.field {
+      min-height: 45px;
+    }
+
+    #student-message-panel textarea.field {
+      min-height: 95px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    #student-message-panel .field:focus {
+      outline: none;
+      border-color: #0795b1;
+      box-shadow: 0 0 0 3px rgba(7,149,177,.13);
+    }
+
+    #student-message-panel .field::placeholder {
+      color: #94a3b8;
+    }
+
+    #student-message-panel .composer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    #student-message-panel .send-button {
+      min-width: 155px;
+      min-height: 45px;
+      padding: 11px 19px;
+      border: 0;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    #student-message-panel .send-button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    #student-message-panel .message-status {
+      min-height: 20px;
+      margin: 10px 0 0;
+      color: #087f72;
+      font-size: 12px;
+    }
+
+    #student-message-panel .chat-hint {
+      margin: 0;
+      color: #8190a2;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 600px) {
+      #student-message-panel {
+        margin: 18px auto;
+        padding: 15px;
+      }
+
+      #student-message-panel h2 {
+        font-size: 22px;
+      }
+
+      #student-message-panel .chat-header {
+        padding: 14px;
+      }
+
+      #student-message-panel .chat-conversation {
+        min-height: 230px;
+        max-height: 420px;
+        padding: 15px 11px;
+      }
+
+      #student-messages-list .chat-message {
+        max-width: 88%;
+      }
+
+      #student-message-panel .message-composer {
+        padding: 14px;
+      }
+
+      #student-message-panel .send-button {
+        width: 100%;
+      }
+
+      #student-message-panel .composer-bottom {
+        align-items: stretch;
+        flex-direction: column;
+      }
     }
   </style>
 </head>
+
 <body>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="ChemVibe Home">
       <img class="brand-logo" src="chemvibe-logo.png" alt="ChemVibe — Learn Chemistry. Build Confidence.">
     </a>
+
     <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
+
     <nav class="nav" id="main-nav" aria-label="Main navigation">
       <a href="index.html">Library</a>
       <a href="blog.html">Blog</a>
@@ -98,18 +460,20 @@
 
   <div class="chemvibe-marquee" role="region" aria-label="ChemVibe announcements">
     <span class="marquee-label">CHEMVIBE NEWS</span>
-    <div class="marquee-track"><div class="marquee-content">
-      <span>🧪 Welcome to ChemVibe — Learn Chemistry. Build Confidence.</span>
-      <span>📚 Explore study resources and chemistry notes.</span>
-      <span>⚡ Practise quizzes and improve your chemistry skills.</span>
-      <span>💬 Connect and share knowledge in the Discussion Forum.</span>
-      <span>🎓 Stay focused. Keep learning. Keep growing!</span>
-      <span aria-hidden="true">🧪 Welcome to ChemVibe — Learn Chemistry. Build Confidence.</span>
-      <span aria-hidden="true">📚 Explore study resources and chemistry notes.</span>
-      <span aria-hidden="true">⚡ Practise quizzes and improve your chemistry skills.</span>
-      <span aria-hidden="true">💬 Connect and share knowledge in the Discussion Forum.</span>
-      <span aria-hidden="true">🎓 Stay focused. Keep learning. Keep growing!</span>
-    </div></div>
+    <div class="marquee-track">
+      <div class="marquee-content">
+        <span>🧪 Welcome to ChemVibe — Learn Chemistry. Build Confidence.</span>
+        <span>📚 Explore study resources and chemistry notes.</span>
+        <span>⚡ Practise quizzes and improve your chemistry skills.</span>
+        <span>💬 Connect and share knowledge in the Discussion Forum.</span>
+        <span>🎓 Stay focused. Keep learning. Keep growing!</span>
+        <span aria-hidden="true">🧪 Welcome to ChemVibe — Learn Chemistry. Build Confidence.</span>
+        <span aria-hidden="true">📚 Explore study resources and chemistry notes.</span>
+        <span aria-hidden="true">⚡ Practise quizzes and improve your chemistry skills.</span>
+        <span aria-hidden="true">💬 Connect and share knowledge in the Discussion Forum.</span>
+        <span aria-hidden="true">🎓 Stay focused. Keep learning. Keep growing!</span>
+      </div>
+    </div>
   </div>
 
   <main class="container">
@@ -118,85 +482,92 @@
       <h1>Profile settings</h1>
       <p>Manage your ChemVibe account and stay connected with the administrator.</p>
     </section>
-<section class="panel form-panel account-panel" id="change-password-panel">
-  <h2>Change password</h2>
-  <p class="muted">
-    Update your account password. You will need to confirm your current password first.
-  </p>
 
-  <form id="change-password-form">
+    <!-- CHANGE PASSWORD -->
+    <section class="panel form-panel account-panel" id="change-password-panel">
+      <h2>Change password</h2>
+      <p class="muted">
+        Update your account password. You will need to confirm your current password first.
+      </p>
 
-    <label class="field-label" for="current-password">
-      Current password
-      <input
-        class="field"
-        id="current-password"
-        type="password"
-        autocomplete="current-password"
-        required
-        minlength="6"
-        placeholder="Enter your current password"
-      >
-    </label>
-    <button
-      type="button"
-      class="password-toggle"
-      data-password-toggle="current-password"
-      aria-label="Show password"
-      aria-pressed="false"
-    >Show</button>
+      <form id="change-password-form">
+        <label class="field-label" for="current-password">
+          Current password
+          <input
+            class="field"
+            id="current-password"
+            type="password"
+            autocomplete="current-password"
+            required
+            minlength="6"
+            placeholder="Enter your current password"
+          >
+        </label>
 
-    <label class="field-label" for="new-password">
-      New password
-      <input
-        class="field"
-        id="new-password"
-        type="password"
-        autocomplete="new-password"
-        required
-        minlength="6"
-        placeholder="Enter your new password"
-      >
-    </label>
-    <button
-      type="button"
-      class="password-toggle"
-      data-password-toggle="new-password"
-      aria-label="Show password"
-      aria-pressed="false"
-    >Show</button>
+        <button
+          type="button"
+          class="password-toggle"
+          data-password-toggle="current-password"
+          aria-label="Show password"
+          aria-pressed="false"
+        >Show</button>
 
-    <label class="field-label" for="confirm-new-password">
-      Confirm new password
-      <input
-        class="field"
-        id="confirm-new-password"
-        type="password"
-        autocomplete="new-password"
-        required
-        minlength="6"
-        placeholder="Enter your new password again"
-      >
-    </label>
-    <button
-      type="button"
-      class="password-toggle"
-      data-password-toggle="confirm-new-password"
-      aria-label="Show password"
-      aria-pressed="false"
-    >Show</button>
+        <label class="field-label" for="new-password">
+          New password
+          <input
+            class="field"
+            id="new-password"
+            type="password"
+            autocomplete="new-password"
+            required
+            minlength="6"
+            placeholder="Enter your new password"
+          >
+        </label>
 
-    <button class="button primary" id="change-password-submit" type="submit">
-      Update password
-    </button>
+        <button
+          type="button"
+          class="password-toggle"
+          data-password-toggle="new-password"
+          aria-label="Show password"
+          aria-pressed="false"
+        >Show</button>
 
-    <p id="change-password-status" class="status" role="status" aria-live="polite"></p>
-  </form>
-</section>
+        <label class="field-label" for="confirm-new-password">
+          Confirm new password
+          <input
+            class="field"
+            id="confirm-new-password"
+            type="password"
+            autocomplete="new-password"
+            required
+            minlength="6"
+            placeholder="Enter your new password again"
+          >
+        </label>
+
+        <button
+          type="button"
+          class="password-toggle"
+          data-password-toggle="confirm-new-password"
+          aria-label="Show password"
+          aria-pressed="false"
+        >Show</button>
+
+        <button class="button primary" id="change-password-submit" type="submit">
+          Update password
+        </button>
+
+        <p id="change-password-status" class="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- ACCOUNT DETAILS -->
     <section class="panel form-panel account-panel">
       <h2>Account</h2>
       <p id="profile-status" class="muted">Not signed in.</p>
       <p id="profile-email" class="muted"></p>
+
       <div class="button-row">
         <a class="button primary" href="signin.html">Sign in</a>
         <a class="button secondary" href="signin.html">Create account</a>
@@ -204,11 +575,20 @@
       </div>
     </section>
 
+    <!-- STUDENT MESSAGING -->
     <section class="panel form-panel" id="student-message-panel">
       <span class="tag">INSTANT MESSAGING</span>
       <h2>Message the administrator</h2>
-      <p class="message-intro">Have a question about chemistry, study materials or your ChemVibe account? Chat directly with the administrator. New messages and replies will appear here automatically.</p>
-      <p class="message-auth-note" id="message-auth-note" hidden>Please sign in to send messages and view your conversations.</p>
+
+      <p class="message-intro">
+        Have a question about chemistry, study materials or your ChemVibe account?
+        Chat directly with the administrator. New messages and replies will appear here automatically.
+      </p>
+
+      <p class="message-auth-note" id="message-auth-note" hidden>
+        Please sign in to send messages and view your conversations.
+      </p>
+
       <div class="chat-window">
         <div class="chat-header">
           <div class="admin-avatar" aria-hidden="true">CV</div>
@@ -217,23 +597,52 @@
             <span><span class="chat-online-dot"></span>Direct support and student assistance</span>
           </div>
         </div>
-        <div class="chat-conversation" id="chat-conversation" aria-label="Your conversation with the administrator" aria-live="polite">
+
+        <div
+          class="chat-conversation"
+          id="chat-conversation"
+          aria-label="Your conversation with the administrator"
+          aria-live="polite"
+        >
           <div class="card-grid" id="student-messages-list">
-            <div class="empty-state" style="grid-column:1 / -1;">Sign in to view your messages and administrator replies.</div>
+            <div class="empty-state" style="grid-column:1 / -1;">
+              Sign in to view your messages and administrator replies.
+            </div>
           </div>
         </div>
+
         <div class="message-composer">
           <form id="student-message-form" class="message-form">
-            <label class="field-label" for="msg-subject">Subject
-              <input class="field" id="msg-subject" type="text" placeholder="e.g. Question about study materials" required>
+            <label class="field-label" for="msg-subject">
+              Subject
+              <input
+                class="field"
+                id="msg-subject"
+                type="text"
+                placeholder="e.g. Question about study materials"
+                required
+              >
             </label>
-            <label class="field-label" for="msg-body">Your message
-              <textarea class="field textarea-field" id="msg-body" placeholder="Type your message here..." required></textarea>
+
+            <label class="field-label" for="msg-body">
+              Your message
+              <textarea
+                class="field textarea-field"
+                id="msg-body"
+                placeholder="Type your message here..."
+                required
+              ></textarea>
             </label>
+
             <div class="composer-bottom">
-              <p class="chat-hint">Your conversation is private to your student account and the administrator.</p>
-              <button class="button primary send-button" id="msg-submit" type="submit">Send message</button>
+              <p class="chat-hint">
+                Your conversation is private to your student account and the administrator.
+              </p>
+              <button class="button primary send-button" id="msg-submit" type="submit">
+                Send message
+              </button>
             </div>
+
             <p class="status message-status" id="message-status" role="status" aria-live="polite"></p>
           </form>
         </div>
@@ -243,17 +652,21 @@
 
   <footer class="footer">
     <div class="footer-content">
-      <div class="footer-links"><h3>Quick Links</h3><nav>
-        <a href="index.html#library">Library</a>
-        <a href="blog.html">Blog</a>
-        <a href="classes.html">Live Classes</a>
-        <a href="quiz.html">Quizzes</a>
-        <a href="videos.html">Video Learning</a>
-        <a href="notifications.html">Notifications</a>
-        <a href="forum.html">Discussion Forum</a>
-        <a href="about.html">About</a>
-        <a href="dashboard.html">Dashboard</a>
-      </nav></div>
+      <div class="footer-links">
+        <h3>Quick Links</h3>
+        <nav>
+          <a href="index.html#library">Library</a>
+          <a href="blog.html">Blog</a>
+          <a href="classes.html">Live Classes</a>
+          <a href="quiz.html">Quizzes</a>
+          <a href="videos.html">Video Learning</a>
+          <a href="notifications.html">Notifications</a>
+          <a href="forum.html">Discussion Forum</a>
+          <a href="about.html">About</a>
+          <a href="dashboard.html">Dashboard</a>
+        </nav>
+      </div>
+
       <div class="footer-credits">
         <p><strong>Website Creator &amp; Founder:</strong><br>Muhumuza Trevor Mbabazi</p>
         <p><strong>Content Creator:</strong><br>Dr. Ruth Mbabazi</p>
@@ -261,7 +674,8 @@
       </div>
     </div>
   </footer>
+
   <script type="module" src="app.js"></script>
-   <script type="module" src="./auth-guard.js"></script>
+  <script type="module" src="./auth-guard.js"></script>
 </body>
 </html>
