@@ -1,0 +1,715 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#101a2c">
+  <title>Post & Upload — ChemVibe Admin</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="chemvibe-logo.png">
+
+  <style>
+    .brand-logo {
+      display: block;
+      width: 190px;
+      height: 64px;
+      object-fit: contain;
+    }
+
+    .admin-page-intro {
+      margin-bottom: 28px;
+    }
+
+    .admin-return-link {
+      display: inline-flex;
+      margin-top: 18px;
+    }
+
+    .admin-publishing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .admin-form-card {
+      min-width: 0;
+    }
+
+    .admin-form-card h2 {
+      margin-top: 12px;
+    }
+
+    .admin-form-card .status {
+      overflow-wrap: anywhere;
+    }
+
+    @media(max-width: 700px) {
+      .brand-logo {
+        width: 155px;
+        height: 54px;
+      }
+
+      .admin-publishing-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body class="admin-page">
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="ChemVibe Home">
+    <img src="chemvibe-logo.png" alt="ChemVibe" class="brand-logo">
+  </a>
+
+  <button class="menu-toggle" id="menu-toggle"
+    aria-label="Toggle menu" aria-expanded="false">☰</button>
+
+  <nav class="nav" id="main-nav">
+    <a href="index.html">Library</a>
+    <a href="blog.html">Blog</a>
+    <a href="classes.html">Live classes</a>
+    <a href="quiz.html">Quizzes</a>
+    <a href="videos.html">Video Learning</a>
+    <a href="notifications.html">Notifications</a>
+    <a href="profile.html">Profile</a>
+    <a href="about.html">About</a>
+    <a href="add-questions.html">Add Questions</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="forum.html">Discussion Forum</a>
+    <a class="active" href="admin.html">Admin</a>
+    <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
+  </nav>
+</header>
+
+<main class="container">
+
+  <section class="page-hero compact admin-page-intro">
+    <span class="eyebrow">ADMINISTRATION</span>
+    <h1>Post &amp; <span>upload.</span></h1>
+    <p>
+      Publish study resources, schedule live classes, share blog articles,
+      notify students and add video lessons.
+    </p>
+
+    <a class="button secondary admin-return-link" href="admin.html">
+      ← Admin dashboard
+    </a>
+  </section>
+
+  <section class="section" id="admin-denied" hidden>
+    <div class="panel form-panel">
+      <span class="tag">RESTRICTED</span>
+      <h2 style="margin-top:14px">Access restricted</h2>
+      <p class="muted" id="admin-denied-reason">
+        Sign in with the authorized administrator account to continue.
+      </p>
+
+      <div class="button-row" style="margin-top:18px">
+        <a class="button primary" href="signin.html">Sign in</a>
+        <a class="button secondary" href="index.html">Back to library</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="admin-controls" hidden>
+
+    <div class="section-heading">
+      <div>
+        <span class="tag">CONTENT PUBLISHING</span>
+        <h2>Manage student learning content</h2>
+        <p>
+          Use the forms below to publish new content to the ChemVibe website.
+        </p>
+      </div>
+    </div>
+
+    <div class="admin-publishing-grid">
+
+      <!-- STUDY RESOURCES -->
+
+      <article class="card admin-form-card">
+        <span class="tag">LIBRARY MANAGER</span>
+        <h2>Upload new study resource</h2>
+
+        <form id="resource-form">
+
+          <label class="field-label" for="res-title">
+            Resource title
+            <input class="field" id="res-title" type="text"
+              placeholder="e.g., Organic Synthesis Summary" required>
+          </label>
+
+          <label class="field-label" for="res-type">
+            Resource type
+            <input class="field" id="res-type" type="text"
+              placeholder="Notes / Practice / Past paper / Guide" required>
+          </label>
+
+          <label class="field-label" for="res-price">
+            Price label
+            <input class="field" id="res-price" type="text"
+              placeholder="e.g., UGX 5,000 or Free" required>
+          </label>
+
+          <label class="field-label" for="res-link">
+            PDF / File link
+            <input class="field" id="res-link" type="url"
+              placeholder="https://..." required>
+          </label>
+
+          <button class="button primary full" type="submit">
+            Publish resource
+          </button>
+
+          <p class="status" id="resource-status"
+            role="status" aria-live="polite"></p>
+
+        </form>
+      </article>
+
+      <!-- LIVE CLASSES -->
+
+      <article class="card admin-form-card">
+        <span class="tag">LIVE CLASS SCHEDULER</span>
+        <h2>Schedule a live session</h2>
+
+        <form id="class-form">
+
+          <label class="field-label" for="class-topic">
+            Session topic
+            <input class="field" id="class-topic" type="text"
+              placeholder="e.g., Chemical Equilibrium Q&amp;A" required>
+          </label>
+
+          <label class="field-label" for="class-time">
+            Date &amp; time
+            <input class="field" id="class-time" type="text"
+              placeholder="e.g., Saturday, 4:00 PM EAT" required>
+          </label>
+
+          <label class="field-label" for="class-link">
+            Meeting URL
+            <input class="field" id="class-link" type="url"
+              placeholder="https://meet.google.com/..." required>
+          </label>
+
+          <button class="button primary full" type="submit">
+            Post class schedule
+          </button>
+
+          <p class="status" id="class-status"
+            role="status" aria-live="polite"></p>
+
+        </form>
+      </article>
+
+      <!-- BLOG POSTS -->
+
+      <article class="card admin-form-card">
+        <span class="tag">BLOG PUBLISHER</span>
+        <h2>Publish a blog article</h2>
+
+        <form id="blog-form">
+
+          <label class="field-label" for="blog-tag">
+            Topic tag
+            <input class="field" id="blog-tag" type="text"
+              placeholder="e.g., ORGANIC / PHYSICAL / INORGANIC" required>
+          </label>
+
+          <label class="field-label" for="blog-title">
+            Article title
+            <input class="field" id="blog-title" type="text"
+              placeholder="e.g., Understanding Reaction Rates" required>
+          </label>
+
+          <label class="field-label" for="blog-summary">
+            Article summary
+            <textarea class="field textarea-field" id="blog-summary"
+              placeholder="Write a clear explanation for students..."
+              required></textarea>
+          </label>
+
+          <button class="button primary full" type="submit">
+            Publish blog post
+          </button>
+
+          <p class="status" id="blog-status"
+            role="status" aria-live="polite"></p>
+
+        </form>
+      </article>
+
+      <!-- NOTIFICATIONS -->
+
+      <article class="card admin-form-card">
+        <span class="tag">NOTIFICATIONS PUBLISHER</span>
+        <h2>Post a student notification</h2>
+
+        <form id="notification-form">
+
+          <label class="field-label" for="notif-tag">
+            Update badge
+            <input class="field" id="notif-tag" type="text"
+              placeholder="e.g., ANNOUNCEMENT / NEW NOTES" required>
+          </label>
+
+          <label class="field-label" for="notif-title">
+            Notification title
+            <input class="field" id="notif-title" type="text"
+              placeholder="e.g., Weekend Organic Q&amp;A Session" required>
+          </label>
+
+          <label class="field-label" for="notif-message">
+            Message
+            <textarea class="field textarea-field" id="notif-message"
+              placeholder="Write the update to show on Notifications..."
+              required></textarea>
+          </label>
+
+          <button class="button primary full" type="submit">
+            Publish notification
+          </button>
+
+          <p class="status" id="notification-status"
+            role="status" aria-live="polite"></p>
+
+        </form>
+      </article>
+
+      <!-- VIDEO LEARNING -->
+
+      <article class="card admin-form-card">
+        <span class="tag">VIDEO LEARNING CENTRE</span>
+        <h2>Publish a YouTube lesson</h2>
+
+        <form id="video-form">
+
+          <label class="field-label" for="video-title">
+            Video title
+            <input class="field" id="video-title" type="text"
+              placeholder="e.g., Introduction to Organic Chemistry" required>
+          </label>
+
+          <label class="field-label" for="video-topic">
+            Topic
+            <input class="field" id="video-topic" type="text"
+              placeholder="e.g., Organic Chemistry" required>
+          </label>
+
+          <label class="field-label" for="video-description">
+            Description
+            <textarea class="field textarea-field" id="video-description"
+              placeholder="Explain what students will learn in this lesson..."
+              required></textarea>
+          </label>
+
+          <label class="field-label" for="video-youtube-url">
+            YouTube video URL
+            <input class="field" id="video-youtube-url" type="url"
+              placeholder="https://www.youtube.com/watch?v=..." required>
+          </label>
+
+          <button class="button primary full" type="submit">
+            Publish video
+          </button>
+
+          <p class="status" id="video-status"
+            role="status" aria-live="polite"></p>
+
+        </form>
+      </article>
+
+    </div>
+
+    <div class="panel form-panel" style="margin-top:28px">
+      <span class="tag">ADMIN TIP</span>
+      <h3>Publishing content</h3>
+      <p class="muted">
+        After publishing, check the relevant student page to confirm that
+        the new resource, class, article, notification or video is displayed
+        correctly.
+      </p>
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="footer">
+  ChemVibe admin portal — authorized access only.
+</footer>
+
+<script type="module">
+
+import {
+  collection,
+  addDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+  configured,
+  db,
+  observeAuth,
+  isAdmin
+} from "./firebase.js";
+
+
+const controls = document.getElementById("admin-controls");
+const denied = document.getElementById("admin-denied");
+const deniedReason = document.getElementById("admin-denied-reason");
+
+
+// =====================================
+// ADMIN ACCESS CONTROL
+// =====================================
+
+if (!configured) {
+
+  controls.hidden = true;
+  denied.hidden = false;
+
+  deniedReason.textContent =
+    "Firebase is not configured yet.";
+
+} else {
+
+  observeAuth(user => {
+
+    const authorized = isAdmin(user);
+
+    controls.hidden = !authorized;
+    denied.hidden = authorized;
+
+    if (!authorized) {
+
+      if (user) {
+
+        deniedReason.textContent =
+          `Signed in as ${user.email}. Only the authorized administrator can access this page.`;
+
+      } else {
+
+        deniedReason.textContent =
+          "You must sign in with the authorized administrator account to access this page.";
+
+      }
+
+    }
+
+  });
+
+}
+
+
+// =====================================
+// YOUTUBE VIDEO ID VALIDATION
+// =====================================
+
+function getYouTubeVideoId(value) {
+
+  try {
+
+    const url = new URL(value.trim());
+
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+
+    let id = "";
+
+    if (host === "youtu.be") {
+
+      id = url.pathname.split("/").filter(Boolean)[0] || "";
+
+    } else if (
+      [
+        "youtube.com",
+        "m.youtube.com",
+        "youtube-nocookie.com"
+      ].includes(host)
+    ) {
+
+      if (url.pathname === "/watch") {
+
+        id = url.searchParams.get("v") || "";
+
+      } else {
+
+        const parts = url.pathname.split("/").filter(Boolean);
+
+        if (["embed", "shorts", "live"].includes(parts[0])) {
+          id = parts[1] || "";
+        }
+
+      }
+
+    }
+
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+
+  } catch {
+
+    return null;
+
+  }
+
+}
+
+
+// =====================================
+// PUBLISH STUDY RESOURCE
+// =====================================
+
+document.getElementById("resource-form")
+  ?.addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    const status = document.getElementById("resource-status");
+
+    if (!db) {
+      status.textContent = "Firebase is not available.";
+      return;
+    }
+
+    status.textContent = "Publishing resource…";
+
+    try {
+
+      await addDoc(collection(db, "resources"), {
+
+        title: document.getElementById("res-title").value.trim(),
+        type: document.getElementById("res-type").value.trim(),
+        price: document.getElementById("res-price").value.trim(),
+        link: document.getElementById("res-link").value.trim(),
+        createdAt: serverTimestamp()
+
+      });
+
+      status.textContent =
+        "Study resource published to Firestore.";
+
+      e.target.reset();
+
+    } catch (err) {
+
+      console.error(err);
+
+      status.textContent =
+        `Error saving resource: ${err.message}`;
+
+    }
+
+  });
+
+
+// =====================================
+// PUBLISH LIVE CLASS
+// =====================================
+
+document.getElementById("class-form")
+  ?.addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    const status = document.getElementById("class-status");
+
+    if (!db) {
+      status.textContent = "Firebase is not available.";
+      return;
+    }
+
+    status.textContent = "Posting class schedule…";
+
+    try {
+
+      await addDoc(collection(db, "classes"), {
+
+        topic: document.getElementById("class-topic").value.trim(),
+        time: document.getElementById("class-time").value.trim(),
+        link: document.getElementById("class-link").value.trim(),
+        createdAt: serverTimestamp()
+
+      });
+
+      status.textContent =
+        "Live class scheduled in Firestore.";
+
+      e.target.reset();
+
+    } catch (err) {
+
+      console.error(err);
+
+      status.textContent =
+        `Error scheduling class: ${err.message}`;
+
+    }
+
+  });
+
+
+// =====================================
+// PUBLISH BLOG POST
+// =====================================
+
+document.getElementById("blog-form")
+  ?.addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    const status = document.getElementById("blog-status");
+
+    if (!db) {
+      status.textContent = "Firebase is not available.";
+      return;
+    }
+
+    status.textContent = "Publishing blog post…";
+
+    try {
+
+      await addDoc(collection(db, "posts"), {
+
+        tag: document.getElementById("blog-tag").value.trim(),
+        title: document.getElementById("blog-title").value.trim(),
+        summary: document.getElementById("blog-summary").value.trim(),
+        createdAt: serverTimestamp()
+
+      });
+
+      status.textContent =
+        "Blog post published to Firestore.";
+
+      e.target.reset();
+
+    } catch (err) {
+
+      console.error(err);
+
+      status.textContent =
+        `Error publishing blog post: ${err.message}`;
+
+    }
+
+  });
+
+
+// =====================================
+// PUBLISH NOTIFICATION
+// =====================================
+
+document.getElementById("notification-form")
+  ?.addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    const status = document.getElementById("notification-status");
+
+    if (!db) {
+      status.textContent = "Firebase is not available.";
+      return;
+    }
+
+    status.textContent = "Publishing notification…";
+
+    try {
+
+      await addDoc(collection(db, "notifications"), {
+
+        tag: document.getElementById("notif-tag").value.trim(),
+        title: document.getElementById("notif-title").value.trim(),
+        message: document.getElementById("notif-message").value.trim(),
+        createdAt: serverTimestamp()
+
+      });
+
+      status.textContent =
+        "Notification published to Firestore.";
+
+      e.target.reset();
+
+    } catch (err) {
+
+      console.error(err);
+
+      status.textContent =
+        `Error publishing notification: ${err.message}`;
+
+    }
+
+  });
+
+
+// =====================================
+// PUBLISH YOUTUBE VIDEO
+// =====================================
+
+document.getElementById("video-form")
+  ?.addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    const status = document.getElementById("video-status");
+
+    if (!db) {
+      status.textContent = "Firebase is not available.";
+      return;
+    }
+
+    const youtubeUrl =
+      document.getElementById("video-youtube-url").value.trim();
+
+    const youtubeVideoId = getYouTubeVideoId(youtubeUrl);
+
+    if (!youtubeVideoId) {
+
+      status.textContent =
+        "Please enter a valid YouTube video link.";
+
+      return;
+
+    }
+
+    status.textContent = "Publishing video…";
+
+    try {
+
+      await addDoc(collection(db, "videos"), {
+
+        title: document.getElementById("video-title").value.trim(),
+        topic: document.getElementById("video-topic").value.trim(),
+        description: document.getElementById("video-description").value.trim(),
+        youtubeUrl,
+        youtubeVideoId,
+        createdAt: serverTimestamp()
+
+      });
+
+      status.textContent =
+        "Video successfully published to the Video Learning Centre.";
+
+      e.target.reset();
+
+    } catch (err) {
+
+      console.error(err);
+
+      status.textContent =
+        `Error publishing video: ${err.message}`;
+
+    }
+
+  });
+
+</script>
+
+<script type="module" src="app.js"></script>
+<script type="module" src="./auth-guard.js"></script>
+
+</body>
+</html>
