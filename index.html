@@ -1,12 +1,15 @@
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon-192.png" type="image/png" sizes="192x192">
-<meta name="theme-color" content="#101a2c">
+  <meta name="theme-color" content="#101a2c">
   <meta name="description" content="ChemVibe helps university chemistry students study smarter.">
+
   <title>ChemVibe — Chemistry study hub</title>
 
   <link rel="icon" type="image/png" href="chemvibe-logo.png">
@@ -27,16 +30,209 @@
       object-fit: contain;
     }
 
+    /* HERO SLIDER */
+    .hero-slider {
+      position: relative;
+      width: 100%;
+      min-height: 440px;
+      margin: 28px 0 38px;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #101a2c;
+      color: white;
+      isolation: isolate;
+    }
+
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding: 65px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+      background:
+        linear-gradient(90deg, rgba(16,26,44,.97), rgba(16,26,44,.72), rgba(16,26,44,.25)),
+        var(--slide-background);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .hero-slide.active {
+      position: relative;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .hero-slide-content {
+      max-width: 650px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-slide-tag {
+      display: inline-block;
+      padding: 8px 14px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(85,214,188,.5);
+      border-radius: 30px;
+      color: #55d6bc;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    .hero-slide h1 {
+      color: #fff;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+    }
+
+    .hero-slide h1 span {
+      color: #35c4e8;
+    }
+
+    .hero-slide p {
+      max-width: 540px;
+      color: #e1eaf4;
+      font-size: 17px;
+      line-height: 1.8;
+      margin-bottom: 25px;
+    }
+
+    .hero-slide-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-slide .button {
+      text-decoration: none;
+    }
+
+    .hero-slide .install-button {
+      border: 1px solid rgba(255,255,255,.4);
+      background: rgba(255,255,255,.1);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .hero-slide .install-button:hover {
+      background: rgba(255,255,255,.2);
+    }
+
+    .slider-arrow {
+      position: absolute;
+      z-index: 5;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 43px;
+      height: 43px;
+      border: 1px solid rgba(255,255,255,.4);
+      border-radius: 50%;
+      background: rgba(16,26,44,.65);
+      color: #fff;
+      font-size: 25px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .slider-arrow:hover {
+      background: #159fc5;
+    }
+
+    .slider-prev {
+      left: 18px;
+    }
+
+    .slider-next {
+      right: 18px;
+    }
+
+    .slider-dots {
+      position: absolute;
+      z-index: 5;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+    }
+
+    .slider-dot {
+      width: 10px;
+      height: 10px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,.5);
+      cursor: pointer;
+    }
+
+    .slider-dot.active {
+      width: 28px;
+      border-radius: 10px;
+      background: #35c4e8;
+    }
+
     @media (max-width: 600px) {
       .brand-logo {
         width: 155px;
         height: 54px;
+      }
+
+      .hero-slider {
+        min-height: 480px;
+        margin-top: 18px;
+        border-radius: 14px;
+      }
+
+      .hero-slide {
+        padding: 55px 25px 75px;
+        background:
+          linear-gradient(90deg, rgba(16,26,44,.94), rgba(16,26,44,.75)),
+          var(--slide-background);
+        background-size: cover;
+        background-position: center;
+      }
+
+      .hero-slide h1 {
+        font-size: 36px;
+      }
+
+      .hero-slide p {
+        font-size: 15px;
+      }
+
+      .slider-prev {
+        left: 8px;
+      }
+
+      .slider-next {
+        right: 8px;
+      }
+
+      .slider-arrow {
+        width: 35px;
+        height: 35px;
+        font-size: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-slide {
+        transition: none;
       }
     }
   </style>
 </head>
 
 <body>
+
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="ChemVibe Home">
       <img
@@ -46,7 +242,8 @@
       >
     </a>
 
-    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    <button class="menu-toggle" id="menu-toggle"
+      aria-label="Toggle menu" aria-expanded="false">☰</button>
 
     <nav class="nav" id="main-nav">
       <a class="active" href="index.html" aria-current="page">Library</a>
@@ -65,37 +262,139 @@
   </header>
 
   <main class="container">
-    <section class="hero">
-      <span class="eyebrow">CHEMISTRY, WITH A BETTER VIBE</span>
-      <h1>Make chemistry<br><span>click.</span></h1>
-      <p>
-        Find clear study resources, explore chemistry concepts,
-        and stay on track with your university studies.
-      </p>
-      <a class="button primary" href="#library">Explore resources</a>
-      <button
-  class="button primary"
-  id="install-app-button"
-  type="button"
-  hidden
->
-  <span aria-hidden="true">⬇</span>
-  Install ChemVibe App
-</button>
-    </section>
 
+    <!-- CHEMVIBE HERO IMAGE SLIDER -->
+    <section class="hero-slider"
+      id="heroCarousel"
+      aria-label="Featured ChemVibe highlights"
+      aria-roledescription="carousel">
+
+      <!-- SLIDE 1 -->
+      <div class="hero-slide active"
+        style="--slide-background: linear-gradient(120deg,#173c5c,#101a2c);"
+        role="group"
+        aria-label="Slide 1 of 3">
+
+        <div class="hero-slide-content">
+          <span class="hero-slide-tag">WELCOME TO CHEMVIBE</span>
+
+          <h1>Make chemistry <span>click.</span></h1>
+
+          <p>
+            Find clear study resources, explore chemistry concepts,
+            and stay on track with your university studies.
+          </p>
+
+          <div class="hero-slide-actions">
+            <a class="button primary" href="#library">
+              Explore resources
+            </a>
+
+            <button
+              class="button primary install-button"
+              id="install-app-button"
+              type="button"
+              hidden>
+              ⬇ Install ChemVibe App
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 2 -->
+      <div class="hero-slide"
+        style="--slide-background: linear-gradient(120deg,#164e63,#101a2c);"
+        role="group"
+        aria-label="Slide 2 of 3">
+
+        <div class="hero-slide-content">
+          <span class="hero-slide-tag">LEARN WITHOUT LIMITS</span>
+
+          <h1>Explore your chemistry <span>library.</span></h1>
+
+          <p>
+            Access study notes, university learning materials,
+            practice questions and useful study guides in one place.
+          </p>
+
+          <div class="hero-slide-actions">
+            <a class="button primary" href="#library">
+              Browse study materials
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 3 -->
+      <div class="hero-slide"
+        style="--slide-background: linear-gradient(120deg,#244b55,#101a2c);"
+        role="group"
+        aria-label="Slide 3 of 3">
+
+        <div class="hero-slide-content">
+          <span class="hero-slide-tag">PRACTISE. IMPROVE. EXCEL.</span>
+
+          <h1>Build confidence through <span>practice.</span></h1>
+
+          <p>
+            Challenge yourself with chemistry quizzes,
+            track your performance and discover areas to improve.
+          </p>
+
+          <div class="hero-slide-actions">
+            <a class="button primary" href="quiz.html">
+              Start practising
+            </a>
+
+            <a class="button primary install-button" href="dashboard.html">
+              View dashboard
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- PREVIOUS AND NEXT -->
+      <button class="slider-arrow slider-prev"
+        type="button"
+        aria-label="Previous slide">‹</button>
+
+      <button class="slider-arrow slider-next"
+        type="button"
+        aria-label="Next slide">›</button>
+
+      <!-- SLIDE INDICATORS -->
+      <div class="slider-dots" aria-label="Choose a slide">
+        <button class="slider-dot active"
+          type="button"
+          aria-label="Go to slide 1"
+          aria-current="true"></button>
+
+        <button class="slider-dot"
+          type="button"
+          aria-label="Go to slide 2"></button>
+
+        <button class="slider-dot"
+          type="button"
+          aria-label="Go to slide 3"></button>
+      </div>
+
+    </section>
+    <!-- END HERO SLIDER -->
+
+
+    <!-- RESOURCE SEARCH -->
     <section class="search-panel">
       <label class="search-box">
         <span aria-hidden="true">⌕</span>
         <input
           id="resource-search"
           type="search"
-          placeholder="Search topics or resources"
-        >
+          placeholder="Search topics or resources">
       </label>
 
       <div class="filter-row">
         <strong>Resource type</strong>
+
         <div class="chips" id="resource-filters">
           <button class="chip active" type="button" data-type="all">All</button>
           <button class="chip" type="button" data-type="Notes">Notes</button>
@@ -106,12 +405,15 @@
       </div>
     </section>
 
+
+    <!-- CHEMISTRY LIBRARY -->
     <section class="section" id="library">
       <div class="section-heading">
         <div>
           <h2>Chemistry library</h2>
           <p>Study resources published by the ChemVibe administrator.</p>
         </div>
+
         <span class="muted" id="resource-count">Loading resources...</span>
       </div>
 
@@ -126,6 +428,8 @@
       </p>
     </section>
 
+
+    <!-- STUDENT FEATURES -->
     <section class="section">
       <div class="section-heading">
         <div>
@@ -135,6 +439,7 @@
       </div>
 
       <div class="card-grid">
+
         <a class="card feature-card" href="blog.html">
           <span class="feature-icon">✍️</span>
           <h3>Chemistry blog</h3>
@@ -162,14 +467,20 @@
           <p>Sign in or create an account to start building your ChemVibe profile.</p>
           <span class="text-link">Get started →</span>
         </a>
+
       </div>
     </section>
+
   </main>
 
+
+  <!-- FOOTER -->
   <footer class="footer">
     <div class="footer-content">
+
       <div class="footer-links">
         <h3>Quick Links</h3>
+
         <nav>
           <a href="index.html#library">Library</a>
           <a href="blog.html">Blog</a>
@@ -184,18 +495,106 @@
       </div>
 
       <div class="footer-credits">
-        <p><strong>Website Creator &amp; Founder:</strong><br>
+        <p>
+          <strong>Website Creator &amp; Founder:</strong><br>
           Muhumuza Trevor Mbabazi
         </p>
-        <p><strong>Content Creator:</strong><br>
+
+        <p>
+          <strong>Content Creator:</strong><br>
           Dr. Ruth Mbabazi
         </p>
+
         <p>© 2026 ChemVibe. All rights reserved.</p>
       </div>
+
     </div>
   </footer>
 
+
+  <!-- EXISTING WEBSITE JAVASCRIPT -->
   <script type="module" src="app.js"></script>
-   <script type="module" src="./auth-guard.js"></script>
+  <script type="module" src="./auth-guard.js"></script>
+
+  <!-- HERO SLIDER JAVASCRIPT -->
+  <script>
+    (() => {
+      const carousel = document.getElementById("heroCarousel");
+
+      if (!carousel) return;
+
+      const slides = [...carousel.querySelectorAll(".hero-slide")];
+      const dots = [...carousel.querySelectorAll(".slider-dot")];
+      const previous = carousel.querySelector(".slider-prev");
+      const next = carousel.querySelector(".slider-next");
+
+      let currentIndex = 0;
+      let autoPlay;
+
+      function showSlide(index) {
+        currentIndex = (index + slides.length) % slides.length;
+
+        slides.forEach((slide, i) => {
+          const active = i === currentIndex;
+          slide.classList.toggle("active", active);
+          slide.setAttribute("aria-hidden", String(!active));
+        });
+
+        dots.forEach((dot, i) => {
+          const active = i === currentIndex;
+          dot.classList.toggle("active", active);
+
+          if (active) {
+            dot.setAttribute("aria-current", "true");
+          } else {
+            dot.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function startAutoPlay() {
+        stopAutoPlay();
+
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          autoPlay = setInterval(() => {
+            showSlide(currentIndex + 1);
+          }, 5000);
+        }
+      }
+
+      function stopAutoPlay() {
+        if (autoPlay) {
+          clearInterval(autoPlay);
+          autoPlay = null;
+        }
+      }
+
+      previous.addEventListener("click", () => {
+        showSlide(currentIndex - 1);
+        startAutoPlay();
+      });
+
+      next.addEventListener("click", () => {
+        showSlide(currentIndex + 1);
+        startAutoPlay();
+      });
+
+      dots.forEach((dot, index) => {
+        dot.addEventListener("click", () => {
+          showSlide(index);
+          startAutoPlay();
+        });
+      });
+
+      carousel.addEventListener("mouseenter", stopAutoPlay);
+      carousel.addEventListener("mouseleave", startAutoPlay);
+      carousel.addEventListener("focusin", stopAutoPlay);
+      carousel.addEventListener("focusout", startAutoPlay);
+
+      showSlide(0);
+      startAutoPlay();
+    })();
+  </script>
+
 </body>
 </html>
