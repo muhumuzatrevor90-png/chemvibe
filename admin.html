@@ -77,7 +77,7 @@
       max-width: 720px;
     }
 
-    /* STUDENT STATISTICS */
+    /* ADMIN STATISTICS */
 
     .admin-stats {
       display: grid;
@@ -119,7 +119,53 @@
     #student-count-status {
       margin-top: 12px;
       font-size: .85rem;
+      color: #c5d8e5;
+    }
+
+    /* STUDENT DIRECTORY */
+
+    .student-directory-panel {
+      padding: 22px;
+      overflow-x: auto;
+      border: 1px solid var(--line, #e3e8f0);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 8px 25px rgba(16, 26, 44, .045);
+    }
+
+    .student-table {
+      width: 100%;
+      min-width: 650px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .student-table th,
+    .student-table td {
+      padding: 14px;
+      border-bottom: 1px solid #e3e8f0;
+      text-align: left;
+    }
+
+    .student-table th {
+      color: #172b4d;
+      background: #f5f7fb;
+      font-size: .9rem;
+    }
+
+    .student-table td {
+      color: #526176;
+      font-size: .9rem;
+    }
+
+    .student-table tbody tr:hover {
+      background: #f5fbfd;
+    }
+
+    #student-directory-status {
+      margin-bottom: 15px;
       color: #68758b;
+      font-size: .9rem;
     }
 
     .admin-overview {
@@ -200,6 +246,10 @@
 
       .admin-stat-card {
         padding: 22px;
+      }
+
+      .student-directory-panel {
+        padding: 14px;
       }
 
       .admin-nav-dropdown {
@@ -290,6 +340,8 @@
   </section>
 
 
+  <!-- ACCESS DENIED -->
+
   <section class="section" id="admin-denied" hidden>
 
     <div class="panel form-panel">
@@ -320,9 +372,11 @@
   </section>
 
 
+  <!-- ADMIN DASHBOARD -->
+
   <section class="section" id="admin-controls" hidden>
 
-    <!-- STUDENT STATISTICS -->
+    <!-- PLATFORM STATISTICS -->
 
     <div class="section-heading">
 
@@ -338,15 +392,14 @@
 
     </div>
 
+
     <div class="admin-stats">
 
       <article class="admin-stat-card">
 
         <span class="stat-label">TOTAL REGISTERED STUDENTS</span>
 
-        <strong class="stat-number" id="total-students">
-          —
-        </strong>
+        <strong class="stat-number" id="total-students">—</strong>
 
         <span class="stat-description">
           Student accounts registered on ChemVibe
@@ -359,6 +412,51 @@
       </article>
 
     </div>
+
+
+    <!-- REGISTERED STUDENTS DIRECTORY -->
+
+    <section class="section" id="student-directory">
+
+      <div class="section-heading">
+
+        <div>
+          <span class="tag">STUDENT RECORDS</span>
+
+          <h2>Registered Students</h2>
+
+          <p>
+            View the students who have created ChemVibe accounts.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="student-directory-panel">
+
+        <p id="student-directory-status" aria-live="polite">
+          Loading student records...
+        </p>
+
+        <table class="student-table">
+
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Student name</th>
+              <th>Email address</th>
+              <th>Registration date</th>
+            </tr>
+          </thead>
+
+          <tbody id="registered-students-list">
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
 
 
     <!-- ADMIN TOOLS -->
@@ -491,6 +589,8 @@
     </div>
 
 
+    <!-- ADMIN ACCOUNT INFORMATION -->
+
     <div class="admin-access-note">
 
       <span class="tag">ADMINISTRATOR ACCOUNT</span>
@@ -515,6 +615,8 @@
 </footer>
 
 
+<!-- FIREBASE ADMIN SCRIPT -->
+
 <script type="module">
 
 import {
@@ -538,14 +640,35 @@ const adminDropdown = document.getElementById("admin-nav-dropdown");
 const totalStudents = document.getElementById("total-students");
 const studentCountStatus = document.getElementById("student-count-status");
 
+const studentList = document.getElementById("registered-students-list");
+const studentDirectoryStatus =
+  document.getElementById("student-directory-status");
+
 let unsubscribeStudents = null;
 
 
 function stopStudentCounter() {
+
   if (unsubscribeStudents) {
     unsubscribeStudents();
     unsubscribeStudents = null;
   }
+
+}
+
+
+function formatRegistrationDate(timestamp) {
+
+  if (!timestamp || typeof timestamp.toDate !== "function") {
+    return "Not available";
+  }
+
+  return timestamp.toDate().toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  });
+
 }
 
 
@@ -554,47 +677,138 @@ function startStudentCounter() {
   stopStudentCounter();
 
   totalStudents.textContent = "…";
-  studentCountStatus.textContent = "Loading student accounts...";
+
+  studentCountStatus.textContent =
+    "Loading student accounts...";
+
+  studentDirectoryStatus.textContent =
+    "Loading student records...";
+
+  studentList.replaceChildren();
+
 
   unsubscribeStudents = onSnapshot(
+
     collection(db, "users"),
 
     (snapshot) => {
 
-      // Exclude the administrator account.
-      const students = snapshot.docs.filter((studentDoc) => {
+      // Exclude administrator accounts.
+      const students = snapshot.docs
 
-        const student = studentDoc.data();
+        .filter((studentDoc) => {
 
-        return student.role !== "admin"
-          && student.email?.toLowerCase()
-            !== "muhumuzatrevormbabazi@gmail.com";
+          const student = studentDoc.data();
 
-      });
+          return student.role !== "admin"
+            && student.email?.toLowerCase()
+              !== "muhumuzatrevormbabazi@gmail.com";
 
-      totalStudents.textContent = students.length.toLocaleString();
+        })
+
+        .sort((a, b) => {
+
+          const nameA =
+            (a.data().name || "").toLowerCase();
+
+          const nameB =
+            (b.data().name || "").toLowerCase();
+
+          return nameA.localeCompare(nameB);
+
+        });
+
+
+      // UPDATE TOTAL STUDENT COUNT
+
+      totalStudents.textContent =
+        students.length.toLocaleString();
 
       studentCountStatus.textContent =
         "Student account records successfully loaded.";
 
+
+      // CLEAR OLD DIRECTORY ROWS
+
+      studentList.replaceChildren();
+
+
+      if (students.length === 0) {
+
+        studentDirectoryStatus.textContent =
+          "No student profiles have been registered in the users collection yet.";
+
+        return;
+
+      }
+
+
+      studentDirectoryStatus.textContent =
+        `Showing ${students.length} registered student account(s).`;
+
+
+      // DISPLAY STUDENT RECORDS
+
+      students.forEach((studentDoc, index) => {
+
+        const student = studentDoc.data();
+
+        const row = document.createElement("tr");
+
+        const numberCell = document.createElement("td");
+        const nameCell = document.createElement("td");
+        const emailCell = document.createElement("td");
+        const dateCell = document.createElement("td");
+
+
+        numberCell.textContent = index + 1;
+
+        nameCell.textContent =
+          student.name || "Name not provided";
+
+        emailCell.textContent =
+          student.email || "Email not available";
+
+        dateCell.textContent =
+          formatRegistrationDate(student.createdAt);
+
+
+        row.append(
+          numberCell,
+          nameCell,
+          emailCell,
+          dateCell
+        );
+
+        studentList.appendChild(row);
+
+      });
+
     },
+
 
     (error) => {
 
-      console.error("Student count error:", error);
+      console.error("Student directory error:", error);
 
       totalStudents.textContent = "—";
 
       studentCountStatus.textContent =
-        "Unable to load student accounts. Check Firestore permissions.";
+        "Unable to load student accounts.";
+
+      studentDirectoryStatus.textContent =
+        "Could not retrieve student records. Check Firestore permissions.";
 
     }
+
   );
 
 }
 
 
-if (!configured) {
+// CHECK ADMIN AUTHENTICATION
+
+if (!configured || !db) {
 
   controls.hidden = true;
   denied.hidden = false;
@@ -605,13 +819,16 @@ if (!configured) {
 
 } else {
 
-  observeAuth(user => {
+  observeAuth((user) => {
 
-    const authorized = Boolean(user && isAdmin(user));
+    const authorized =
+      Boolean(user && isAdmin(user));
+
 
     controls.hidden = !authorized;
     denied.hidden = authorized;
     adminDropdown.hidden = !authorized;
+
 
     if (authorized) {
 
@@ -622,6 +839,8 @@ if (!configured) {
       stopStudentCounter();
 
       totalStudents.textContent = "—";
+
+      studentList.replaceChildren();
 
       if (user) {
 
