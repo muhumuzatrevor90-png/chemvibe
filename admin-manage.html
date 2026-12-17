@@ -1,0 +1,960 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#101a2c">
+  <title>Manage Published Work — ChemVibe Admin</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="chemvibe-logo.png">
+
+  <style>
+    .brand-logo {
+      display: block;
+      width: 190px;
+      height: 64px;
+      object-fit: contain;
+    }
+
+    .admin-intro {
+      margin-bottom: 28px;
+    }
+
+    .admin-return-link {
+      display: inline-flex;
+      margin-top: 18px;
+    }
+
+    .admin-management-section {
+      margin-top: 30px;
+    }
+
+    .admin-management-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .admin-content-card {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .admin-content-card h3 {
+      margin: 12px 0;
+    }
+
+    .admin-content-card p {
+      overflow-wrap: anywhere;
+    }
+
+    .admin-content-actions {
+      margin-top: 16px;
+    }
+
+    .admin-edit-actions {
+      margin-top: 16px;
+    }
+
+    .admin-empty {
+      grid-column: 1 / -1;
+      padding: 24px;
+      border-radius: 14px;
+      background: #f5f7fb;
+      color: #68758b;
+      text-align: center;
+    }
+
+    @media(max-width: 700px) {
+      .brand-logo {
+        width: 155px;
+        height: 54px;
+      }
+
+      .admin-management-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body class="admin-page">
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="ChemVibe Home">
+    <img src="chemvibe-logo.png" alt="ChemVibe" class="brand-logo">
+  </a>
+
+  <button class="menu-toggle" id="menu-toggle"
+    aria-label="Toggle menu" aria-expanded="false">☰</button>
+
+  <nav class="nav" id="main-nav">
+    <a href="index.html">Library</a>
+    <a href="blog.html">Blog</a>
+    <a href="classes.html">Live classes</a>
+    <a href="quiz.html">Quizzes</a>
+    <a href="videos.html">Video Learning</a>
+    <a href="notifications.html">Notifications</a>
+    <a href="profile.html">Profile</a>
+    <a href="about.html">About</a>
+    <a href="add-questions.html">Add Questions</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="forum.html">Discussion Forum</a>
+    <a class="active" href="admin.html">Admin</a>
+    <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
+  </nav>
+</header>
+
+<main class="container">
+
+  <section class="page-hero compact admin-intro">
+    <span class="eyebrow">ADMINISTRATION</span>
+    <h1>Manage published <span>work.</span></h1>
+    <p>
+      Review, edit and remove content published across the ChemVibe
+      Library, Live Classes, Blog, Notifications and Video Learning Centre.
+    </p>
+
+    <a class="button secondary admin-return-link" href="admin.html">
+      ← Admin dashboard
+    </a>
+  </section>
+
+  <section class="section" id="admin-denied" hidden>
+    <div class="panel form-panel">
+      <span class="tag">RESTRICTED</span>
+      <h2 style="margin-top:14px">Access restricted</h2>
+      <p class="muted" id="admin-denied-reason">
+        Sign in with the authorized administrator account to continue.
+      </p>
+
+      <div class="button-row" style="margin-top:18px">
+        <a class="button primary" href="signin.html">Sign in</a>
+        <a class="button secondary" href="index.html">Back to library</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="admin-controls" hidden>
+
+    <div class="section-heading">
+      <div>
+        <span class="tag">CONTENT MANAGEMENT</span>
+        <h2>Published content manager</h2>
+        <p>
+          Select an item to edit its details or delete it from the website.
+        </p>
+      </div>
+
+      <button class="button secondary" id="refresh-content-btn" type="button">
+        Refresh lists
+      </button>
+    </div>
+
+    <p class="status" id="content-status" role="status" aria-live="polite">
+      Published content will appear below.
+    </p>
+
+    <!-- EDITOR -->
+
+    <div class="panel form-panel" id="edit-panel" hidden>
+      <span class="tag">EDITING ITEM</span>
+      <h3 id="edit-panel-title">Update entry</h3>
+
+      <form id="edit-item-form">
+        <div id="edit-fields"></div>
+
+        <div class="button-row admin-edit-actions">
+          <button class="button primary" type="submit">
+            Save changes
+          </button>
+
+          <button class="button secondary" id="cancel-edit-btn" type="button">
+            Cancel
+          </button>
+        </div>
+
+        <p class="status" id="edit-status"
+          role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <!-- RESOURCES -->
+
+    <section class="admin-management-section">
+      <h2 class="admin-list-heading">Published study resources</h2>
+      <div class="admin-management-list" id="manage-resources">
+        <div class="admin-empty">Loading resources…</div>
+      </div>
+    </section>
+
+    <!-- CLASSES -->
+
+    <section class="admin-management-section">
+      <h2 class="admin-list-heading">Scheduled live classes</h2>
+      <div class="admin-management-list" id="manage-classes">
+        <div class="admin-empty">Loading classes…</div>
+      </div>
+    </section>
+
+    <!-- BLOG -->
+
+    <section class="admin-management-section">
+      <h2 class="admin-list-heading">Published blog posts</h2>
+      <div class="admin-management-list" id="manage-posts">
+        <div class="admin-empty">Loading blog posts…</div>
+      </div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+
+    <section class="admin-management-section">
+      <h2 class="admin-list-heading">Published notifications</h2>
+      <div class="admin-management-list" id="manage-notifications">
+        <div class="admin-empty">Loading notifications…</div>
+      </div>
+    </section>
+
+    <!-- VIDEOS -->
+
+    <section class="admin-management-section">
+      <h2 class="admin-list-heading">Published learning videos</h2>
+      <div class="admin-management-list" id="manage-videos">
+        <div class="admin-empty">Loading videos…</div>
+      </div>
+    </section>
+
+  </section>
+
+</main>
+
+<footer class="footer">
+  ChemVibe admin portal — authorized access only.
+</footer>
+
+<script type="module">
+
+import {
+  collection,
+  getDocs,
+  doc,
+  updateDoc,
+  deleteDoc,
+  orderBy,
+  query,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+  configured,
+  db,
+  observeAuth,
+  isAdmin
+} from "./firebase.js";
+
+
+// =====================================
+// PAGE ELEMENTS
+// =====================================
+
+const controls = document.getElementById("admin-controls");
+const denied = document.getElementById("admin-denied");
+const deniedReason = document.getElementById("admin-denied-reason");
+
+const editPanel = document.getElementById("edit-panel");
+const editFieldsContainer = document.getElementById("edit-fields");
+const editStatus = document.getElementById("edit-status");
+const contentStatus = document.getElementById("content-status");
+
+let activeEdit = null;
+
+
+// =====================================
+// CONTENT SCHEMAS
+// =====================================
+
+const SCHEMAS = {
+
+  resources: {
+    label: "Study Resource",
+    containerId: "manage-resources",
+    emptyText: "No published resources in Firestore yet.",
+
+    badge: d => (d.type || "RESOURCE").toUpperCase(),
+
+    heading: d => d.title || "Untitled resource",
+
+    meta: d => `${d.price || "Free"} • ${d.link || ""}`,
+
+    fields: [
+      {
+        key: "title",
+        label: "Resource title",
+        type: "text",
+        required: true
+      },
+      {
+        key: "type",
+        label: "Resource type",
+        type: "text",
+        required: true
+      },
+      {
+        key: "price",
+        label: "Price label",
+        type: "text",
+        required: true
+      },
+      {
+        key: "link",
+        label: "PDF / File link",
+        type: "url",
+        required: true
+      }
+    ]
+  },
+
+  classes: {
+    label: "Live Class",
+    containerId: "manage-classes",
+    emptyText: "No scheduled classes in Firestore yet.",
+
+    badge: () => "LIVE SESSION",
+
+    heading: d => d.topic || "Chemistry Session",
+
+    meta: d => `${d.time || "Schedule TBA"} • ${d.link || ""}`,
+
+    fields: [
+      {
+        key: "topic",
+        label: "Session topic",
+        type: "text",
+        required: true
+      },
+      {
+        key: "time",
+        label: "Date & time",
+        type: "text",
+        required: true
+      },
+      {
+        key: "link",
+        label: "Meeting URL",
+        type: "url",
+        required: true
+      }
+    ]
+  },
+
+  posts: {
+    label: "Blog Post",
+    containerId: "manage-posts",
+    emptyText: "No published blog posts in Firestore yet.",
+
+    badge: d => (d.tag || "ARTICLE").toUpperCase(),
+
+    heading: d => d.title || "Untitled article",
+
+    meta: d => d.summary || "",
+
+    fields: [
+      {
+        key: "tag",
+        label: "Topic tag",
+        type: "text",
+        required: true
+      },
+      {
+        key: "title",
+        label: "Article title",
+        type: "text",
+        required: true
+      },
+      {
+        key: "summary",
+        label: "Article summary",
+        type: "textarea",
+        required: true
+      }
+    ]
+  },
+
+  notifications: {
+    label: "Notification",
+    containerId: "manage-notifications",
+    emptyText: "No published notifications in Firestore yet.",
+
+    badge: d => (d.tag || "UPDATE").toUpperCase(),
+
+    heading: d => d.title || "Update",
+
+    meta: d => d.message || "",
+
+    fields: [
+      {
+        key: "tag",
+        label: "Update badge",
+        type: "text",
+        required: true
+      },
+      {
+        key: "title",
+        label: "Notification title",
+        type: "text",
+        required: true
+      },
+      {
+        key: "message",
+        label: "Message",
+        type: "textarea",
+        required: true
+      }
+    ]
+  },
+
+  videos: {
+    label: "Learning Video",
+    containerId: "manage-videos",
+    emptyText: "No learning videos published yet.",
+
+    badge: d => (d.topic || "VIDEO LESSON").toUpperCase(),
+
+    heading: d => d.title || "Untitled video",
+
+    meta: d => d.description || d.youtubeUrl || "",
+
+    fields: [
+      {
+        key: "title",
+        label: "Video title",
+        type: "text",
+        required: true
+      },
+      {
+        key: "topic",
+        label: "Topic",
+        type: "text",
+        required: true
+      },
+      {
+        key: "description",
+        label: "Description",
+        type: "textarea",
+        required: true
+      },
+      {
+        key: "youtubeUrl",
+        label: "YouTube URL",
+        type: "url",
+        required: true
+      }
+    ]
+  }
+
+};
+
+
+// =====================================
+// GENERAL HELPERS
+// =====================================
+
+function makeElement(tag, className, text) {
+
+  const el = document.createElement(tag);
+
+  if (className) el.className = className;
+
+  if (text !== undefined) el.textContent = text;
+
+  return el;
+
+}
+
+
+// =====================================
+// YOUTUBE VIDEO VALIDATION
+// =====================================
+
+function getYouTubeVideoId(value) {
+
+  try {
+
+    const url = new URL(value.trim());
+
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+
+    let id = "";
+
+    if (host === "youtu.be") {
+
+      id = url.pathname.split("/").filter(Boolean)[0] || "";
+
+    } else if (
+      [
+        "youtube.com",
+        "m.youtube.com",
+        "youtube-nocookie.com"
+      ].includes(host)
+    ) {
+
+      if (url.pathname === "/watch") {
+
+        id = url.searchParams.get("v") || "";
+
+      } else {
+
+        const parts = url.pathname.split("/").filter(Boolean);
+
+        if (["embed", "shorts", "live"].includes(parts[0])) {
+          id = parts[1] || "";
+        }
+
+      }
+
+    }
+
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+
+  } catch {
+
+    return null;
+
+  }
+
+}
+
+
+// =====================================
+// OPEN CONTENT EDITOR
+// =====================================
+
+function openEditor(colName, id, data) {
+
+  const schema = SCHEMAS[colName];
+
+  if (!schema) return;
+
+  activeEdit = {
+    colName,
+    id
+  };
+
+  editStatus.textContent = "";
+
+  document.getElementById("edit-panel-title").textContent =
+    `Edit ${schema.label}: ${schema.heading(data)}`;
+
+  editFieldsContainer.innerHTML = "";
+
+  schema.fields.forEach(field => {
+
+    const label = makeElement(
+      "label",
+      "field-label",
+      field.label
+    );
+
+    const input = document.createElement(
+      field.type === "textarea" ? "textarea" : "input"
+    );
+
+    input.className =
+      field.type === "textarea"
+        ? "field textarea-field"
+        : "field";
+
+    if (field.type !== "textarea") {
+      input.type = field.type;
+    }
+
+    input.name = field.key;
+    input.required = Boolean(field.required);
+    input.value = data[field.key] || "";
+
+    label.appendChild(input);
+
+    editFieldsContainer.appendChild(label);
+
+  });
+
+  editPanel.hidden = false;
+
+  editPanel.scrollIntoView({
+    behavior: "smooth",
+    block: "nearest"
+  });
+
+}
+
+
+// =====================================
+// CANCEL EDITING
+// =====================================
+
+document.getElementById("cancel-edit-btn")
+  ?.addEventListener("click", () => {
+
+    activeEdit = null;
+
+    editPanel.hidden = true;
+
+    editStatus.textContent = "";
+
+  });
+
+
+// =====================================
+// SAVE EDITED CONTENT
+// =====================================
+
+document.getElementById("edit-item-form")
+  ?.addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    if (!activeEdit || !db) return;
+
+    editStatus.textContent = "Saving changes…";
+
+    const current = {
+      ...activeEdit
+    };
+
+    const schema = SCHEMAS[current.colName];
+
+    const updates = {};
+
+    schema.fields.forEach(field => {
+
+      const input = editFieldsContainer.querySelector(
+        `[name="${field.key}"]`
+      );
+
+      updates[field.key] = (input?.value || "").trim();
+
+    });
+
+    if (current.colName === "videos") {
+
+      const videoId = getYouTubeVideoId(updates.youtubeUrl);
+
+      if (!videoId) {
+
+        editStatus.textContent =
+          "Please enter a valid YouTube video link.";
+
+        return;
+
+      }
+
+      updates.youtubeVideoId = videoId;
+
+    }
+
+    try {
+
+      await updateDoc(
+        doc(db, current.colName, current.id),
+        {
+          ...updates,
+          updatedAt: serverTimestamp()
+        }
+      );
+
+      editStatus.textContent = "Changes saved successfully.";
+
+      editPanel.hidden = true;
+
+      activeEdit = null;
+
+      await loadCollectionManager(current.colName);
+
+      contentStatus.textContent =
+        `${schema.label} updated successfully.`;
+
+    } catch (err) {
+
+      console.error("Content update error:", err);
+
+      editStatus.textContent =
+        `Error updating item: ${err.message}`;
+
+    }
+
+  });
+
+
+// =====================================
+// LOAD A COLLECTION
+// =====================================
+
+async function loadCollectionManager(colName) {
+
+  const schema = SCHEMAS[colName];
+
+  if (!schema || !db) return;
+
+  const container = document.getElementById(schema.containerId);
+
+  if (!container) return;
+
+  container.innerHTML =
+    `<p class="muted">Loading ${schema.label.toLowerCase()}s…</p>`;
+
+  try {
+
+    const snap = await getDocs(
+      query(
+        collection(db, colName),
+        orderBy("createdAt", "desc")
+      )
+    );
+
+    container.innerHTML = "";
+
+    if (snap.empty) {
+
+      const empty = makeElement(
+        "div",
+        "admin-empty",
+        schema.emptyText
+      );
+
+      container.appendChild(empty);
+
+      return;
+
+    }
+
+    snap.forEach(documentSnapshot => {
+
+      const item = documentSnapshot.data();
+
+      const card = makeElement(
+        "article",
+        "card resource-card admin-content-card"
+      );
+
+      const tag = makeElement(
+        "span",
+        "tag",
+        schema.badge(item)
+      );
+
+      const heading = makeElement(
+        "h3",
+        "",
+        schema.heading(item)
+      );
+
+      const paragraph = makeElement(
+        "p",
+        "",
+        schema.meta(item)
+      );
+
+      const actions = makeElement(
+        "div",
+        "button-row admin-content-actions"
+      );
+
+      // EDIT BUTTON
+
+      const edit = makeElement(
+        "button",
+        "button secondary",
+        "Edit"
+      );
+
+      edit.type = "button";
+
+      edit.addEventListener("click", () => {
+
+        openEditor(
+          colName,
+          documentSnapshot.id,
+          item
+        );
+
+      });
+
+      // DELETE BUTTON
+
+      const del = makeElement(
+        "button",
+        "button danger",
+        "Delete"
+      );
+
+      del.type = "button";
+
+      del.addEventListener("click", async () => {
+
+        if (
+          !confirm(
+            `Delete this ${schema.label.toLowerCase()}? This cannot be undone.`
+          )
+        ) {
+          return;
+        }
+
+        del.disabled = true;
+        del.textContent = "Deleting…";
+
+        try {
+
+          await deleteDoc(
+            doc(db, colName, documentSnapshot.id)
+          );
+
+          if (
+            activeEdit &&
+            activeEdit.colName === colName &&
+            activeEdit.id === documentSnapshot.id
+          ) {
+
+            activeEdit = null;
+            editPanel.hidden = true;
+
+          }
+
+          contentStatus.textContent =
+            `${schema.label} deleted successfully.`;
+
+          await loadCollectionManager(colName);
+
+        } catch (err) {
+
+          console.error("Content deletion error:", err);
+
+          alert(`Error deleting item: ${err.message}`);
+
+          del.disabled = false;
+          del.textContent = "Delete";
+
+        }
+
+      });
+
+      actions.append(edit, del);
+
+      card.append(
+        tag,
+        heading,
+        paragraph,
+        actions
+      );
+
+      container.appendChild(card);
+
+    });
+
+  } catch (err) {
+
+    console.error(
+      `Could not load ${colName}:`,
+      err
+    );
+
+    container.innerHTML = "";
+
+    const error = makeElement(
+      "div",
+      "admin-empty",
+      `Could not load ${schema.label.toLowerCase()}s: ${err.message}`
+    );
+
+    container.appendChild(error);
+
+  }
+
+}
+
+
+// =====================================
+// LOAD ALL CONTENT
+// =====================================
+
+async function loadAllManagedContent() {
+
+  if (!db) return;
+
+  contentStatus.textContent =
+    "Loading published content…";
+
+  await Promise.all(
+    Object.keys(SCHEMAS).map(loadCollectionManager)
+  );
+
+  contentStatus.textContent =
+    "Content lists refreshed.";
+
+}
+
+
+// =====================================
+// REFRESH BUTTON
+// =====================================
+
+document.getElementById("refresh-content-btn")
+  ?.addEventListener("click", loadAllManagedContent);
+
+
+// =====================================
+// AUTHENTICATION AND ADMIN ACCESS
+// =====================================
+
+if (!configured) {
+
+  controls.hidden = true;
+  denied.hidden = false;
+
+  deniedReason.textContent =
+    "Firebase is not configured yet.";
+
+} else {
+
+  observeAuth(user => {
+
+    const authorized = isAdmin(user);
+
+    controls.hidden = !authorized;
+    denied.hidden = authorized;
+
+    if (authorized) {
+
+      loadAllManagedContent();
+
+    } else {
+
+      activeEdit = null;
+      editPanel.hidden = true;
+
+      if (user) {
+
+        deniedReason.textContent =
+          `Signed in as ${user.email}. Only the authorized administrator can access this page.`;
+
+      } else {
+
+        deniedReason.textContent =
+          "You must sign in with the authorized administrator account to access this page.";
+
+      }
+
+    }
+
+  });
+
+}
+
+</script>
+
+<script type="module" src="app.js"></script>
+<script type="module" src="./auth-guard.js"></script>
+
+</body>
+</html>
