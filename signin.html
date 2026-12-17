@@ -5,10 +5,47 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#101a2c">
+  <meta name="theme-color" content="#101a2c">
   <title>Sign in — ChemVibe</title>
   <link rel="icon" type="image/png" href="chemvibe-logo.png">
   <link rel="stylesheet" href="./style.css">
+
+  <style>
+    .password-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .password-wrap .field {
+      width: 100%;
+      padding-right: 48px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: #68758b;
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+    }
+
+    .password-toggle:hover {
+      color: #159fc5;
+    }
+
+    .password-toggle:focus-visible {
+      outline: 2px solid #35c4e8;
+      border-radius: 5px;
+    }
+  </style>
 </head>
 
 <body class="auth-page">
@@ -20,12 +57,11 @@
   </header>
 
   <main class="auth-layout">
-    
+
     <section class="auth-intro">
       <a class="brand brand-light" href="index.html">
         <img class="brand-logo" src="chemvibe-logo.png" alt="ChemVibe">
       </a>
-
 
       <div>
         <span class="eyebrow">YOUR CHEMISTRY STUDY SPACE</span>
@@ -70,15 +106,34 @@
 
           <label class="field-label" for="signin-password">
             Password
-            <input
-              class="field"
-              id="signin-password"
-              name="password"
-              type="password"
-              placeholder="Enter your password"
-              autocomplete="current-password"
-              required
-            >
+
+            <div class="password-wrap">
+              <input
+                class="field"
+                id="signin-password"
+                name="password"
+                type="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              >
+
+              <button
+                class="password-toggle"
+                type="button"
+                data-toggle-password="signin-password"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                <svg viewBox="0 0 24 24" width="21" height="21"
+                  fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
           </label>
 
           <button
@@ -112,7 +167,28 @@
 
   </main>
 
+  <script>
+    document.querySelectorAll("[data-toggle-password]").forEach(button => {
+      button.addEventListener("click", () => {
+        const input = document.getElementById(
+          button.dataset.togglePassword
+        );
+
+        if (!input) return;
+
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+
+        button.setAttribute("aria-label",
+          show ? "Hide password" : "Show password"
+        );
+
+        button.setAttribute("aria-pressed", String(show));
+      });
+    });
+  </script>
+
   <script type="module" src="./app.js"></script>
-   <script type="module" src="./auth-guard.js"></script>
+  <script type="module" src="./auth-guard.js"></script>
 </body>
 </html>
