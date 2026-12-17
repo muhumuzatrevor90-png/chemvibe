@@ -37,17 +37,12 @@ function initPasswordVisibility() {
   document.querySelectorAll("[data-password-toggle]").forEach((button) => {
     button.addEventListener("click", () => {
       const input = byId(button.dataset.passwordToggle);
-
       if (!input) return;
 
       const showing = input.type === "password";
-
       input.type = showing ? "text" : "password";
       button.textContent = showing ? "Hide" : "Show";
-      button.setAttribute(
-        "aria-label",
-        showing ? "Hide password" : "Show password"
-      );
+      button.setAttribute("aria-label", showing ? "Hide password" : "Show password");
       button.setAttribute("aria-pressed", String(showing));
     });
   });
@@ -77,18 +72,11 @@ function initAuthNav() {
   const authLink = byId("nav-auth-link") || nav.querySelector(".nav-button");
 
   observeAuth((user) => {
-    if (adminLink) {
-      adminLink.hidden = !isAdmin(user);
-    }
+    if (adminLink) adminLink.hidden = !isAdmin(user);
 
     if (authLink) {
-      if (user) {
-        authLink.textContent = "Profile";
-        authLink.href = "profile.html";
-      } else {
-        authLink.textContent = "Sign in";
-        authLink.href = "signin.html";
-      }
+      authLink.textContent = user ? "Profile" : "Sign in";
+      authLink.href = user ? "profile.html" : "signin.html";
     }
   });
 }
@@ -101,7 +89,7 @@ function initAuthNav() {
 let trackingUser = null;
 
 async function markAppInstalled(user) {
-  if (!configured || !db || !user) return;
+  if (!configured || !db || !user || isAdmin(user)) return;
 
   try {
     const userRef = doc(db, "users", user.uid);
@@ -110,8 +98,6 @@ async function markAppInstalled(user) {
     if (!userSnap.exists()) return;
 
     const userData = userSnap.data();
-
-    // Only record the first installation for this account.
     if (userData.appInstalled === true) return;
 
     await updateDoc(userRef, {
@@ -120,7 +106,6 @@ async function markAppInstalled(user) {
     });
 
     console.log("ChemVibe installation recorded for:", user.uid);
-
   } catch (error) {
     console.error("Could not record app installation:", error);
   }
@@ -133,39 +118,42 @@ function initStudentTracking() {
   observeAuth(async (user) => {
     trackingUser = user || null;
 
-    if (!user) return;
+    if (!user || isAdmin(user)) return;
 
     try {
       const userRef = doc(db, "users", user.uid);
       const userSnapshot = await getDoc(userRef);
 
-      const profileData = {
-        uid: user.uid,
-        name: user.displayName || "ChemVibe student",
-        email: user.email || "",
-        role: isAdmin(user) ? "admin" : "student",
-        lastSeenAt: serverTimestamp()
-      };
+      const safeName = (user.displayName || "ChemVibe student").trim();
+      const safeEmail = user.email || "";
 
       if (!userSnapshot.exists()) {
-        profileData.createdAt = serverTimestamp();
-        profileData.visitCount = 0;
-        profileData.appInstalled = false;
-
-        await setDoc(userRef, profileData);
-
+        // Create a student profile with exactly the fields permitted by Firestore rules.
+        await setDoc(userRef, {
+          uid: user.uid,
+          name: safeName,
+          email: safeEmail,
+          role: "student",
+          visitCount: 0,
+          appInstalled: false,
+          createdAt: serverTimestamp(),
+          lastSeenAt: serverTimestamp()
+        });
       } else {
-        await setDoc(userRef, profileData, { merge: true });
+        // Existing profiles may only update name, email and lastSeenAt.
+        await updateDoc(userRef, {
+          name: safeName,
+          email: safeEmail,
+          lastSeenAt: serverTimestamp()
+        });
       }
 
-      // Count one visit per signed-in user per browser tab session.
+      // Count one visit per student per browser session.
       const visitKey = `chemvibe_visit_${user.uid}`;
-
       let alreadyCounted = false;
 
       try {
-        alreadyCounted =
-          sessionStorage.getItem(visitKey) === "counted";
+        alreadyCounted = sessionStorage.getItem(visitKey) === "counted";
       } catch (error) {
         console.warn("Session storage unavailable:", error);
       }
@@ -183,8 +171,6 @@ function initStudentTracking() {
         }
       }
 
-      // If the user opens ChemVibe as an installed PWA,
-      // record that installation on their account.
       const runningAsInstalledApp =
         window.matchMedia("(display-mode: standalone)").matches ||
         navigator.standalone === true;
@@ -192,12 +178,8 @@ function initStudentTracking() {
       if (runningAsInstalledApp) {
         await markAppInstalled(user);
       }
-
     } catch (error) {
-      console.error(
-        "Student account and visit tracking failed:",
-        error
-      );
+      console.error("Student account and visit tracking failed:", error);
     }
   });
 }
@@ -260,7 +242,6 @@ async function loadFirestoreResources(listEl) {
       card.className = "card resource-card";
 
       const resourceType = item.type || "Resource";
-
       card.dataset.type = resourceType;
       card.dataset.search = [
         item.title || "",
@@ -300,13 +281,9 @@ async function loadFirestoreResources(listEl) {
         linkButton.rel = "noopener noreferrer";
       } else {
         linkButton.href = "#library";
-
         linkButton.addEventListener("click", (event) => {
           event.preventDefault();
-
-          alert(
-            "This resource does not have a file link yet. Please contact the administrator."
-          );
+          alert("This resource does not have a file link yet. Please contact the administrator.");
         });
       }
 
@@ -314,12 +291,8 @@ async function loadFirestoreResources(listEl) {
       listEl.appendChild(card);
     });
 
-    if (count) {
-      count.textContent = `${snap.size} resources`;
-    }
-
+    if (count) count.textContent = `${snap.size} resources`;
     return true;
-
   } catch (err) {
     console.error("Could not load Firestore resources:", err);
 
@@ -338,11 +311,9 @@ async function loadFirestoreResources(listEl) {
 async function initLibrary() {
   const search = byId("resource-search");
   const listEl = byId("resource-list");
-
   if (!listEl) return;
 
   const loaded = await loadFirestoreResources(listEl);
-
   const cards = [...listEl.querySelectorAll(".resource-card")];
   const count = byId("resource-count");
   const empty = byId("resource-empty");
@@ -358,20 +329,14 @@ async function initLibrary() {
       const searchText =
         `${card.dataset.search || ""} ${card.innerText}`.toLowerCase();
 
-      const matchesType =
-        selectedType === "all" || cardType === selectedType;
-
-      const matchesSearch =
-        !term || searchText.includes(term);
+      const matchesType = selectedType === "all" || cardType === selectedType;
+      const matchesSearch = !term || searchText.includes(term);
 
       card.hidden = !(matchesType && matchesSearch);
-
       if (!card.hidden) visible++;
     });
 
-    if (count && loaded) {
-      count.textContent = `${visible} resources`;
-    }
+    if (count && loaded) count.textContent = `${visible} resources`;
 
     if (empty && loaded) {
       if (cards.length === 0) {
@@ -394,13 +359,11 @@ async function initLibrary() {
 
       button.classList.add("active");
       selectedType = button.dataset.type || "all";
-
       render();
     });
   });
 
   search?.addEventListener("input", render);
-
   render();
 }
 
@@ -411,7 +374,6 @@ async function initLibrary() {
 
 async function initClasses() {
   const container = byId("classes-list");
-
   if (!container || !configured || !db) return;
 
   try {
@@ -426,7 +388,6 @@ async function initClasses() {
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.textContent = "No live classes have been scheduled yet.";
-
       container.appendChild(empty);
       return;
     }
@@ -458,7 +419,6 @@ async function initClasses() {
       card.append(tag, heading, description, link);
       container.appendChild(card);
     });
-
   } catch (err) {
     console.warn("Could not load Firestore classes:", err);
   }
@@ -483,7 +443,6 @@ async function loadFirestorePosts(blogList) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.textContent = "No blog articles have been published yet.";
-
       blogList.appendChild(empty);
       return;
     }
@@ -493,7 +452,6 @@ async function loadFirestorePosts(blogList) {
 
       const article = document.createElement("article");
       article.className = "card blog-card";
-
       article.dataset.search = [
         item.tag || "",
         item.title || "",
@@ -513,7 +471,6 @@ async function loadFirestorePosts(blogList) {
       article.append(tag, heading, description);
       blogList.appendChild(article);
     });
-
   } catch (err) {
     console.warn("Could not load Firestore blog posts:", err);
   }
@@ -524,10 +481,7 @@ async function initBlog() {
   const search = byId("blog-search");
   const blogList = byId("blog-list");
 
-  if (blogList) {
-    await loadFirestorePosts(blogList);
-  }
-
+  if (blogList) await loadFirestorePosts(blogList);
   if (!search || !blogList) return;
 
   const cards = [...blogList.querySelectorAll(".blog-card")];
@@ -539,9 +493,7 @@ async function initBlog() {
 
     cards.forEach((card) => {
       card.hidden = Boolean(term) &&
-        !`${card.dataset.search} ${card.innerText}`
-          .toLowerCase()
-          .includes(term);
+        !`${card.dataset.search} ${card.innerText}`.toLowerCase().includes(term);
 
       if (!card.hidden) shown++;
     });
@@ -557,7 +509,6 @@ async function initBlog() {
 
 async function initNotifications() {
   const listEl = byId("notifications-list");
-
   if (!listEl || !configured || !db) return;
 
   try {
@@ -572,7 +523,6 @@ async function initNotifications() {
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.textContent = "No notifications have been published yet.";
-
       listEl.appendChild(empty);
       return;
     }
@@ -596,7 +546,6 @@ async function initNotifications() {
       card.append(tag, heading, description);
       listEl.appendChild(card);
     });
-
   } catch (err) {
     console.warn("Could not load Firestore notifications:", err);
   }
@@ -617,10 +566,8 @@ function initAuthForms() {
     const submit = byId("signin-submit");
 
     if (!configured) {
-      if (status) {
-        status.textContent =
-          "Firebase setup is not finished. Add your web app config first.";
-      }
+      if (status) status.textContent =
+        "Firebase setup is not finished. Add your web app config first.";
       return;
     }
 
@@ -634,7 +581,6 @@ function initAuthForms() {
       );
 
       location.href = isAdmin(cred.user) ? "admin.html" : "profile.html";
-
     } catch (error) {
       console.error(error);
 
@@ -644,7 +590,6 @@ function initAuthForms() {
             ? "Email or password is incorrect."
             : "Sign-in failed. Check Firebase Authentication setup.";
       }
-
     } finally {
       if (submit) submit.disabled = false;
     }
@@ -666,10 +611,8 @@ function initAuthForms() {
     }
 
     if (!configured) {
-      if (status) {
-        status.textContent =
-          "Firebase setup is not finished. Add your web app config first.";
-      }
+      if (status) status.textContent =
+        "Firebase setup is not finished. Add your web app config first.";
       return;
     }
 
@@ -684,7 +627,6 @@ function initAuthForms() {
       );
 
       location.href = isAdmin(cred.user) ? "admin.html" : "profile.html";
-
     } catch (error) {
       console.error(error);
 
@@ -694,7 +636,6 @@ function initAuthForms() {
             ? "That email already has an account."
             : "Sign-up failed. Check Firebase Authentication setup.";
       }
-
     } finally {
       if (submit) submit.disabled = false;
     }
@@ -709,15 +650,9 @@ function initAuthForms() {
 
 function listenStudentMessages(uid) {
   const listEl = byId("student-messages-list");
-
   if (!listEl || !db || !uid) return () => {};
 
-  const messageGroups = [
-    new Map(),
-    new Map(),
-    new Map()
-  ];
-
+  const messageGroups = [new Map(), new Map(), new Map()];
   const queryErrors = new Set();
   const markingRead = new Set();
 
@@ -731,10 +666,11 @@ function listenStudentMessages(uid) {
   }
 
   function markAdminMessageAsRead(item) {
+    // These field names match the currently published Firestore rules.
     if (
       item.chatVersion !== 2 ||
       item.senderRole !== "admin" ||
-      item.readByStudent === true ||
+      item.studentRead === true ||
       markingRead.has(item.id)
     ) {
       return;
@@ -743,8 +679,8 @@ function listenStudentMessages(uid) {
     markingRead.add(item.id);
 
     updateDoc(doc(db, "messages", item.id), {
-      readByStudent: true,
-      readAtStudent: serverTimestamp()
+      studentRead: true,
+      studentReadAt: serverTimestamp()
     })
       .catch((error) => {
         console.warn("Could not update message read receipt:", error);
@@ -758,15 +694,12 @@ function listenStudentMessages(uid) {
     const allMessages = new Map();
 
     messageGroups.forEach((group) => {
-      group.forEach((item, id) => {
-        allMessages.set(id, item);
-      });
+      group.forEach((item, id) => allMessages.set(id, item));
     });
 
     const visibleItems = [...allMessages.values()].sort((a, b) => {
       const aSec = a.createdAt?.seconds ?? 0;
       const bSec = b.createdAt?.seconds ?? 0;
-
       return aSec - bSec;
     });
 
@@ -775,9 +708,7 @@ function listenStudentMessages(uid) {
     if (queryErrors.size > 0) {
       const notice = document.createElement("p");
       notice.className = "muted";
-      notice.textContent =
-        "Some messages could not be loaded. Check your connection.";
-
+      notice.textContent = "Some messages could not be loaded. Check your connection.";
       listEl.appendChild(notice);
     }
 
@@ -796,7 +727,6 @@ function listenStudentMessages(uid) {
     visibleItems.forEach((item) => {
       if (item.chatVersion === 2) {
         const isAdminMessage = item.senderRole === "admin";
-
         const bubble = document.createElement("article");
 
         bubble.className = isAdminMessage
@@ -805,9 +735,7 @@ function listenStudentMessages(uid) {
 
         const sender = document.createElement("strong");
         sender.className = "chat-message-sender";
-        sender.textContent = isAdminMessage
-          ? "ChemVibe Admin"
-          : "You";
+        sender.textContent = isAdminMessage ? "ChemVibe Admin" : "You";
 
         const body = document.createElement("p");
         body.className = "chat-message-body";
@@ -818,43 +746,31 @@ function listenStudentMessages(uid) {
 
         const time = document.createElement("small");
         time.textContent = formatMessageTime(item.createdAt);
-
         footer.appendChild(time);
 
         if (!isAdminMessage) {
           const receipt = document.createElement("small");
           receipt.className = "chat-message-receipt";
-          receipt.textContent = item.readByAdmin
-            ? "✓✓ Read by admin"
-            : "✓ Sent";
-
+          receipt.textContent = item.readByAdmin ? "✓✓ Read by admin" : "✓ Sent";
           footer.appendChild(receipt);
         }
 
         bubble.append(sender, body, footer);
         listEl.appendChild(bubble);
 
-        if (isAdminMessage) {
-          markAdminMessageAsRead(item);
-        }
-
+        if (isAdminMessage) markAdminMessageAsRead(item);
         return;
       }
 
-      // Keep displaying existing messages and replies.
+      // Continue displaying older messages and admin replies.
       const card = document.createElement("article");
       card.className = "card";
 
       const tag = document.createElement("span");
       tag.className = "tag";
-
-      if (item.senderRole === "admin") {
-        tag.textContent = item.recipientUid === "ALL"
-          ? "ADMIN ANNOUNCEMENT"
-          : "FROM ADMIN";
-      } else {
-        tag.textContent = item.reply ? "REPLIED" : "SENT";
-      }
+      tag.textContent = item.senderRole === "admin"
+        ? (item.recipientUid === "ALL" ? "ADMIN ANNOUNCEMENT" : "FROM ADMIN")
+        : (item.reply ? "REPLIED" : "SENT");
 
       const heading = document.createElement("h3");
       heading.textContent = item.subject || "Message";
@@ -870,7 +786,6 @@ function listenStudentMessages(uid) {
         reply.textContent = item.reply
           ? `Admin reply: ${item.reply}`
           : "Awaiting admin reply.";
-
         card.appendChild(reply);
       }
 
@@ -893,11 +808,7 @@ function listenStudentMessages(uid) {
   }
 
   function handleQueryError(error, errorKey) {
-    console.error(
-      `Student messages listener (${errorKey}) failed:`,
-      error
-    );
-
+    console.error(`Student messages listener (${errorKey}) failed:`, error);
     queryErrors.add(errorKey);
     renderMessages();
   }
@@ -915,18 +826,12 @@ function listenStudentMessages(uid) {
   const unsubscribers = queries.map((messageQuery, index) => {
     return onSnapshot(
       messageQuery,
-      (snapshot) => {
-        handleSnapshot(snapshot, messageGroups[index], names[index]);
-      },
-      (error) => {
-        handleQueryError(error, names[index]);
-      }
+      (snapshot) => handleSnapshot(snapshot, messageGroups[index], names[index]),
+      (error) => handleQueryError(error, names[index])
     );
   });
 
-  return () => {
-    unsubscribers.forEach((unsubscribe) => unsubscribe());
-  };
+  return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
 }
 
 
@@ -964,7 +869,6 @@ function initStudentMessaging() {
 
     if (submitBtn) submitBtn.disabled = false;
     if (authNote) authNote.hidden = true;
-
     unsubscribe = listenStudentMessages(user.uid);
   });
 
@@ -972,33 +876,26 @@ function initStudentMessaging() {
     event.preventDefault();
 
     if (!configured || !db || !currentUser) {
-      if (statusEl) {
-        statusEl.textContent = "Please sign in before sending a message.";
-      }
+      if (statusEl) statusEl.textContent = "Please sign in before sending a message.";
       return;
     }
 
     const subjectEl = byId("msg-subject");
     const messageEl = byId("msg-body");
-
     if (!subjectEl || !messageEl) return;
 
     const subject = subjectEl.value.trim();
     const message = messageEl.value.trim();
 
     if (!subject || !message) {
-      if (statusEl) {
-        statusEl.textContent = "Please enter both a subject and a message.";
-      }
+      if (statusEl) statusEl.textContent = "Please enter both a subject and a message.";
       return;
     }
 
     const combinedMessage = `${subject}\n\n${message}`;
 
     if (combinedMessage.length > 5000) {
-      if (statusEl) {
-        statusEl.textContent = "Your message is too long.";
-      }
+      if (statusEl) statusEl.textContent = "Your message is too long.";
       return;
     }
 
@@ -1019,23 +916,12 @@ function initStudentMessaging() {
       });
 
       form.reset();
-
-      if (statusEl) {
-        statusEl.textContent = "Message sent.";
-      }
-
+      if (statusEl) statusEl.textContent = "Message sent.";
     } catch (error) {
       console.error("Could not send chat message:", error);
-
-      if (statusEl) {
-        statusEl.textContent =
-          "Message could not be sent. Please try again.";
-      }
-
+      if (statusEl) statusEl.textContent = "Message could not be sent. Please try again.";
     } finally {
-      if (submitBtn) {
-        submitBtn.disabled = !currentUser;
-      }
+      if (submitBtn) submitBtn.disabled = !currentUser;
     }
   });
 }
@@ -1061,9 +947,7 @@ function initProfile() {
       ? `Signed in as ${user.displayName || "ChemVibe student"}${isAdmin(user) ? " (Admin)" : ""}.`
       : "Not signed in.";
 
-    if (email) {
-      email.textContent = user?.email || "";
-    }
+    if (email) email.textContent = user?.email || "";
   });
 
   byId("signout-button")?.addEventListener("click", async () => {
@@ -1076,9 +960,6 @@ function initProfile() {
     }
   });
 
-
-  /* CHANGE PASSWORD FORM */
-
   const changePasswordForm = byId("change-password-form");
 
   changePasswordForm?.addEventListener("submit", async (event) => {
@@ -1087,16 +968,10 @@ function initProfile() {
     const currentPasswordEl = byId("current-password");
     const newPasswordEl = byId("new-password");
     const confirmPasswordEl = byId("confirm-new-password");
-
     const passwordStatus = byId("change-password-status");
     const passwordSubmit = byId("change-password-submit");
 
-    if (
-      !currentPasswordEl ||
-      !newPasswordEl ||
-      !confirmPasswordEl ||
-      !passwordStatus
-    ) {
+    if (!currentPasswordEl || !newPasswordEl || !confirmPasswordEl || !passwordStatus) {
       console.error("Change-password form is missing required elements.");
       return;
     }
@@ -1106,14 +981,12 @@ function initProfile() {
     const confirmPassword = confirmPasswordEl.value;
 
     if (newPassword.length < 6) {
-      passwordStatus.textContent =
-        "Your new password must contain at least 6 characters.";
+      passwordStatus.textContent = "Your new password must contain at least 6 characters.";
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      passwordStatus.textContent =
-        "Your new passwords do not match.";
+      passwordStatus.textContent = "Your new passwords do not match.";
       return;
     }
 
@@ -1124,17 +997,12 @@ function initProfile() {
     }
 
     if (passwordSubmit) passwordSubmit.disabled = true;
-
     passwordStatus.textContent = "Updating your password...";
 
     try {
       await changeCurrentPassword(currentPassword, newPassword);
-
       changePasswordForm.reset();
-
-      passwordStatus.textContent =
-        "Your password has been changed successfully.";
-
+      passwordStatus.textContent = "Your password has been changed successfully.";
     } catch (error) {
       console.error("Password change failed:", error);
 
@@ -1143,22 +1011,15 @@ function initProfile() {
         error.code === "auth/wrong-password" ||
         error.code === "auth/invalid-login-credentials"
       ) {
-        passwordStatus.textContent =
-          "Your current password is incorrect.";
-
+        passwordStatus.textContent = "Your current password is incorrect.";
       } else if (error.code === "auth/weak-password") {
-        passwordStatus.textContent =
-          "Please choose a stronger password.";
-
+        passwordStatus.textContent = "Please choose a stronger password.";
       } else if (error.code === "auth/requires-recent-login") {
         passwordStatus.textContent =
           "For security, sign out and sign in again before changing your password.";
-
       } else {
-        passwordStatus.textContent =
-          "Could not change your password. Please try again.";
+        passwordStatus.textContent = "Could not change your password. Please try again.";
       }
-
     } finally {
       if (passwordSubmit) passwordSubmit.disabled = false;
     }
@@ -1173,7 +1034,6 @@ function initProfile() {
 function initDashboard() {
   const content = byId("dashboard-content");
   const authNote = byId("dashboard-auth-note");
-
   if (!content || !authNote) return;
 
   const userName = byId("dashboard-user");
@@ -1193,7 +1053,6 @@ function initDashboard() {
   const quizChart = byId("dashboard-quiz-chart");
 
   const questionBankCard = byId("dashboard-question-bank");
-
   const signoutButton = byId("dashboard-signout");
   const status = byId("dashboard-status");
 
@@ -1208,41 +1067,31 @@ function initDashboard() {
     if (!container) return;
 
     container.innerHTML = "";
-
     const empty = document.createElement("div");
     empty.className = "empty-state";
     empty.textContent = message;
-
     container.appendChild(empty);
   }
 
 
-  /* =========================================
-     QUIZ PERFORMANCE CHART
-  ========================================= */
+  /* QUIZ PERFORMANCE CHART */
 
   function renderQuizChart(attempts) {
     if (!quizChart) return;
 
     quizChart.innerHTML = "";
-
-    const recentAttempts = attempts
-      .slice(0, 7)
-      .reverse();
+    const recentAttempts = attempts.slice(0, 7).reverse();
 
     if (recentAttempts.length === 0) {
       const message = document.createElement("p");
       message.className = "muted";
-      message.textContent =
-        "Complete a quiz to see your performance trend here.";
-
+      message.textContent = "Complete a quiz to see your performance trend here.";
       quizChart.appendChild(message);
       return;
     }
 
     recentAttempts.forEach((attempt, index) => {
       const score = Number(attempt.scorePercent);
-
       const validScore = Number.isFinite(score)
         ? Math.max(0, Math.min(100, score))
         : 0;
@@ -1278,28 +1127,19 @@ function initDashboard() {
   async function loadDashboardResources() {
     if (!configured || !db) {
       if (resourceCount) resourceCount.textContent = "Unavailable";
-
       showEmpty(resourceList, "The resource library is unavailable.");
       return;
     }
 
     try {
       const snapshot = await getDocs(
-        query(
-          collection(db, "resources"),
-          orderBy("createdAt", "desc")
-        )
+        query(collection(db, "resources"), orderBy("createdAt", "desc"))
       );
 
-      if (resourceCount) {
-        resourceCount.textContent = snapshot.size;
-      }
+      if (resourceCount) resourceCount.textContent = snapshot.size;
 
       if (snapshot.empty) {
-        showEmpty(
-          resourceList,
-          "No study resources have been published yet."
-        );
+        showEmpty(resourceList, "No study resources have been published yet.");
         return;
       }
 
@@ -1331,22 +1171,15 @@ function initDashboard() {
           link.target = "_blank";
           link.rel = "noopener noreferrer";
           link.textContent = "View resource";
-
           card.appendChild(link);
         }
 
         resourceList.appendChild(card);
       });
-
     } catch (error) {
       console.error("Dashboard resources failed to load:", error);
-
       if (resourceCount) resourceCount.textContent = "Unavailable";
-
-      showEmpty(
-        resourceList,
-        "Could not load resources. Please try again."
-      );
+      showEmpty(resourceList, "Could not load resources. Please try again.");
     }
   }
 
@@ -1356,28 +1189,19 @@ function initDashboard() {
   async function loadDashboardClasses() {
     if (!configured || !db) {
       if (classCount) classCount.textContent = "Unavailable";
-
       showEmpty(classList, "Live classes are unavailable.");
       return;
     }
 
     try {
       const snapshot = await getDocs(
-        query(
-          collection(db, "classes"),
-          orderBy("createdAt", "desc")
-        )
+        query(collection(db, "classes"), orderBy("createdAt", "desc"))
       );
 
-      if (classCount) {
-        classCount.textContent = snapshot.size;
-      }
+      if (classCount) classCount.textContent = snapshot.size;
 
       if (snapshot.empty) {
-        showEmpty(
-          classList,
-          "No live classes have been scheduled yet."
-        );
+        showEmpty(classList, "No live classes have been scheduled yet.");
         return;
       }
 
@@ -1408,22 +1232,15 @@ function initDashboard() {
           link.target = "_blank";
           link.rel = "noopener noreferrer";
           link.textContent = "Join class";
-
           card.appendChild(link);
         }
 
         classList.appendChild(card);
       });
-
     } catch (error) {
       console.error("Dashboard classes failed to load:", error);
-
       if (classCount) classCount.textContent = "Unavailable";
-
-      showEmpty(
-        classList,
-        "Could not load classes. Please try again."
-      );
+      showEmpty(classList, "Could not load classes. Please try again.");
     }
   }
 
@@ -1439,11 +1256,7 @@ function initDashboard() {
 
     if (!configured || !db || !uid) {
       renderQuizChart([]);
-
-      showEmpty(
-        quizHistory,
-        "Your quiz history is currently unavailable."
-      );
+      showEmpty(quizHistory, "Your quiz history is currently unavailable.");
       return;
     }
 
@@ -1459,21 +1272,17 @@ function initDashboard() {
 
       const snapshot = await getDocs(attemptsQuery);
 
-      if (quizTotal) {
-        quizTotal.textContent = snapshot.size;
-      }
+      if (quizTotal) quizTotal.textContent = snapshot.size;
 
       if (snapshot.empty) {
         if (quizAverage) quizAverage.textContent = "0%";
         if (quizBest) quizBest.textContent = "0%";
 
         renderQuizChart([]);
-
         showEmpty(
           quizHistory,
           "You have not completed a quiz yet. Start practising to build your quiz history."
         );
-
         return;
       }
 
@@ -1489,23 +1298,13 @@ function initDashboard() {
         .filter((score) => Number.isFinite(score));
 
       const average = validScores.length
-        ? Math.round(
-            validScores.reduce((total, score) => total + score, 0) /
-            validScores.length
-          )
+        ? Math.round(validScores.reduce((total, score) => total + score, 0) / validScores.length)
         : 0;
 
-      const best = validScores.length
-        ? Math.max(...validScores)
-        : 0;
+      const best = validScores.length ? Math.max(...validScores) : 0;
 
-      if (quizAverage) {
-        quizAverage.textContent = `${average}%`;
-      }
-
-      if (quizBest) {
-        quizBest.textContent = `${best}%`;
-      }
+      if (quizAverage) quizAverage.textContent = `${average}%`;
+      if (quizBest) quizBest.textContent = `${best}%`;
 
       quizHistory.innerHTML = "";
 
@@ -1525,40 +1324,31 @@ function initDashboard() {
           : "Score unavailable";
 
         const details = document.createElement("p");
-
         const correct = Number(attempt.correctAnswers) || 0;
         const total = Number(attempt.totalQuestions) || 0;
-
-        details.textContent =
-          `Correct answers: ${correct} out of ${total}`;
+        details.textContent = `Correct answers: ${correct} out of ${total}`;
 
         const topic = document.createElement("p");
-        topic.textContent =
-          `Topic: ${attempt.topic || "All topics"}`;
+        topic.textContent = `Topic: ${attempt.topic || "All topics"}`;
 
         const year = document.createElement("p");
-        year.textContent =
-          `University year: ${
-            attempt.year && attempt.year !== "all"
-              ? `Year ${attempt.year}`
-              : "All years"
-          }`;
+        year.textContent = `University year: ${
+          attempt.year && attempt.year !== "all"
+            ? `Year ${attempt.year}`
+            : "All years"
+        }`;
 
         const curriculum = document.createElement("p");
-        curriculum.textContent =
-          `Curriculum: ${attempt.curriculum || "Not specified"}`;
+        curriculum.textContent = `Curriculum: ${attempt.curriculum || "Not specified"}`;
 
         const difficulty = document.createElement("p");
-        difficulty.textContent =
-          `Difficulty: ${attempt.difficulty || "All levels"}`;
+        difficulty.textContent = `Difficulty: ${attempt.difficulty || "All levels"}`;
 
         const duration = document.createElement("p");
         const seconds = Number(attempt.durationSeconds) || 0;
         const minutes = Math.floor(seconds / 60);
         const remaining = seconds % 60;
-
-        duration.textContent =
-          `Time taken: ${minutes} min ${remaining} sec`;
+        duration.textContent = `Time taken: ${minutes} min ${remaining} sec`;
 
         const date = document.createElement("p");
         let completedDate = null;
@@ -1585,12 +1375,9 @@ function initDashboard() {
 
         quizHistory.appendChild(card);
       });
-
     } catch (error) {
       console.error("Dashboard quiz history failed to load:", error);
-
       renderQuizChart([]);
-
       showEmpty(
         quizHistory,
         "Could not load your quiz history. Please refresh the page and try again."
@@ -1607,20 +1394,13 @@ function initDashboard() {
     if (!db || !uid || !messageCount) return;
 
     const messagesRef = collection(db, "messages");
-
-    const messageGroups = [
-      new Map(),
-      new Map(),
-      new Map()
-    ];
+    const messageGroups = [new Map(), new Map(), new Map()];
 
     function updateMessageCount() {
       const allMessages = new Map();
 
       messageGroups.forEach((group) => {
-        group.forEach((item, id) => {
-          allMessages.set(id, item);
-        });
+        group.forEach((item, id) => allMessages.set(id, item));
       });
 
       messageCount.textContent = allMessages.size;
@@ -1639,20 +1419,14 @@ function initDashboard() {
           messageGroups[index].clear();
 
           snapshot.docs.forEach((messageDoc) => {
-            messageGroups[index].set(
-              messageDoc.id,
-              messageDoc.data()
-            );
+            messageGroups[index].set(messageDoc.id, messageDoc.data());
           });
 
           updateMessageCount();
         },
         (error) => {
           console.error("Dashboard message count failed:", error);
-
-          if (messageCount) {
-            messageCount.textContent = "Unavailable";
-          }
+          if (messageCount) messageCount.textContent = "Unavailable";
         }
       );
 
@@ -1676,17 +1450,11 @@ function initDashboard() {
     content.hidden = false;
 
     if (userName) {
-      userName.textContent =
-        `Welcome, ${user.displayName || "ChemVibe student"}!`;
+      userName.textContent = `Welcome, ${user.displayName || "ChemVibe student"}!`;
     }
 
-    if (userEmail) {
-      userEmail.textContent = user.email || "";
-    }
-
-    if (questionBankCard) {
-      questionBankCard.hidden = !isAdmin(user);
-    }
+    if (userEmail) userEmail.textContent = user.email || "";
+    if (questionBankCard) questionBankCard.hidden = !isAdmin(user);
 
     if (resourceCount) resourceCount.textContent = "Loading...";
     if (classCount) classCount.textContent = "Loading...";
@@ -1703,22 +1471,14 @@ function initDashboard() {
 
   signoutButton?.addEventListener("click", async () => {
     signoutButton.disabled = true;
-
-    if (status) {
-      status.textContent = "Signing out...";
-    }
+    if (status) status.textContent = "Signing out...";
 
     try {
       await signOutCurrentUser();
       location.href = "signin.html";
-
     } catch (error) {
       console.error("Dashboard sign-out failed:", error);
-
-      if (status) {
-        status.textContent = "Could not sign out. Please try again.";
-      }
-
+      if (status) status.textContent = "Could not sign out. Please try again.";
       signoutButton.disabled = false;
     }
   });
@@ -1733,39 +1493,29 @@ let deferredInstallPrompt = null;
 
 function initChemVibeInstall() {
   const installButton = byId("install-app-button");
-
   if (!installButton) return;
 
   const isInstalled =
     window.matchMedia("(display-mode: standalone)").matches ||
     navigator.standalone === true;
 
-  if (isInstalled) {
-    installButton.hidden = true;
-  }
+  if (isInstalled) installButton.hidden = true;
 
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
-
     deferredInstallPrompt = event;
 
-    if (!isInstalled) {
-      installButton.hidden = false;
-    }
+    if (!isInstalled) installButton.hidden = false;
   });
 
   installButton.addEventListener("click", async () => {
     if (!deferredInstallPrompt) {
-      alert(
-        "To install ChemVibe, open your browser menu and select Install app or Add to Home screen."
-      );
+      alert("To install ChemVibe, open your browser menu and select Install app or Add to Home screen.");
       return;
     }
 
     deferredInstallPrompt.prompt();
-
     const result = await deferredInstallPrompt.userChoice;
-
     deferredInstallPrompt = null;
 
     if (result.outcome === "accepted") {
@@ -1777,7 +1527,6 @@ function initChemVibeInstall() {
     installButton.hidden = true;
     deferredInstallPrompt = null;
 
-    // Record the installation against the signed-in account.
     if (trackingUser) {
       await markAppInstalled(trackingUser);
     }
@@ -1797,16 +1546,10 @@ function registerChemVibeServiceWorker() {
 
   navigator.serviceWorker.register("./service-worker.js")
     .then((registration) => {
-      console.log(
-        "ChemVibe service worker registered:",
-        registration.scope
-      );
+      console.log("ChemVibe service worker registered:", registration.scope);
     })
     .catch((error) => {
-      console.error(
-        "ChemVibe service worker registration failed:",
-        error
-      );
+      console.error("ChemVibe service worker registration failed:", error);
     });
 }
 
