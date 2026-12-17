@@ -3,6 +3,9 @@ import {
   collection,
   addDoc,
   getDocs,
+  getDoc,
+  setDoc,
+  increment,
   orderBy,
   query,
   where,
@@ -86,6 +89,115 @@ function initAuthNav() {
         authLink.textContent = "Sign in";
         authLink.href = "signin.html";
       }
+    }
+  });
+}
+
+
+/* =========================================
+   STUDENT ACCOUNTS AND VISIT TRACKING
+========================================= */
+
+let trackingUser = null;
+
+async function markAppInstalled(user) {
+  if (!configured || !db || !user) return;
+
+  try {
+    const userRef = doc(db, "users", user.uid);
+    const userSnap = await getDoc(userRef);
+
+    if (!userSnap.exists()) return;
+
+    const userData = userSnap.data();
+
+    // Only record the first installation for this account.
+    if (userData.appInstalled === true) return;
+
+    await updateDoc(userRef, {
+      appInstalled: true,
+      appInstalledAt: serverTimestamp()
+    });
+
+    console.log("ChemVibe installation recorded for:", user.uid);
+
+  } catch (error) {
+    console.error("Could not record app installation:", error);
+  }
+}
+
+
+function initStudentTracking() {
+  if (!configured || !db) return;
+
+  observeAuth(async (user) => {
+    trackingUser = user || null;
+
+    if (!user) return;
+
+    try {
+      const userRef = doc(db, "users", user.uid);
+      const userSnapshot = await getDoc(userRef);
+
+      const profileData = {
+        uid: user.uid,
+        name: user.displayName || "ChemVibe student",
+        email: user.email || "",
+        role: isAdmin(user) ? "admin" : "student",
+        lastSeenAt: serverTimestamp()
+      };
+
+      if (!userSnapshot.exists()) {
+        profileData.createdAt = serverTimestamp();
+        profileData.visitCount = 0;
+        profileData.appInstalled = false;
+
+        await setDoc(userRef, profileData);
+
+      } else {
+        await setDoc(userRef, profileData, { merge: true });
+      }
+
+      // Count one visit per signed-in user per browser tab session.
+      const visitKey = `chemvibe_visit_${user.uid}`;
+
+      let alreadyCounted = false;
+
+      try {
+        alreadyCounted =
+          sessionStorage.getItem(visitKey) === "counted";
+      } catch (error) {
+        console.warn("Session storage unavailable:", error);
+      }
+
+      if (!alreadyCounted) {
+        await updateDoc(userRef, {
+          visitCount: increment(1),
+          lastVisitAt: serverTimestamp()
+        });
+
+        try {
+          sessionStorage.setItem(visitKey, "counted");
+        } catch (error) {
+          console.warn("Could not save visit session:", error);
+        }
+      }
+
+      // If the user opens ChemVibe as an installed PWA,
+      // record that installation on their account.
+      const runningAsInstalledApp =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        navigator.standalone === true;
+
+      if (runningAsInstalledApp) {
+        await markAppInstalled(user);
+      }
+
+    } catch (error) {
+      console.error(
+        "Student account and visit tracking failed:",
+        error
+      );
     }
   });
 }
@@ -1628,13 +1740,18 @@ function initChemVibeInstall() {
     window.matchMedia("(display-mode: standalone)").matches ||
     navigator.standalone === true;
 
-  if (isInstalled) return;
+  if (isInstalled) {
+    installButton.hidden = true;
+  }
 
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
 
     deferredInstallPrompt = event;
-    installButton.hidden = false;
+
+    if (!isInstalled) {
+      installButton.hidden = false;
+    }
   });
 
   installButton.addEventListener("click", async () => {
@@ -1656,9 +1773,14 @@ function initChemVibeInstall() {
     }
   });
 
-  window.addEventListener("appinstalled", () => {
+  window.addEventListener("appinstalled", async () => {
     installButton.hidden = true;
     deferredInstallPrompt = null;
+
+    // Record the installation against the signed-in account.
+    if (trackingUser) {
+      await markAppInstalled(trackingUser);
+    }
   });
 }
 
@@ -1695,6 +1817,7 @@ function registerChemVibeServiceWorker() {
 
 initMenu();
 initChemVibeInstall();
+initStudentTracking();
 initAuthNav();
 initLibrary();
 initClasses();
