@@ -1,0 +1,776 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a2c">
+  <title>Student Performance — ChemVibe Admin</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="chemvibe-logo.png">
+
+  <style>
+    .performance-page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 35px 20px 70px;
+    }
+
+    .performance-hero {
+      background: linear-gradient(135deg, #101a2c, #203b58);
+      color: white;
+      padding: 35px;
+      border-radius: 18px;
+      margin-bottom: 25px;
+    }
+
+    .performance-hero h1 {
+      margin: 8px 0;
+      color: white;
+    }
+
+    .performance-hero p {
+      color: #d6e5f2;
+      margin-bottom: 0;
+    }
+
+    .admin-eyebrow {
+      color: #55d6bc;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .performance-panel {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 28px rgba(16, 26, 44, .07);
+    }
+
+    .performance-panel h2 {
+      color: #101a2c;
+      margin-top: 0;
+    }
+
+    .performance-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+
+    .performance-stat {
+      background: #f5f7fb;
+      border: 1px solid #e4eaf1;
+      border-radius: 13px;
+      padding: 20px;
+    }
+
+    .performance-stat span {
+      display: block;
+      color: #64748b;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .performance-stat strong {
+      color: #101a2c;
+      font-size: 27px;
+    }
+
+    .performance-toolbar {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(200px, 1.5fr) auto auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 20px;
+    }
+
+    .performance-toolbar label {
+      display: block;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .performance-toolbar select,
+    .performance-toolbar input {
+      width: 100%;
+      min-height: 43px;
+      padding: 10px 12px;
+      border: 1px solid #d7e0e9;
+      border-radius: 9px;
+      background: white;
+      color: #172337;
+    }
+
+    .performance-btn {
+      min-height: 43px;
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      background: #35c4e8;
+      color: #101a2c;
+    }
+
+    .performance-btn.secondary {
+      background: #e9eef5;
+      color: #26364a;
+    }
+
+    .performance-status {
+      color: #526276;
+      font-size: 14px;
+      margin: 12px 0;
+    }
+
+    .student-summary {
+      background: #eef8fb;
+      border: 1px solid #ccebf2;
+      padding: 17px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      color: #203b58;
+    }
+
+    .student-summary strong {
+      color: #101a2c;
+    }
+
+    .student-result {
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 19px;
+      margin-bottom: 14px;
+      background: white;
+    }
+
+    .student-result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .student-result h3 {
+      color: #101a2c;
+      margin: 0 0 5px;
+      font-size: 17px;
+    }
+
+    .student-result p {
+      color: #64748b;
+      margin: 4px 0;
+      font-size: 13px;
+    }
+
+    .score-pill {
+      background: #e0f7f2;
+      color: #087e68;
+      padding: 8px 13px;
+      border-radius: 30px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .score-track {
+      height: 9px;
+      border-radius: 20px;
+      background: #e8edf3;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    .score-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #35c4e8, #55d6bc);
+      border-radius: 20px;
+    }
+
+    .attempt-details {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .attempt-detail {
+      background: #f5f7fb;
+      padding: 10px;
+      border-radius: 8px;
+      min-width: 0;
+    }
+
+    .attempt-detail span {
+      display: block;
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .attempt-detail strong {
+      font-size: 13px;
+      color: #24364b;
+      overflow-wrap: anywhere;
+    }
+
+    .empty-performance {
+      padding: 30px 15px;
+      text-align: center;
+      color: #64748b;
+      background: #f5f7fb;
+      border-radius: 12px;
+    }
+
+    .back-admin {
+      display: inline-block;
+      margin-top: 18px;
+      color: #35c4e8;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    @media (max-width: 850px) {
+      .performance-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .performance-toolbar {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .attempt-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .performance-page {
+        padding: 20px 12px 45px;
+      }
+
+      .performance-hero,
+      .performance-panel {
+        padding: 19px;
+      }
+
+      .performance-toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .performance-stats {
+        gap: 9px;
+      }
+
+      .performance-stat {
+        padding: 14px;
+      }
+
+      .performance-stat strong {
+        font-size: 22px;
+      }
+
+      .attempt-details {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <a href="index.html" class="brand">
+        <img src="chemvibe-logo.png" alt="ChemVibe logo" class="brand-logo">
+        <span>ChemVibe</span>
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation">☰</button>
+
+      <div class="nav-links" id="nav-links">
+        <a href="index.html">Library</a>
+        <a href="blog.html">Blog</a>
+        <a href="classes.html">Live classes</a>
+        <a href="quiz.html">Quizzes</a>
+        <a href="videos.html">Video Learning</a>
+        <a href="notifications.html">Notifications</a>
+        <a href="profile.html">Profile</a>
+        <a href="about.html">About</a>
+        <a href="add-questions.html">Add Questions</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="forum.html">Discussion Forum</a>
+        <a href="admin.html">Admin</a>
+        <a href="signin.html">Sign in</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="performance-page">
+    <section class="performance-hero">
+      <span class="admin-eyebrow">ADMINISTRATION</span>
+      <h1>Student Performance</h1>
+      <p>Monitor student quiz attempts, scores and learning progress.</p>
+      <a href="admin.html" class="back-admin">← Back to Admin dashboard</a>
+    </section>
+
+    <section id="admin-denied" class="performance-panel" hidden>
+      <h2>Access restricted</h2>
+      <p>This page is only available to the authorized ChemVibe administrator.</p>
+      <a href="signin.html">Sign in to continue</a>
+    </section>
+
+    <section id="admin-controls" hidden>
+      <div class="performance-stats">
+        <div class="performance-stat">
+          <span>Total quiz attempts</span>
+          <strong id="performance-total-attempts">0</strong>
+        </div>
+
+        <div class="performance-stat">
+          <span>Students participated</span>
+          <strong id="performance-total-students">0</strong>
+        </div>
+
+        <div class="performance-stat">
+          <span>Average score</span>
+          <strong id="performance-average">0%</strong>
+        </div>
+
+        <div class="performance-stat">
+          <span>Highest score</span>
+          <strong id="performance-best">0%</strong>
+        </div>
+      </div>
+
+      <section class="performance-panel">
+        <h2>Quiz performance records</h2>
+        <p>Search for a student or filter the records by student name.</p>
+
+        <div class="performance-toolbar">
+          <div>
+            <label for="performance-student-filter">Filter by student</label>
+            <select id="performance-student-filter">
+              <option value="">All students</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="performance-search">Search records</label>
+            <input
+              type="search"
+              id="performance-search"
+              placeholder="Search name, email or quiz topic..."
+            >
+          </div>
+
+          <button class="performance-btn secondary" id="clear-performance-filter" type="button">
+            Clear filters
+          </button>
+
+          <button class="performance-btn" id="refresh-performance-btn" type="button">
+            Refresh
+          </button>
+        </div>
+
+        <p class="performance-status" id="performance-status" aria-live="polite">
+          Loading student performance...
+        </p>
+
+        <div id="performance-student-summary" class="student-summary" hidden></div>
+        <div id="student-performance-results"></div>
+      </section>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      collection,
+      getDocs,
+      orderBy,
+      query
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    import {
+      configured,
+      db,
+      observeAuth,
+      isAdmin
+    } from "./firebase.js";
+
+    const byId = (id) => document.getElementById(id);
+
+    const denied = byId("admin-denied");
+    const controls = byId("admin-controls");
+    const status = byId("performance-status");
+    const resultsContainer = byId("student-performance-results");
+    const studentFilter = byId("performance-student-filter");
+    const searchInput = byId("performance-search");
+    const summaryContainer = byId("performance-student-summary");
+
+    let performanceRecords = [];
+
+    function makeElement(tag, className, text) {
+      const element = document.createElement(tag);
+
+      if (className) element.className = className;
+      if (text !== undefined && text !== null) {
+        element.textContent = String(text);
+      }
+
+      return element;
+    }
+
+    function formatDate(value) {
+      if (!value) return "Date unavailable";
+
+      let date;
+
+      if (typeof value.toDate === "function") {
+        date = value.toDate();
+      } else if (typeof value === "number") {
+        date = new Date(value);
+      } else {
+        date = new Date(value);
+      }
+
+      if (Number.isNaN(date.getTime())) return "Date unavailable";
+
+      return new Intl.DateTimeFormat("en-UG", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "Africa/Kampala"
+      }).format(date);
+    }
+
+    function getScore(record) {
+      const percentage = Number(
+        record.percentage ??
+        record.scorePercentage ??
+        record.scorePercent
+      );
+
+      if (Number.isFinite(percentage)) {
+        return Math.max(0, Math.min(100, percentage));
+      }
+
+      const score = Number(record.score ?? record.correctAnswers ?? 0);
+      const total = Number(
+        record.totalQuestions ??
+        record.questionCount ??
+        record.total ??
+        0
+      );
+
+      if (total > 0) {
+        return Math.max(0, Math.min(100, (score / total) * 100));
+      }
+
+      return 0;
+    }
+
+    function getStudentName(record) {
+      return record.studentName ||
+        record.displayName ||
+        record.name ||
+        record.studentEmail ||
+        record.email ||
+        "Unknown student";
+    }
+
+    function getStudentKey(record) {
+      return record.studentUid ||
+        record.uid ||
+        record.userId ||
+        record.studentEmail ||
+        record.email ||
+        getStudentName(record);
+    }
+
+    function getQuizTopic(record) {
+      return record.topic ||
+        record.quizTitle ||
+        record.title ||
+        record.subject ||
+        "Chemistry quiz";
+    }
+
+    function updateStudentFilter() {
+      const currentValue = studentFilter.value;
+      const students = new Map();
+
+      performanceRecords.forEach((record) => {
+        const key = getStudentKey(record);
+        students.set(key, getStudentName(record));
+      });
+
+      studentFilter.replaceChildren();
+
+      const allOption = makeElement("option", "", "All students");
+      allOption.value = "";
+      studentFilter.appendChild(allOption);
+
+      [...students.entries()]
+        .sort((a, b) => a[1].localeCompare(b[1]))
+        .forEach(([key, name]) => {
+          const option = makeElement("option", "", name);
+          option.value = key;
+          studentFilter.appendChild(option);
+        });
+
+      if ([...students.keys()].includes(currentValue)) {
+        studentFilter.value = currentValue;
+      }
+    }
+
+    function renderStudentPerformance() {
+      const selectedStudent = studentFilter.value;
+      const searchTerm = searchInput.value.trim().toLowerCase();
+
+      const filteredRecords = performanceRecords.filter((record) => {
+        const studentKey = getStudentKey(record);
+        const matchesStudent = !selectedStudent || studentKey === selectedStudent;
+
+        const searchableText = [
+          getStudentName(record),
+          record.studentEmail,
+          record.email,
+          getQuizTopic(record),
+          record.topic,
+          record.year,
+          record.curriculum,
+          record.difficulty
+        ].filter(Boolean).join(" ").toLowerCase();
+
+        return matchesStudent && searchableText.includes(searchTerm);
+      });
+
+      resultsContainer.replaceChildren();
+
+      if (selectedStudent) {
+        const studentRecords = performanceRecords.filter(
+          record => getStudentKey(record) === selectedStudent
+        );
+
+        const average = studentRecords.length
+          ? studentRecords.reduce((sum, record) => sum + getScore(record), 0) /
+            studentRecords.length
+          : 0;
+
+        const best = studentRecords.length
+          ? Math.max(...studentRecords.map(getScore))
+          : 0;
+
+        summaryContainer.hidden = false;
+        summaryContainer.replaceChildren();
+
+        const name = makeElement(
+          "strong",
+          "",
+          getStudentName(studentRecords[0] || {})
+        );
+
+        const details = makeElement(
+          "p",
+          "",
+          `${studentRecords.length} quiz attempt(s) · Average: ${average.toFixed(1)}% · Best: ${best.toFixed(1)}%`
+        );
+
+        summaryContainer.append(name, details);
+      } else {
+        summaryContainer.hidden = true;
+        summaryContainer.replaceChildren();
+      }
+
+      if (!filteredRecords.length) {
+        resultsContainer.appendChild(
+          makeElement(
+            "div",
+            "empty-performance",
+            "No quiz performance records match your search."
+          )
+        );
+
+        status.textContent = `Showing 0 of ${performanceRecords.length} records.`;
+        return;
+      }
+
+      filteredRecords.forEach((record) => {
+        const card = makeElement("article", "student-result");
+
+        const header = makeElement("div", "student-result-header");
+        const identity = makeElement("div");
+
+        identity.appendChild(
+          makeElement("h3", "", getStudentName(record))
+        );
+
+        if (record.studentEmail || record.email) {
+          identity.appendChild(
+            makeElement("p", "", record.studentEmail || record.email)
+          );
+        }
+
+        identity.appendChild(
+          makeElement("p", "", `Quiz: ${getQuizTopic(record)}`)
+        );
+
+        const score = getScore(record);
+        const scorePill = makeElement(
+          "span",
+          "score-pill",
+          `${score.toFixed(1)}%`
+        );
+
+        header.append(identity, scorePill);
+        card.appendChild(header);
+
+        const track = makeElement("div", "score-track");
+        const fill = makeElement("div", "score-fill");
+        fill.style.width = `${score}%`;
+        track.appendChild(fill);
+        card.appendChild(track);
+
+        const details = makeElement("div", "attempt-details");
+
+        const detailItems = [
+          ["Correct answers", record.correctAnswers ?? record.score ?? "—"],
+          ["Total questions", record.totalQuestions ?? record.questionCount ?? "—"],
+          ["Topic", record.topic || "—"],
+          ["Year", record.year || "—"],
+          ["Curriculum", record.curriculum || "—"],
+          ["Difficulty", record.difficulty || "—"],
+          ["Answered", record.answered ?? "—"],
+          ["Unanswered", record.unanswered ?? "—"],
+          ["Time taken", record.timeTaken || record.timeSpent || "—"],
+          ["Completed", formatDate(record.completedAt || record.createdAt)]
+        ];
+
+        detailItems.forEach(([label, value]) => {
+          const item = makeElement("div", "attempt-detail");
+          item.append(
+            makeElement("span", "", label),
+            makeElement("strong", "", value)
+          );
+          details.appendChild(item);
+        });
+
+        card.appendChild(details);
+        resultsContainer.appendChild(card);
+      });
+
+      status.textContent =
+        `Showing ${filteredRecords.length} of ${performanceRecords.length} quiz records.`;
+    }
+
+    async function loadStudentPerformance() {
+      status.textContent = "Loading student performance...";
+      resultsContainer.replaceChildren();
+
+      byId("refresh-performance-btn").disabled = true;
+
+      try {
+        const attemptsQuery = query(
+          collection(db, "quizAttempts"),
+          orderBy("completedAt", "desc")
+        );
+
+        const snapshot = await getDocs(attemptsQuery);
+
+        performanceRecords = snapshot.docs.map((document) => ({
+          id: document.id,
+          ...document.data()
+        }));
+
+        const uniqueStudents = new Set(
+          performanceRecords.map(getStudentKey)
+        );
+
+        const average = performanceRecords.length
+          ? performanceRecords.reduce(
+              (sum, record) => sum + getScore(record),
+              0
+            ) / performanceRecords.length
+          : 0;
+
+        const best = performanceRecords.length
+          ? Math.max(...performanceRecords.map(getScore))
+          : 0;
+
+        byId("performance-total-attempts").textContent =
+          performanceRecords.length;
+
+        byId("performance-total-students").textContent =
+          uniqueStudents.size;
+
+        byId("performance-average").textContent =
+          `${average.toFixed(1)}%`;
+
+        byId("performance-best").textContent =
+          `${best.toFixed(1)}%`;
+
+        updateStudentFilter();
+        renderStudentPerformance();
+
+        if (!performanceRecords.length) {
+          status.textContent =
+            "No quiz attempts have been recorded yet.";
+        }
+      } catch (error) {
+        console.error("Unable to load student performance:", error);
+
+        status.textContent =
+          "Could not load quiz records. Check your Firestore rules and quizAttempts collection.";
+
+        resultsContainer.appendChild(
+          makeElement(
+            "div",
+            "empty-performance",
+            error.message || "An unexpected error occurred."
+          )
+        );
+      } finally {
+        byId("refresh-performance-btn").disabled = false;
+      }
+    }
+
+    studentFilter.addEventListener("change", renderStudentPerformance);
+    searchInput.addEventListener("input", renderStudentPerformance);
+
+    byId("clear-performance-filter").addEventListener("click", () => {
+      studentFilter.value = "";
+      searchInput.value = "";
+      renderStudentPerformance();
+    });
+
+    byId("refresh-performance-btn").addEventListener(
+      "click",
+      loadStudentPerformance
+    );
+
+    if (!configured) {
+      denied.hidden = false;
+    } else {
+      observeAuth(async (user) => {
+        if (user && isAdmin(user)) {
+          denied.hidden = true;
+          controls.hidden = false;
+          await loadStudentPerformance();
+        } else {
+          controls.hidden = true;
+          denied.hidden = false;
+          performanceRecords = [];
+        }
+      });
+    }
+  </script>
+
+  <script type="module" src="app.js"></script>
+  <script type="module" src="auth-guard.js"></script>
+</body>
+</html>
