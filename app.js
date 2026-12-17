@@ -990,6 +990,63 @@ function initDashboard() {
     container.appendChild(empty);
   }
 
+
+  /* =========================================
+     QUIZ PERFORMANCE CHART
+  ========================================= */
+
+  function renderQuizChart(attempts) {
+    if (!quizChart) return;
+
+    quizChart.innerHTML = "";
+
+    const recentAttempts = attempts
+      .slice(0, 7)
+      .reverse();
+
+    if (recentAttempts.length === 0) {
+      const message = document.createElement("p");
+      message.className = "muted";
+      message.textContent =
+        "Complete a quiz to see your performance trend here.";
+
+      quizChart.appendChild(message);
+      return;
+    }
+
+    recentAttempts.forEach((attempt, index) => {
+      const score = Number(attempt.scorePercent);
+
+      const validScore = Number.isFinite(score)
+        ? Math.max(0, Math.min(100, score))
+        : 0;
+
+      const column = document.createElement("div");
+      column.className = "quiz-chart-column";
+
+      const value = document.createElement("span");
+      value.className = "quiz-chart-value";
+      value.textContent = `${validScore}%`;
+
+      const track = document.createElement("div");
+      track.className = "quiz-chart-track";
+
+      const bar = document.createElement("div");
+      bar.className = "quiz-chart-bar";
+      bar.style.height = `${validScore}%`;
+
+      track.appendChild(bar);
+
+      const label = document.createElement("span");
+      label.className = "quiz-chart-label";
+      label.textContent = `Quiz ${index + 1}`;
+
+      column.append(value, track, label);
+      quizChart.appendChild(column);
+    });
+  }
+
+
   /* LOAD DASHBOARD RESOURCES */
 
   async function loadDashboardResources() {
@@ -1067,6 +1124,7 @@ function initDashboard() {
     }
   }
 
+
   /* LOAD DASHBOARD LIVE CLASSES */
 
   async function loadDashboardClasses() {
@@ -1143,6 +1201,7 @@ function initDashboard() {
     }
   }
 
+
   /* LOAD THE SIGNED-IN STUDENT'S QUIZ HISTORY */
 
   async function loadDashboardQuizHistory(uid) {
@@ -1153,6 +1212,8 @@ function initDashboard() {
     if (!quizHistory) return;
 
     if (!configured || !db || !uid) {
+      renderQuizChart([]);
+
       showEmpty(
         quizHistory,
         "Your quiz history is currently unavailable."
@@ -1180,6 +1241,8 @@ function initDashboard() {
         if (quizAverage) quizAverage.textContent = "0%";
         if (quizBest) quizBest.textContent = "0%";
 
+        renderQuizChart([]);
+
         showEmpty(
           quizHistory,
           "You have not completed a quiz yet. Start practising to build your quiz history."
@@ -1192,6 +1255,9 @@ function initDashboard() {
         id: attemptDoc.id,
         ...attemptDoc.data()
       }));
+
+      // Draw the chart using the student's actual quiz scores.
+      renderQuizChart(attempts);
 
       const validScores = attempts
         .map((attempt) => Number(attempt.scorePercent))
@@ -1298,12 +1364,15 @@ function initDashboard() {
     } catch (error) {
       console.error("Dashboard quiz history failed to load:", error);
 
+      renderQuizChart([]);
+
       showEmpty(
         quizHistory,
         "Could not load your quiz history. Please refresh the page and try again."
       );
     }
   }
+
 
   /* REAL-TIME DASHBOARD MESSAGE COUNT */
 
@@ -1366,6 +1435,7 @@ function initDashboard() {
     });
   }
 
+
   /* CHECK SIGN-IN STATUS */
 
   observeAuth((user) => {
@@ -1403,6 +1473,7 @@ function initDashboard() {
     listenForDashboardMessages(user.uid);
   });
 
+
   /* DASHBOARD SIGN OUT */
 
   signoutButton?.addEventListener("click", async () => {
@@ -1427,6 +1498,8 @@ function initDashboard() {
     }
   });
 }
+
+
 /* =========================================
    CHEMVIBE APP INSTALLATION
 ========================================= */
@@ -1476,6 +1549,7 @@ function initChemVibeInstall() {
   });
 }
 
+
 /* =========================================
    PROGRESSIVE WEB APP (PWA)
 ========================================= */
@@ -1505,6 +1579,7 @@ function registerChemVibeServiceWorker() {
 /* =========================================
    START WEBSITE FEATURES
 ========================================= */
+
 initMenu();
 initChemVibeInstall();
 initAuthNav();
