@@ -22,7 +22,10 @@ import {
   isAdmin,
   changeCurrentPassword
 } from "./firebase.js";
+
 const byId = (id) => document.getElementById(id);
+
+
 /* =========================================
    SHOW / HIDE PASSWORD
 ========================================= */
@@ -38,11 +41,16 @@ function initPasswordVisibility() {
 
       input.type = showing ? "text" : "password";
       button.textContent = showing ? "Hide" : "Show";
-      button.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+      button.setAttribute(
+        "aria-label",
+        showing ? "Hide password" : "Show password"
+      );
       button.setAttribute("aria-pressed", String(showing));
     });
   });
 }
+
+
 /* =========================================
    MOBILE MENU
 ========================================= */
@@ -922,7 +930,7 @@ function initStudentMessaging() {
 
 
 /* =========================================
-   STUDENT PROFILE
+   STUDENT PROFILE AND PASSWORD CHANGE
 ========================================= */
 
 function initProfile() {
@@ -953,6 +961,94 @@ function initProfile() {
     } catch (error) {
       console.error("Sign-out failed:", error);
       alert("Could not sign out. Please try again.");
+    }
+  });
+
+
+  /* CHANGE PASSWORD FORM */
+
+  const changePasswordForm = byId("change-password-form");
+
+  changePasswordForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const currentPasswordEl = byId("current-password");
+    const newPasswordEl = byId("new-password");
+    const confirmPasswordEl = byId("confirm-new-password");
+
+    const passwordStatus = byId("change-password-status");
+    const passwordSubmit = byId("change-password-submit");
+
+    if (
+      !currentPasswordEl ||
+      !newPasswordEl ||
+      !confirmPasswordEl ||
+      !passwordStatus
+    ) {
+      console.error("Change-password form is missing required elements.");
+      return;
+    }
+
+    const currentPassword = currentPasswordEl.value;
+    const newPassword = newPasswordEl.value;
+    const confirmPassword = confirmPasswordEl.value;
+
+    if (newPassword.length < 6) {
+      passwordStatus.textContent =
+        "Your new password must contain at least 6 characters.";
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      passwordStatus.textContent =
+        "Your new passwords do not match.";
+      return;
+    }
+
+    if (newPassword === currentPassword) {
+      passwordStatus.textContent =
+        "Your new password must be different from your current password.";
+      return;
+    }
+
+    if (passwordSubmit) passwordSubmit.disabled = true;
+
+    passwordStatus.textContent = "Updating your password...";
+
+    try {
+      await changeCurrentPassword(currentPassword, newPassword);
+
+      changePasswordForm.reset();
+
+      passwordStatus.textContent =
+        "Your password has been changed successfully.";
+
+    } catch (error) {
+      console.error("Password change failed:", error);
+
+      if (
+        error.code === "auth/invalid-credential" ||
+        error.code === "auth/wrong-password" ||
+        error.code === "auth/invalid-login-credentials"
+      ) {
+        passwordStatus.textContent =
+          "Your current password is incorrect.";
+
+      } else if (error.code === "auth/weak-password") {
+        passwordStatus.textContent =
+          "Please choose a stronger password.";
+
+      } else if (error.code === "auth/requires-recent-login") {
+        passwordStatus.textContent =
+          "For security, sign out and sign in again before changing your password.";
+
+      } else {
+        passwordStatus.textContent =
+          "Could not change your password. Please try again.";
+      }
+
+    } finally {
+      if (passwordSubmit) passwordSubmit.disabled = false;
     }
   });
 }
@@ -1274,7 +1370,6 @@ function initDashboard() {
         ...attemptDoc.data()
       }));
 
-      // Draw the chart using the student's actual quiz scores.
       renderQuizChart(attempts);
 
       const validScores = attempts
