@@ -810,3 +810,42 @@ form > * + * { margin-top: 13px; }
     padding: 7px 4px;
   }
 }
+
+/* =========================================================
+   CHEMVIBE — PROFILE PASSWORD SHOW / HIDE BUTTONS
+   Matches the existing navy, cyan and teal design.
+   Added without changing existing styles.
+========================================================= */
+
+#change-password-panel .password-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 65px;
+  min-height: 34px;
+  margin: -5px 0 12px;
+  padding: 6px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f5f7fb;
+  color: #159fc5;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s;
+}
+
+#change-password-panel .password-toggle:hover {
+  border-color: #35c4e8;
+  background: #e8f7fb;
+  color: #101a2c;
+}
+
+#change-password-panel .password-toggle:focus-visible {
+  outline: 3px solid rgba(53,196,232,.35);
+  outline-offset: 2px;
+}
+
+#change-password-panel .field {
+  margin-top: 8px;
+}
