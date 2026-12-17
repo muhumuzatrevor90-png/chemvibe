@@ -1,3 +1,4 @@
+
 import {
   collection,
   getDocs,
@@ -27,6 +28,8 @@ const submitButton = $("submit-quiz");
 const tryAgainButton = $("try-again");
 
 let currentUser = null;
+let quizStudent = null;
+
 let questionBank = [];
 let quizQuestions = [];
 let userAnswers = {};
@@ -46,15 +49,12 @@ let questionLoadPromise = null;
 // AUTOMATIC TIMING SETTINGS
 // --------------------------------------------------
 
-// Base time allocated to each question.
 const DIFFICULTY_TIME = {
   easy: 45,
   medium: 75,
   hard: 120
 };
 
-// Academic year adjustment.
-// Earlier years receive slightly more time.
 const YEAR_TIME_FACTOR = {
   1: 1.15,
   2: 1.10,
@@ -83,6 +83,31 @@ function showStatus(message, type = "info") {
   if (type === "success") {
     status.classList.add("success");
   }
+}
+
+function showSaveStatus(message, type = "info") {
+  if (!results) return;
+
+  let status = $("quiz-save-status");
+
+  if (!status) {
+    status = document.createElement("p");
+    status.id = "quiz-save-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+
+    const summary = $("quiz-result-summary");
+
+    if (summary) {
+      summary.insertAdjacentElement("afterend", status);
+    } else {
+      results.appendChild(status);
+    }
+  }
+
+  status.textContent = message;
+  status.dataset.type = type;
+  status.className = `quiz-save-status ${type}`;
 }
 
 function shuffleArray(items) {
@@ -124,8 +149,7 @@ function formatDurationLabel(seconds) {
 
 function updateButtonStates() {
   if (previousButton) {
-    previousButton.disabled =
-      currentQuestionIndex === 0;
+    previousButton.disabled = currentQuestionIndex === 0;
   }
 
   if (nextButton) {
@@ -145,14 +169,12 @@ function estimateQuestionSeconds(question) {
 
   let seconds = DIFFICULTY_TIME[difficulty] || 75;
 
-  // Adjust according to the question's academic year.
   const year = Number(question.year);
 
   seconds *= YEAR_TIME_FACTOR[year] || 1;
 
   const questionText = String(question.question || "");
 
-  // Identify questions likely to require calculations.
   const calculationKeywords =
     /\b(calculate|determine|compute|molar|concentration|volume|mass|moles|enthalpy|entropy|equilibrium|oxidation state|pH|rate constant|energy|percentage|yield|titration|kinetics|standard deviation|mean|molecular weight|molarity)\b/i;
 
@@ -160,24 +182,20 @@ function estimateQuestionSeconds(question) {
     seconds += 25;
   }
 
-  // Longer question statements may require more reading time.
   if (questionText.length > 180) {
     seconds += 10;
   }
 
-  // Additional numerical information can indicate calculations.
   const numbers = questionText.match(/\d+(?:\.\d+)?/g) || [];
 
   if (numbers.length >= 3) {
     seconds += 15;
   }
 
-  // Detect common mathematical and chemical notation.
   if (/[=±√∑∫^₀₁₂₃₄₅₆₇₈₉]/.test(questionText)) {
     seconds += 10;
   }
 
-  // Optional advanced timing metadata.
   const estimatedSteps = Number(question.estimatedSteps);
 
   if (
@@ -197,20 +215,15 @@ function estimateQuestionSeconds(question) {
     seconds *= timeWeight;
   }
 
-  // Minimum 30 seconds and maximum 5 minutes per question.
   return Math.min(
     300,
     Math.max(30, Math.ceil(seconds))
   );
 }
 
-// Add the time for every selected question.
-// There is no overall 60-minute limit.
 function calculateQuizDuration(questions) {
   return questions.reduce(
-    (total, question) => {
-      return total + estimateQuestionSeconds(question);
-    },
+    (total, question) => total + estimateQuestionSeconds(question),
     0
   );
 }
@@ -225,9 +238,7 @@ function updateTimeEstimate() {
   if (!estimateElement) return;
 
   const count = Number(getSelectedValue("quiz-count")) || 10;
-
   const difficulty = getSelectedValue("quiz-difficulty");
-
   const year = getSelectedValue("quiz-year");
 
   let baseTime;
@@ -255,7 +266,6 @@ function updateTimeEstimate() {
     yearFactor = YEAR_TIME_FACTOR[Number(year)] || 1;
   }
 
-  // This is only an estimate before the questions are loaded.
   const estimatedSeconds = Math.ceil(
     count * baseTime * yearFactor * 1.15
   );
@@ -474,8 +484,6 @@ function prepareQuestion(question) {
   return {
     ...question,
     preparedOptions,
-
-    // Keep the original answer index for accurate marking.
     correctOption: question.correctAnswer
   };
 }
@@ -505,6 +513,17 @@ async function startQuiz() {
       if (!loaded) return;
     }
 
+    // Capture the identity of the student taking this quiz.
+    if (!currentUser?.uid) {
+      throw new Error("Student authentication is unavailable.");
+    }
+
+    quizStudent = {
+      uid: currentUser.uid,
+      email: currentUser.email || "",
+      displayName: currentUser.displayName || "Student"
+    };
+
     const matchingQuestions = filterQuestions();
 
     if (matchingQuestions.length === 0) {
@@ -513,6 +532,7 @@ async function startQuiz() {
         "error"
       );
 
+      quizStudent = null;
       return;
     }
 
@@ -526,15 +546,12 @@ async function startQuiz() {
       matchingQuestions.length
     );
 
-    // Shuffle question order only when requested.
     const selectedQuestions =
       $("quiz-shuffle")?.checked
         ? shuffleArray(matchingQuestions).slice(0, count)
         : matchingQuestions.slice(0, count);
 
-    quizQuestions = selectedQuestions.map(
-      prepareQuestion
-    );
+    quizQuestions = selectedQuestions.map(prepareQuestion);
 
     userAnswers = {};
     currentQuestionIndex = 0;
@@ -543,7 +560,6 @@ async function startQuiz() {
 
     quizStartedAt = Date.now();
 
-    // Calculate the final time from the actual selected questions.
     allocatedTimeSeconds = calculateQuizDuration(
       quizQuestions
     );
@@ -558,14 +574,9 @@ async function startQuiz() {
 
     renderQuestion();
     updateProgress();
-
-    // Every quiz now has an automatically calculated timer.
     startTimer();
 
-    showStatus(
-      "Your quiz has started.",
-      "success"
-    );
+    showStatus("Your quiz has started.", "success");
 
   } catch (error) {
     console.error("Quiz start error:", error);
@@ -629,7 +640,6 @@ function renderQuestion() {
     input.addEventListener("change", () => {
       if (quizFinished) return;
 
-      // Save the original option index, not the shuffled index.
       userAnswers[question.id] = option.originalIndex;
 
       updateProgress();
@@ -640,11 +650,9 @@ function renderQuestion() {
     });
 
     const text = document.createElement("span");
-
     text.textContent = option.text;
 
     label.append(input, text);
-
     optionsContainer.appendChild(label);
   });
 
@@ -696,7 +704,6 @@ function showNextQuestion() {
 
   if (currentQuestionIndex < quizQuestions.length - 1) {
     currentQuestionIndex++;
-
     renderQuestion();
   }
 }
@@ -706,7 +713,6 @@ function showPreviousQuestion() {
 
   if (currentQuestionIndex > 0) {
     currentQuestionIndex--;
-
     renderQuestion();
   }
 }
@@ -744,7 +750,6 @@ function startTimer() {
 
       finishQuiz();
     }
-
   }, 1000);
 }
 
@@ -819,7 +824,6 @@ async function finishQuiz() {
     return;
   }
 
-  // Prevent duplicate submissions.
   quizFinished = true;
 
   clearInterval(timerInterval);
@@ -837,18 +841,29 @@ async function finishQuiz() {
       )
     : 0;
 
-  // Display results immediately, even if saving fails.
   displayResults(score);
 
+  showSaveStatus(
+    "Saving your quiz attempt...",
+    "info"
+  );
+
   try {
-    await saveAttempt(score, durationSeconds);
+    const savedAttemptId = await saveAttempt(
+      score,
+      durationSeconds,
+      quizStudent
+    );
 
-    const summary = $("quiz-result-summary");
+    console.info(
+      "ChemVibe quiz attempt saved:",
+      savedAttemptId
+    );
 
-    if (summary) {
-      summary.textContent +=
-        " Your practice attempt has been saved.";
-    }
+    showSaveStatus(
+      "Your practice attempt has been saved successfully.",
+      "success"
+    );
 
   } catch (error) {
     console.error(
@@ -856,12 +871,15 @@ async function finishQuiz() {
       error
     );
 
-    const summary = $("quiz-result-summary");
+    console.error(
+      "Firestore save error code:",
+      error.code || "No Firebase error code"
+    );
 
-    if (summary) {
-      summary.textContent +=
-        " Your score is shown, but the attempt could not be saved.";
-    }
+    showSaveStatus(
+      "Your score is displayed, but your quiz history could not be saved. Please contact the administrator.",
+      "error"
+    );
   }
 }
 
@@ -878,8 +896,7 @@ function displayResults(score) {
   const reviewContainer = $("quiz-review");
 
   if (scoreElement) {
-    scoreElement.textContent =
-      `${score.percentage}%`;
+    scoreElement.textContent = `${score.percentage}%`;
   }
 
   const answeredCount = quizQuestions.filter(
@@ -906,7 +923,6 @@ function displayResults(score) {
       `Question ${item.number}: ${item.isCorrect ? "Correct" : "Incorrect"}`;
 
     const questionText = document.createElement("p");
-
     questionText.textContent = item.question;
 
     const yourAnswer = document.createElement("p");
@@ -940,9 +956,15 @@ function displayResults(score) {
 // SAVE QUIZ ATTEMPT TO FIRESTORE
 // --------------------------------------------------
 
-async function saveAttempt(score, durationSeconds) {
-  if (!currentUser) {
-    throw new Error("No signed-in user.");
+async function saveAttempt(score, durationSeconds, student) {
+  if (!db) {
+    throw new Error("Firestore database is unavailable.");
+  }
+
+  if (!student || !student.uid) {
+    throw new Error(
+      "The signed-in student's identity was not captured."
+    );
   }
 
   const answeredQuestions = quizQuestions.filter(
@@ -950,24 +972,19 @@ async function saveAttempt(score, durationSeconds) {
   ).length;
 
   const attempt = {
-    studentUid: currentUser.uid,
+    studentUid: student.uid,
 
-    studentName:
-      currentUser.displayName || "Student",
+    studentName: student.displayName || "Student",
 
-    studentEmail:
-      currentUser.email || "",
+    studentEmail: student.email || "",
 
     year: getSelectedValue("quiz-year"),
 
-    curriculum:
-      getSelectedValue("quiz-curriculum"),
+    curriculum: getSelectedValue("quiz-curriculum"),
 
-    topic:
-      getSelectedValue("quiz-topic"),
+    topic: getSelectedValue("quiz-topic"),
 
-    difficulty:
-      getSelectedValue("quiz-difficulty"),
+    difficulty: getSelectedValue("quiz-difficulty"),
 
     totalQuestions: score.total,
 
@@ -999,10 +1016,12 @@ async function saveAttempt(score, durationSeconds) {
     completedAt: serverTimestamp()
   };
 
-  await addDoc(
+  const documentReference = await addDoc(
     collection(db, "quizAttempts"),
     attempt
   );
+
+  return documentReference.id;
 }
 
 // --------------------------------------------------
@@ -1021,6 +1040,7 @@ function resetQuiz() {
   quizStartedAt = null;
   quizFinished = false;
   timeExpired = false;
+  quizStudent = null;
 
   if (results) results.hidden = true;
   if (session) session.hidden = true;
@@ -1086,17 +1106,11 @@ if (startButton) {
 }
 
 if (nextButton) {
-  nextButton.addEventListener(
-    "click",
-    showNextQuestion
-  );
+  nextButton.addEventListener("click", showNextQuestion);
 }
 
 if (previousButton) {
-  previousButton.addEventListener(
-    "click",
-    showPreviousQuestion
-  );
+  previousButton.addEventListener("click", showPreviousQuestion);
 }
 
 if (submitButton) {
@@ -1112,10 +1126,7 @@ if (submitButton) {
 }
 
 if (tryAgainButton) {
-  tryAgainButton.addEventListener(
-    "click",
-    resetQuiz
-  );
+  tryAgainButton.addEventListener("click", resetQuiz);
 }
 
 // Update the estimated time whenever these settings change.
