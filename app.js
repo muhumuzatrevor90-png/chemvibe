@@ -931,7 +931,7 @@ function initProfile() {
   byId("signout-button")?.addEventListener("click", async () => {
     try {
       await signOutCurrentUser();
-      location.href = "index.html";
+      location.href = "signin.html";
     } catch (error) {
       console.error("Sign-out failed:", error);
       alert("Could not sign out. Please try again.");
@@ -1413,7 +1413,7 @@ function initDashboard() {
 
     try {
       await signOutCurrentUser();
-      location.href = "index.html";
+      location.href = "signin.html";
 
     } catch (error) {
       console.error("Dashboard sign-out failed:", error);
