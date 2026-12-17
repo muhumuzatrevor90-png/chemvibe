@@ -964,6 +964,7 @@ function initDashboard() {
   const quizAverage = byId("dashboard-quiz-average");
   const quizBest = byId("dashboard-quiz-best");
   const quizHistory = byId("dashboard-quiz-history");
+  const quizChart = byId("dashboard-quiz-chart");
 
   const questionBankCard = byId("dashboard-question-bank");
 
