@@ -19,12 +19,30 @@ import {
   signIn,
   signOutCurrentUser,
   observeAuth,
-  isAdmin
+  isAdmin,
+  changeCurrentPassword
 } from "./firebase.js";
-
 const byId = (id) => document.getElementById(id);
+/* =========================================
+   SHOW / HIDE PASSWORD
+========================================= */
 
+function initPasswordVisibility() {
+  document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = byId(button.dataset.passwordToggle);
 
+      if (!input) return;
+
+      const showing = input.type === "password";
+
+      input.type = showing ? "text" : "password";
+      button.textContent = showing ? "Hide" : "Show";
+      button.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+      button.setAttribute("aria-pressed", String(showing));
+    });
+  });
+}
 /* =========================================
    MOBILE MENU
 ========================================= */
@@ -1591,5 +1609,6 @@ initAuthForms();
 initProfile();
 initStudentMessaging();
 initDashboard();
+initPasswordVisibility();
 
 registerChemVibeServiceWorker();
