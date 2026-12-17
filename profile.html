@@ -118,7 +118,81 @@
       <h1>Profile settings</h1>
       <p>Manage your ChemVibe account and stay connected with the administrator.</p>
     </section>
+<section class="panel form-panel account-panel" id="change-password-panel">
+  <h2>Change password</h2>
+  <p class="muted">
+    Update your account password. You will need to confirm your current password first.
+  </p>
 
+  <form id="change-password-form">
+
+    <label class="field-label" for="current-password">
+      Current password
+      <input
+        class="field"
+        id="current-password"
+        type="password"
+        autocomplete="current-password"
+        required
+        minlength="6"
+        placeholder="Enter your current password"
+      >
+    </label>
+    <button
+      type="button"
+      class="password-toggle"
+      data-password-toggle="current-password"
+      aria-label="Show password"
+      aria-pressed="false"
+    >Show</button>
+
+    <label class="field-label" for="new-password">
+      New password
+      <input
+        class="field"
+        id="new-password"
+        type="password"
+        autocomplete="new-password"
+        required
+        minlength="6"
+        placeholder="Enter your new password"
+      >
+    </label>
+    <button
+      type="button"
+      class="password-toggle"
+      data-password-toggle="new-password"
+      aria-label="Show password"
+      aria-pressed="false"
+    >Show</button>
+
+    <label class="field-label" for="confirm-new-password">
+      Confirm new password
+      <input
+        class="field"
+        id="confirm-new-password"
+        type="password"
+        autocomplete="new-password"
+        required
+        minlength="6"
+        placeholder="Enter your new password again"
+      >
+    </label>
+    <button
+      type="button"
+      class="password-toggle"
+      data-password-toggle="confirm-new-password"
+      aria-label="Show password"
+      aria-pressed="false"
+    >Show</button>
+
+    <button class="button primary" id="change-password-submit" type="submit">
+      Update password
+    </button>
+
+    <p id="change-password-status" class="status" role="status" aria-live="polite"></p>
+  </form>
+</section>
     <section class="panel form-panel account-panel">
       <h2>Account</h2>
       <p id="profile-status" class="muted">Not signed in.</p>
