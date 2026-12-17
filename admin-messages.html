@@ -1,0 +1,675 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a2c">
+  <title>Student Messages — ChemVibe Admin</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="chemvibe-logo.png">
+
+  <style>
+    .admin-messages-page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 35px 20px 70px;
+    }
+
+    .messages-hero {
+      background: linear-gradient(135deg, #101a2c, #203b58);
+      color: white;
+      padding: 35px;
+      border-radius: 18px;
+      margin-bottom: 25px;
+    }
+
+    .messages-hero h1 {
+      color: white;
+      margin: 8px 0;
+    }
+
+    .messages-hero p {
+      color: #d6e5f2;
+      margin-bottom: 0;
+    }
+
+    .admin-eyebrow {
+      color: #55d6bc;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .back-admin {
+      display: inline-block;
+      margin-top: 18px;
+      color: #35c4e8;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .messages-panel {
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 28px rgba(16, 26, 44, .07);
+    }
+
+    .messages-panel h2 {
+      color: #101a2c;
+      margin-top: 0;
+    }
+
+    .messages-panel p {
+      color: #64748b;
+    }
+
+    .message-form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .message-form label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+
+    .message-form input,
+    .message-form select,
+    .message-form textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d7e0e9;
+      border-radius: 9px;
+      font: inherit;
+      color: #172337;
+      background: white;
+      box-sizing: border-box;
+    }
+
+    .message-form textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .message-btn {
+      background: #35c4e8;
+      color: #101a2c;
+      border: 0;
+      border-radius: 9px;
+      padding: 12px 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .message-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .message-status {
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .message-card {
+      border: 1px solid #e2e8f0;
+      padding: 19px;
+      border-radius: 13px;
+      margin-bottom: 15px;
+      background: white;
+    }
+
+    .message-card h3 {
+      color: #101a2c;
+      margin: 0 0 6px;
+      font-size: 17px;
+    }
+
+    .message-meta {
+      color: #64748b;
+      font-size: 12px;
+      margin: 5px 0 12px;
+    }
+
+    .message-body {
+      color: #334155;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .message-reply {
+      background: #eef8fb;
+      border-left: 4px solid #35c4e8;
+      padding: 13px;
+      border-radius: 8px;
+      margin-top: 14px;
+    }
+
+    .message-reply strong {
+      color: #087e68;
+    }
+
+    .reply-form {
+      display: grid;
+      gap: 9px;
+      margin-top: 15px;
+    }
+
+    .reply-form textarea {
+      width: 100%;
+      min-height: 85px;
+      padding: 11px;
+      border: 1px solid #d7e0e9;
+      border-radius: 8px;
+      font: inherit;
+      box-sizing: border-box;
+    }
+
+    .message-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .delete-message-btn {
+      background: #fff0f0;
+      color: #b42318;
+      border: 1px solid #ffd0d0;
+      border-radius: 8px;
+      padding: 9px 13px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .empty-messages {
+      background: #f5f7fb;
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+      color: #64748b;
+    }
+
+    @media (max-width: 600px) {
+      .admin-messages-page {
+        padding: 20px 12px 45px;
+      }
+
+      .messages-hero,
+      .messages-panel {
+        padding: 19px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <a href="index.html" class="brand">
+        <img src="chemvibe-logo.png" alt="ChemVibe logo" class="brand-logo">
+        <span>ChemVibe</span>
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation">☰</button>
+
+      <div class="nav-links" id="nav-links">
+        <a href="index.html">Library</a>
+        <a href="blog.html">Blog</a>
+        <a href="classes.html">Live classes</a>
+        <a href="quiz.html">Quizzes</a>
+        <a href="videos.html">Video Learning</a>
+        <a href="notifications.html">Notifications</a>
+        <a href="profile.html">Profile</a>
+        <a href="about.html">About</a>
+        <a href="add-questions.html">Add Questions</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="forum.html">Discussion Forum</a>
+        <a href="admin.html">Admin</a>
+        <a href="signin.html">Sign in</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="admin-messages-page">
+    <section class="messages-hero">
+      <span class="admin-eyebrow">ADMINISTRATION</span>
+      <h1>Student Messages</h1>
+      <p>Read student messages, reply privately and send announcements to students.</p>
+      <a href="admin.html" class="back-admin">← Back to Admin dashboard</a>
+    </section>
+
+    <section id="admin-denied" class="messages-panel" hidden>
+      <h2>Access restricted</h2>
+      <p>This page is only available to the authorized ChemVibe administrator.</p>
+      <a href="signin.html">Sign in to continue</a>
+    </section>
+
+    <section id="admin-controls" hidden>
+      <section class="messages-panel">
+        <h2>Send a message</h2>
+        <p>Send a private message to one student or broadcast an announcement to everyone.</p>
+
+        <form id="admin-send-form" class="message-form">
+          <div>
+            <label for="admin-recipient">Recipient</label>
+            <select id="admin-recipient" required>
+              <option value="ALL">All students (Broadcast)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="admin-msg-subject">Subject</label>
+            <input id="admin-msg-subject" type="text" required maxlength="120"
+              placeholder="Enter message subject">
+          </div>
+
+          <div>
+            <label for="admin-msg-body">Message</label>
+            <textarea id="admin-msg-body" required maxlength="5000"
+              placeholder="Write your message..."></textarea>
+          </div>
+
+          <button class="message-btn" type="submit">Send message</button>
+          <p id="admin-send-status" class="message-status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="messages-panel">
+        <h2>Student inbox</h2>
+        <p>Messages sent by students will appear here. You can reply or delete messages.</p>
+        <p id="inbox-status" class="message-status" aria-live="polite">Loading inbox...</p>
+        <div id="manage-messages"></div>
+      </section>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      collection,
+      addDoc,
+      getDocs,
+      doc,
+      updateDoc,
+      deleteDoc,
+      orderBy,
+      query,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    import {
+      configured,
+      db,
+      observeAuth,
+      isAdmin
+    } from "./firebase.js";
+
+    const byId = (id) => document.getElementById(id);
+
+    const denied = byId("admin-denied");
+    const controls = byId("admin-controls");
+    const inbox = byId("manage-messages");
+    const inboxStatus = byId("inbox-status");
+    const recipientSelect = byId("admin-recipient");
+
+    let stopMessagesListener = null;
+    let currentAdmin = null;
+
+    function makeElement(tag, className, text) {
+      const element = document.createElement(tag);
+
+      if (className) element.className = className;
+      if (text !== undefined && text !== null) {
+        element.textContent = String(text);
+      }
+
+      return element;
+    }
+
+    function formatDate(value) {
+      if (!value) return "Date unavailable";
+
+      const date = typeof value.toDate === "function"
+        ? value.toDate()
+        : new Date(value);
+
+      if (Number.isNaN(date.getTime())) return "Date unavailable";
+
+      return new Intl.DateTimeFormat("en-UG", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "Africa/Kampala"
+      }).format(date);
+    }
+
+    async function buildRecipientOptions() {
+      const previousValue = recipientSelect.value;
+
+      recipientSelect.replaceChildren();
+
+      const broadcast = makeElement("option", "", "All students (Broadcast)");
+      broadcast.value = "ALL";
+      recipientSelect.appendChild(broadcast);
+
+      try {
+        const snapshot = await getDocs(collection(db, "messages"));
+        const students = new Map();
+
+        snapshot.forEach((document) => {
+          const data = document.data();
+
+          if (
+            data.senderRole === "admin" ||
+            !data.studentUid
+          ) return;
+
+          students.set(data.studentUid, {
+            name: data.studentName || data.studentEmail || "Student",
+            email: data.studentEmail || ""
+          });
+        });
+
+        [...students.entries()]
+          .sort((a, b) => a[1].name.localeCompare(b[1].name))
+          .forEach(([uid, student]) => {
+            const label = student.email
+              ? `${student.name} (${student.email})`
+              : student.name;
+
+            const option = makeElement("option", "", label);
+            option.value = uid;
+            recipientSelect.appendChild(option);
+          });
+
+        if ([...recipientSelect.options].some(
+          option => option.value === previousValue
+        )) {
+          recipientSelect.value = previousValue;
+        }
+      } catch (error) {
+        console.error("Could not load student recipients:", error);
+      }
+    }
+
+    function renderMessages(snapshot) {
+      inbox.replaceChildren();
+
+      const studentMessages = [];
+
+      snapshot.forEach((document) => {
+        const data = document.data();
+
+        if (data.senderRole !== "admin") {
+          studentMessages.push({
+            id: document.id,
+            ...data
+          });
+        }
+      });
+
+      if (!studentMessages.length) {
+        inbox.appendChild(
+          makeElement("div", "empty-messages", "There are no student messages yet.")
+        );
+
+        inboxStatus.textContent = "Your inbox is up to date.";
+        return;
+      }
+
+      inboxStatus.textContent =
+        `${studentMessages.length} student message(s) in your inbox.`;
+
+      studentMessages.forEach((message) => {
+        const card = makeElement("article", "message-card");
+
+        card.appendChild(
+          makeElement("h3", "", message.subject || "No subject")
+        );
+
+        const sender = message.studentName ||
+          message.studentEmail ||
+          "Student";
+
+        card.appendChild(
+          makeElement(
+            "p",
+            "message-meta",
+            `From: ${sender}${message.studentEmail ? ` · ${message.studentEmail}` : ""}`
+          )
+        );
+
+        card.appendChild(
+          makeElement(
+            "p",
+            "message-meta",
+            `Received: ${formatDate(message.createdAt)}`
+          )
+        );
+
+        card.appendChild(
+          makeElement("div", "message-body", message.message || "")
+        );
+
+        if (message.reply) {
+          const reply = makeElement("div", "message-reply");
+
+          reply.appendChild(
+            makeElement("strong", "", "Your reply")
+          );
+
+          reply.appendChild(
+            makeElement("p", "message-body", message.reply)
+          );
+
+          if (message.repliedAt) {
+            reply.appendChild(
+              makeElement(
+                "p",
+                "message-meta",
+                `Replied: ${formatDate(message.repliedAt)}`
+              )
+            );
+          }
+
+          card.appendChild(reply);
+        }
+
+        const replyForm = makeElement("form", "reply-form");
+        const replyInput = makeElement("textarea");
+
+        replyInput.placeholder = "Write your reply...";
+        replyInput.required = true;
+        replyInput.maxLength = 5000;
+        replyInput.value = message.reply || "";
+
+        const replyButton = makeElement(
+          "button",
+          "message-btn",
+          message.reply ? "Update reply" : "Send reply"
+        );
+
+        replyButton.type = "submit";
+
+        const replyStatus = makeElement("p", "message-status");
+
+        replyForm.append(replyInput, replyButton, replyStatus);
+
+        replyForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+
+          const replyText = replyInput.value.trim();
+
+          if (!replyText) return;
+
+          replyButton.disabled = true;
+          replyStatus.textContent = "Sending reply...";
+
+          try {
+            await updateDoc(doc(db, "messages", message.id), {
+              reply: replyText,
+              repliedAt: serverTimestamp()
+            });
+
+            replyStatus.textContent = "Reply saved successfully.";
+          } catch (error) {
+            console.error("Reply failed:", error);
+            replyStatus.textContent =
+              error.message || "Could not save reply.";
+          } finally {
+            replyButton.disabled = false;
+          }
+        });
+
+        card.appendChild(replyForm);
+
+        const actions = makeElement("div", "message-actions");
+        const deleteButton = makeElement(
+          "button",
+          "delete-message-btn",
+          "Delete message"
+        );
+
+        deleteButton.type = "button";
+
+        deleteButton.addEventListener("click", async () => {
+          const confirmed = window.confirm(
+            "Are you sure you want to delete this message?"
+          );
+
+          if (!confirmed) return;
+
+          deleteButton.disabled = true;
+
+          try {
+            await deleteDoc(doc(db, "messages", message.id));
+          } catch (error) {
+            console.error("Delete failed:", error);
+            window.alert(error.message || "Could not delete message.");
+            deleteButton.disabled = false;
+          }
+        });
+
+        actions.appendChild(deleteButton);
+        card.appendChild(actions);
+        inbox.appendChild(card);
+      });
+    }
+
+    function startMessagesListener() {
+      if (stopMessagesListener) {
+        stopMessagesListener();
+        stopMessagesListener = null;
+      }
+
+      inboxStatus.textContent = "Loading inbox...";
+
+      const messagesQuery = query(
+        collection(db, "messages"),
+        orderBy("createdAt", "desc")
+      );
+
+      stopMessagesListener = onSnapshot(
+        messagesQuery,
+        (snapshot) => {
+          renderMessages(snapshot);
+          buildRecipientOptions();
+        },
+        (error) => {
+          console.error("Inbox listener failed:", error);
+          inboxStatus.textContent =
+            error.message || "Could not load student messages.";
+        }
+      );
+    }
+
+    byId("admin-send-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const recipientUid = recipientSelect.value;
+      const subject = byId("admin-msg-subject").value.trim();
+      const message = byId("admin-msg-body").value.trim();
+      const sendButton = event.currentTarget.querySelector(
+        'button[type="submit"]'
+      );
+      const sendStatus = byId("admin-send-status");
+
+      if (!subject || !message || !currentAdmin) return;
+
+      sendButton.disabled = true;
+      sendStatus.textContent = "Sending message...";
+
+      try {
+        const isBroadcast = recipientUid === "ALL";
+
+        let recipientLabel = "All students";
+
+        if (!isBroadcast) {
+          const selectedOption = recipientSelect.selectedOptions[0];
+          recipientLabel = selectedOption
+            ? selectedOption.textContent
+            : "Student";
+        }
+
+        await addDoc(collection(db, "messages"), {
+          senderRole: "admin",
+          senderUid: currentAdmin.uid,
+          senderEmail: currentAdmin.email || "",
+          recipientUid,
+          recipientLabel,
+          studentUid: isBroadcast ? "" : recipientUid,
+          subject,
+          message,
+          reply: "",
+          createdAt: serverTimestamp()
+        });
+
+        byId("admin-msg-subject").value = "";
+        byId("admin-msg-body").value = "";
+
+        sendStatus.textContent = "Message sent successfully.";
+      } catch (error) {
+        console.error("Message sending failed:", error);
+        sendStatus.textContent =
+          error.message || "Could not send the message.";
+      } finally {
+        sendButton.disabled = false;
+      }
+    });
+
+    if (!configured) {
+      denied.hidden = false;
+    } else {
+      observeAuth((user) => {
+        if (user && isAdmin(user)) {
+          currentAdmin = user;
+          denied.hidden = true;
+          controls.hidden = false;
+
+          buildRecipientOptions();
+          startMessagesListener();
+        } else {
+          currentAdmin = null;
+          controls.hidden = true;
+          denied.hidden = false;
+
+          if (stopMessagesListener) {
+            stopMessagesListener();
+            stopMessagesListener = null;
+          }
+        }
+      });
+    }
+  </script>
+
+  <script type="module" src="app.js"></script>
+  <script type="module" src="auth-guard.js"></script>
+</body>
+</html>
