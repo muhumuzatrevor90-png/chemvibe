@@ -77,6 +77,51 @@
       max-width: 720px;
     }
 
+    /* STUDENT STATISTICS */
+
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin: 25px 0;
+    }
+
+    .admin-stat-card {
+      padding: 25px;
+      border-radius: 17px;
+      background: linear-gradient(135deg, #101a2c, #193c55);
+      color: #fff;
+      box-shadow: 0 8px 25px rgba(16, 26, 44, .10);
+    }
+
+    .admin-stat-card .stat-label {
+      display: block;
+      font-size: .9rem;
+      color: #c5d8e5;
+      margin-bottom: 12px;
+    }
+
+    .admin-stat-card .stat-number {
+      display: block;
+      font-size: 2.6rem;
+      line-height: 1.2;
+      font-weight: 800;
+      color: #55d6bc;
+    }
+
+    .admin-stat-card .stat-description {
+      display: block;
+      margin-top: 10px;
+      font-size: .82rem;
+      color: #c5d8e5;
+    }
+
+    #student-count-status {
+      margin-top: 12px;
+      font-size: .85rem;
+      color: #68758b;
+    }
+
     .admin-overview {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -132,6 +177,10 @@
       .admin-overview {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+
+      .admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media(max-width: 600px) {
@@ -140,12 +189,17 @@
         height: 54px;
       }
 
-      .admin-overview {
+      .admin-overview,
+      .admin-stats {
         grid-template-columns: 1fr;
       }
 
       .admin-option {
         padding: 20px;
+      }
+
+      .admin-stat-card {
+        padding: 22px;
       }
 
       .admin-nav-dropdown {
@@ -267,6 +321,47 @@
 
 
   <section class="section" id="admin-controls" hidden>
+
+    <!-- STUDENT STATISTICS -->
+
+    <div class="section-heading">
+
+      <div>
+        <span class="tag">PLATFORM STATISTICS</span>
+
+        <h2>ChemVibe at a glance</h2>
+
+        <p>
+          Monitor the number of registered student accounts on your platform.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="admin-stats">
+
+      <article class="admin-stat-card">
+
+        <span class="stat-label">TOTAL REGISTERED STUDENTS</span>
+
+        <strong class="stat-number" id="total-students">
+          —
+        </strong>
+
+        <span class="stat-description">
+          Student accounts registered on ChemVibe
+        </span>
+
+        <p id="student-count-status" aria-live="polite">
+          Loading student accounts...
+        </p>
+
+      </article>
+
+    </div>
+
+
+    <!-- ADMIN TOOLS -->
 
     <div class="section-heading">
 
@@ -423,7 +518,13 @@
 <script type="module">
 
 import {
+  collection,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
   configured,
+  db,
   observeAuth,
   isAdmin
 } from "./firebase.js";
@@ -433,6 +534,64 @@ const controls = document.getElementById("admin-controls");
 const denied = document.getElementById("admin-denied");
 const deniedReason = document.getElementById("admin-denied-reason");
 const adminDropdown = document.getElementById("admin-nav-dropdown");
+
+const totalStudents = document.getElementById("total-students");
+const studentCountStatus = document.getElementById("student-count-status");
+
+let unsubscribeStudents = null;
+
+
+function stopStudentCounter() {
+  if (unsubscribeStudents) {
+    unsubscribeStudents();
+    unsubscribeStudents = null;
+  }
+}
+
+
+function startStudentCounter() {
+
+  stopStudentCounter();
+
+  totalStudents.textContent = "…";
+  studentCountStatus.textContent = "Loading student accounts...";
+
+  unsubscribeStudents = onSnapshot(
+    collection(db, "users"),
+
+    (snapshot) => {
+
+      // Exclude the administrator account.
+      const students = snapshot.docs.filter((studentDoc) => {
+
+        const student = studentDoc.data();
+
+        return student.role !== "admin"
+          && student.email?.toLowerCase()
+            !== "muhumuzatrevormbabazi@gmail.com";
+
+      });
+
+      totalStudents.textContent = students.length.toLocaleString();
+
+      studentCountStatus.textContent =
+        "Student account records successfully loaded.";
+
+    },
+
+    (error) => {
+
+      console.error("Student count error:", error);
+
+      totalStudents.textContent = "—";
+
+      studentCountStatus.textContent =
+        "Unable to load student accounts. Check Firestore permissions.";
+
+    }
+  );
+
+}
 
 
 if (!configured) {
@@ -454,7 +613,15 @@ if (!configured) {
     denied.hidden = authorized;
     adminDropdown.hidden = !authorized;
 
-    if (!authorized) {
+    if (authorized) {
+
+      startStudentCounter();
+
+    } else {
+
+      stopStudentCounter();
+
+      totalStudents.textContent = "—";
 
       if (user) {
 
