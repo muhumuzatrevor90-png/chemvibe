@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a2c">
+  <title>Forum Management — ChemVibe Admin</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="chemvibe-logo.png">
+
+  <style>
+    .admin-forum-page {
+      max-width: 1150px;
+      margin: 0 auto;
+      padding: 35px 20px 70px;
+    }
+
+    .forum-hero {
+      background: linear-gradient(135deg, #101a2c, #203b58);
+      color: white;
+      padding: 35px;
+      border-radius: 18px;
+      margin-bottom: 25px;
+    }
+
+    .forum-hero h1 {
+      color: white;
+      margin: 8px 0;
+    }
+
+    .forum-hero p {
+      color: #d6e5f2;
+      margin-bottom: 0;
+    }
+
+    .admin-eyebrow {
+      color: #55d6bc;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .back-admin {
+      display: inline-block;
+      margin-top: 18px;
+      color: #35c4e8;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .forum-panel {
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 8px 28px rgba(16, 26, 44, .07);
+    }
+
+    .forum-panel h2 {
+      color: #101a2c;
+      margin-top: 0;
+    }
+
+    .forum-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .forum-btn {
+      background: #35c4e8;
+      color: #101a2c;
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .forum-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .forum-status {
+      color: #64748b;
+      font-size: 14px;
+      margin: 12px 0;
+    }
+
+    .forum-post-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 20px;
+      margin-bottom: 17px;
+      background: white;
+    }
+
+    .forum-post-card h3 {
+      color: #101a2c;
+      margin: 8px 0;
+      font-size: 19px;
+    }
+
+    .forum-category {
+      display: inline-block;
+      background: #e7f8fc;
+      color: #087e98;
+      border-radius: 30px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .forum-meta {
+      color: #64748b;
+      font-size: 12px;
+      margin: 7px 0;
+    }
+
+    .forum-post-body {
+      color: #334155;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 14px 0;
+    }
+
+    .forum-replies {
+      background: #f5f7fb;
+      border-radius: 11px;
+      padding: 16px;
+      margin-top: 18px;
+    }
+
+    .forum-replies h4 {
+      color: #203b58;
+      margin: 0 0 13px;
+    }
+
+    .forum-reply {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+
+    .forum-reply:last-child {
+      margin-bottom: 0;
+    }
+
+    .forum-reply strong {
+      color: #203b58;
+    }
+
+    .forum-reply p {
+      color: #334155;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.6;
+      margin: 8px 0;
+    }
+
+    .forum-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    .delete-forum-btn {
+      background: #fff0f0;
+      color: #b42318;
+      border: 1px solid #ffd0d0;
+      border-radius: 8px;
+      padding: 9px 13px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .delete-forum-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .empty-forum {
+      background: #f5f7fb;
+      border-radius: 12px;
+      padding: 30px;
+      text-align: center;
+      color: #64748b;
+    }
+
+    @media (max-width: 600px) {
+      .admin-forum-page {
+        padding: 20px 12px 45px;
+      }
+
+      .forum-hero,
+      .forum-panel {
+        padding: 19px;
+      }
+
+      .forum-post-card {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <a href="index.html" class="brand">
+        <img src="chemvibe-logo.png" alt="ChemVibe logo" class="brand-logo">
+        <span>ChemVibe</span>
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation">☰</button>
+
+      <div class="nav-links" id="nav-links">
+        <a href="index.html">Library</a>
+        <a href="blog.html">Blog</a>
+        <a href="classes.html">Live classes</a>
+        <a href="quiz.html">Quizzes</a>
+        <a href="videos.html">Video Learning</a>
+        <a href="notifications.html">Notifications</a>
+        <a href="profile.html">Profile</a>
+        <a href="about.html">About</a>
+        <a href="add-questions.html">Add Questions</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="forum.html">Discussion Forum</a>
+        <a href="admin.html">Admin</a>
+        <a href="signin.html">Sign in</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="admin-forum-page">
+    <section class="forum-hero">
+      <span class="admin-eyebrow">ADMINISTRATION</span>
+      <h1>Forum Management</h1>
+      <p>Review student discussions and replies, and remove inappropriate or unwanted content.</p>
+      <a href="admin.html" class="back-admin">← Back to Admin dashboard</a>
+    </section>
+
+    <section id="admin-denied" class="forum-panel" hidden>
+      <h2>Access restricted</h2>
+      <p>This page is only available to the authorized ChemVibe administrator.</p>
+      <a href="signin.html">Sign in to continue</a>
+    </section>
+
+    <section id="admin-controls" hidden>
+      <div class="forum-panel" id="forum-management">
+        <div class="forum-toolbar">
+          <div>
+            <h2>Student Forum Management</h2>
+            <p>Manage discussions and replies posted by students.</p>
+          </div>
+
+          <button class="forum-btn" id="refresh-forum-btn" type="button">
+            Refresh discussions
+          </button>
+        </div>
+
+        <p class="forum-status" id="forum-admin-status" aria-live="polite">
+          Loading discussions...
+        </p>
+
+        <div id="manage-forum-posts"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      collection,
+      getDocs,
+      doc,
+      deleteDoc,
+      orderBy,
+      query
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    import {
+      configured,
+      db,
+      observeAuth,
+      isAdmin
+    } from "./firebase.js";
+
+    const byId = (id) => document.getElementById(id);
+
+    const denied = byId("admin-denied");
+    const controls = byId("admin-controls");
+    const postsContainer = byId("manage-forum-posts");
+    const status = byId("forum-admin-status");
+    const refreshButton = byId("refresh-forum-btn");
+
+    function makeElement(tag, className, text) {
+      const element = document.createElement(tag);
+
+      if (className) element.className = className;
+
+      if (text !== undefined && text !== null) {
+        element.textContent = String(text);
+      }
+
+      return element;
+    }
+
+    function forumDate(value) {
+      if (!value) return "Date unavailable";
+
+      const date = typeof value.toDate === "function"
+        ? value.toDate()
+        : new Date(value);
+
+      if (Number.isNaN(date.getTime())) {
+        return "Date unavailable";
+      }
+
+      return new Intl.DateTimeFormat("en-UG", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "Africa/Kampala"
+      }).format(date);
+    }
+
+    async function deleteForumReply(postId, replyId, button) {
+      const confirmed = window.confirm(
+        "Are you sure you want to delete this reply?"
+      );
+
+      if (!confirmed) return;
+
+      button.disabled = true;
+
+      try {
+        await deleteDoc(
+          doc(db, "forumPosts", postId, "replies", replyId)
+        );
+
+        await loadForumPosts();
+      } catch (error) {
+        console.error("Could not delete forum reply:", error);
+
+        window.alert(
+          error.message || "Could not delete this reply."
+        );
+
+        button.disabled = false;
+      }
+    }
+
+    async function deleteForumPost(postId, button) {
+      const confirmed = window.confirm(
+        "Delete this discussion and all its replies? This action cannot be undone."
+      );
+
+      if (!confirmed) return;
+
+      button.disabled = true;
+      status.textContent = "Deleting discussion and replies...";
+
+      try {
+        const repliesSnapshot = await getDocs(
+          collection(db, "forumPosts", postId, "replies")
+        );
+
+        for (const replyDocument of repliesSnapshot.docs) {
+          await deleteDoc(
+            doc(db, "forumPosts", postId, "replies", replyDocument.id)
+          );
+        }
+
+        await deleteDoc(doc(db, "forumPosts", postId));
+
+        await loadForumPosts();
+      } catch (error) {
+        console.error("Could not delete forum discussion:", error);
+
+        status.textContent =
+          error.message || "Could not delete the discussion.";
+
+        button.disabled = false;
+      }
+    }
+
+    async function loadForumPosts() {
+      status.textContent = "Loading discussions...";
+      refreshButton.disabled = true;
+      postsContainer.replaceChildren();
+
+      try {
+        const postsQuery = query(
+          collection(db, "forumPosts"),
+          orderBy("createdAt", "desc")
+        );
+
+        const snapshot = await getDocs(postsQuery);
+
+        if (snapshot.empty) {
+          postsContainer.appendChild(
+            makeElement(
+              "div",
+              "empty-forum",
+              "There are no student discussions yet."
+            )
+          );
+
+          status.textContent = "No discussions found.";
+          return;
+        }
+
+        status.textContent =
+          `${snapshot.size} discussion(s) found.`;
+
+        for (const postDocument of snapshot.docs) {
+          const post = postDocument.data();
+          const postId = postDocument.id;
+
+          const card = makeElement("article", "forum-post-card");
+
+          card.appendChild(
+            makeElement(
+              "span",
+              "forum-category",
+              post.category || "General"
+            )
+          );
+
+          card.appendChild(
+            makeElement(
+              "h3",
+              "",
+              post.title || "Untitled discussion"
+            )
+          );
+
+          card.appendChild(
+            makeElement(
+              "p",
+              "forum-meta",
+              `Posted by ${post.authorName || "Student"} · ${forumDate(post.createdAt)}`
+            )
+          );
+
+          card.appendChild(
+            makeElement(
+              "div",
+              "forum-post-body",
+              post.body || ""
+            )
+          );
+
+          const repliesSection = makeElement("div", "forum-replies");
+
+          repliesSection.appendChild(
+            makeElement("h4", "", "Student replies")
+          );
+
+          const repliesQuery = query(
+            collection(db, "forumPosts", postId, "replies"),
+            orderBy("createdAt", "asc")
+          );
+
+          const repliesSnapshot = await getDocs(repliesQuery);
+
+          if (repliesSnapshot.empty) {
+            repliesSection.appendChild(
+              makeElement(
+                "p",
+                "forum-meta",
+                "No replies to this discussion yet."
+              )
+            );
+          } else {
+            repliesSnapshot.forEach((replyDocument) => {
+              const reply = replyDocument.data();
+
+              const replyCard = makeElement("div", "forum-reply");
+
+              replyCard.appendChild(
+                makeElement(
+                  "strong",
+                  "",
+                  reply.authorName || "Student"
+                )
+              );
+
+              replyCard.appendChild(
+                makeElement(
+                  "p",
+                  "",
+                  reply.body || ""
+                )
+              );
+
+              replyCard.appendChild(
+                makeElement(
+                  "span",
+                  "forum-meta",
+                  forumDate(reply.createdAt)
+                )
+              );
+
+              const replyDeleteButton = makeElement(
+                "button",
+                "delete-forum-btn",
+                "Delete reply"
+              );
+
+              replyDeleteButton.type = "button";
+
+              replyDeleteButton.addEventListener("click", () => {
+                deleteForumReply(
+                  postId,
+                  replyDocument.id,
+                  replyDeleteButton
+                );
+              });
+
+              replyCard.appendChild(replyDeleteButton);
+              repliesSection.appendChild(replyCard);
+            });
+          }
+
+          card.appendChild(repliesSection);
+
+          const actions = makeElement("div", "forum-actions");
+
+          const deletePostButton = makeElement(
+            "button",
+            "delete-forum-btn",
+            "Delete discussion and all replies"
+          );
+
+          deletePostButton.type = "button";
+
+          deletePostButton.addEventListener("click", () => {
+            deleteForumPost(postId, deletePostButton);
+          });
+
+          actions.appendChild(deletePostButton);
+          card.appendChild(actions);
+
+          postsContainer.appendChild(card);
+        }
+      } catch (error) {
+        console.error("Could not load forum discussions:", error);
+
+        status.textContent =
+          error.message || "Could not load forum discussions.";
+
+        postsContainer.appendChild(
+          makeElement(
+            "div",
+            "empty-forum",
+            "Unable to load discussions. Check your Firestore rules and connection."
+          )
+        );
+      } finally {
+        refreshButton.disabled = false;
+      }
+    }
+
+    refreshButton.addEventListener("click", loadForumPosts);
+
+    if (!configured) {
+      denied.hidden = false;
+    } else {
+      observeAuth(async (user) => {
+        if (user && isAdmin(user)) {
+          denied.hidden = true;
+          controls.hidden = false;
+
+          await loadForumPosts();
+        } else {
+          controls.hidden = true;
+          denied.hidden = false;
+          postsContainer.replaceChildren();
+        }
+      });
+    }
+  </script>
+
+  <script type="module" src="app.js"></script>
+  <script type="module" src="auth-guard.js"></script>
+</body>
+</html>
