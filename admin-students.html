@@ -1,0 +1,787 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#101a2c">
+
+  <title>Student Accounts — ChemVibe Admin</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="chemvibe-logo.png">
+
+  <style>
+    .brand-logo {
+      display: block;
+      width: 190px;
+      height: 64px;
+      object-fit: contain;
+    }
+
+    .admin-nav-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .admin-nav-dropdown summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 12px;
+      font-weight: 600;
+      color: inherit;
+    }
+
+    .admin-nav-dropdown summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .admin-nav-dropdown summary::after {
+      content: " ▾";
+      font-size: 12px;
+    }
+
+    .admin-nav-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      z-index: 1000;
+      min-width: 230px;
+      padding: 8px;
+      background: #fff;
+      border: 1px solid #e1e8f0;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(16, 26, 44, .16);
+    }
+
+    .admin-nav-menu a {
+      display: block;
+      padding: 11px 13px;
+      border-radius: 8px;
+      color: #172b4d;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .admin-nav-menu a:hover,
+    .admin-nav-menu a.active {
+      background: #eef8fb;
+      color: #087e91;
+    }
+
+    .admin-welcome {
+      margin-bottom: 28px;
+    }
+
+    .admin-welcome p {
+      max-width: 720px;
+    }
+
+    .student-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin: 25px 0;
+    }
+
+    .student-stat-card {
+      padding: 25px;
+      border-radius: 17px;
+      background: linear-gradient(135deg, #101a2c, #193c55);
+      color: white;
+      box-shadow: 0 8px 25px rgba(16, 26, 44, .10);
+    }
+
+    .student-stat-card span {
+      display: block;
+      color: #c5d8e5;
+      font-size: .9rem;
+    }
+
+    .student-stat-card strong {
+      display: block;
+      margin-top: 12px;
+      font-size: 2.5rem;
+      color: #55d6bc;
+    }
+
+    .student-stat-card small {
+      display: block;
+      margin-top: 8px;
+      color: #c5d8e5;
+    }
+
+    .directory-panel {
+      padding: 22px;
+      background: white;
+      border: 1px solid var(--line, #e3e8f0);
+      border-radius: 17px;
+      box-shadow: 0 8px 25px rgba(16, 26, 44, .045);
+    }
+
+    .directory-toolbar {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .directory-search {
+      width: 100%;
+      max-width: 420px;
+      padding: 13px 15px;
+      border: 1px solid #dce4ed;
+      border-radius: 10px;
+      font: inherit;
+      outline: none;
+    }
+
+    .directory-search:focus {
+      border-color: #35c4e8;
+      box-shadow: 0 0 0 3px rgba(53, 196, 232, .12);
+    }
+
+    .directory-table-wrap {
+      overflow-x: auto;
+    }
+
+    .student-table {
+      width: 100%;
+      min-width: 650px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .student-table th,
+    .student-table td {
+      padding: 15px;
+      border-bottom: 1px solid #e3e8f0;
+      text-align: left;
+    }
+
+    .student-table th {
+      background: #f5f7fb;
+      color: #172b4d;
+      font-size: .9rem;
+    }
+
+    .student-table td {
+      color: #526176;
+      font-size: .9rem;
+    }
+
+    .student-table tbody tr:hover {
+      background: #f5fbfd;
+    }
+
+    .directory-status {
+      color: #68758b;
+      font-size: .9rem;
+      margin-bottom: 16px;
+    }
+
+    .empty-state {
+      padding: 35px 15px;
+      text-align: center;
+      color: #68758b;
+    }
+
+    .back-link {
+      display: inline-flex;
+      margin-bottom: 20px;
+      text-decoration: none;
+    }
+
+    @media(max-width: 900px) {
+      .student-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media(max-width: 600px) {
+      .brand-logo {
+        width: 155px;
+        height: 54px;
+      }
+
+      .student-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .directory-panel {
+        padding: 15px;
+      }
+
+      .directory-search {
+        max-width: none;
+        box-sizing: border-box;
+      }
+
+      .admin-nav-dropdown {
+        display: block;
+        width: 100%;
+      }
+
+      .admin-nav-menu {
+        position: static;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        box-shadow: none;
+        margin-top: 5px;
+      }
+    }
+  </style>
+</head>
+
+<body class="admin-page">
+
+<header class="site-header">
+
+  <a class="brand" href="index.html" aria-label="ChemVibe Home">
+    <img
+      src="chemvibe-logo.png"
+      alt="ChemVibe"
+      class="brand-logo"
+    >
+  </a>
+
+  <button
+    class="menu-toggle"
+    id="menu-toggle"
+    aria-label="Toggle menu"
+    aria-expanded="false"
+  >☰</button>
+
+  <nav class="nav" id="main-nav">
+
+    <a href="index.html">Library</a>
+    <a href="blog.html">Blog</a>
+    <a href="classes.html">Live classes</a>
+    <a href="quiz.html">Quizzes</a>
+    <a href="videos.html">Video Learning</a>
+    <a href="notifications.html">Notifications</a>
+    <a href="profile.html">Profile</a>
+    <a href="about.html">About</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="forum.html">Discussion Forum</a>
+
+    <details class="admin-nav-dropdown" id="admin-nav-dropdown" hidden>
+      <summary>Admin</summary>
+
+      <div class="admin-nav-menu">
+        <a href="admin.html">Admin Home</a>
+        <a href="admin-students.html" class="active">Student Accounts</a>
+        <a href="admin-post.html">Post &amp; Upload</a>
+        <a href="admin-manage.html">Manage Published Work</a>
+        <a href="add-questions.html">Add Quiz Questions</a>
+        <a href="student-performance.html">Student Performance</a>
+        <a href="admin-messages.html">Student Messages</a>
+        <a href="admin-forum.html">Forum Management</a>
+      </div>
+    </details>
+
+    <a class="nav-button" id="nav-auth-link" href="signin.html">
+      Sign in
+    </a>
+
+  </nav>
+</header>
+
+
+<main class="container">
+
+  <a class="back-link" href="admin.html">
+    ← Back to Admin Home
+  </a>
+
+  <section class="page-hero compact admin-welcome">
+
+    <span class="eyebrow">STUDENT MANAGEMENT</span>
+
+    <h1>Student <span>Accounts.</span></h1>
+
+    <p>
+      View and monitor the students who have registered
+      on the ChemVibe learning platform.
+    </p>
+
+  </section>
+
+
+  <section id="admin-denied" hidden>
+
+    <div class="panel form-panel">
+
+      <span class="tag">RESTRICTED ACCESS</span>
+
+      <h2>Access restricted</h2>
+
+      <p id="admin-denied-reason">
+        Only the authorised administrator can view student accounts.
+      </p>
+
+      <a class="button primary" href="signin.html">
+        Sign in
+      </a>
+
+    </div>
+
+  </section>
+
+
+  <section id="student-admin-content" hidden>
+
+    <!-- STATISTICS -->
+
+    <div class="section-heading">
+
+      <div>
+        <span class="tag">STUDENT STATISTICS</span>
+        <h2>Account overview</h2>
+        <p>A live overview of registered student accounts.</p>
+      </div>
+
+    </div>
+
+
+    <div class="student-stats">
+
+      <article class="student-stat-card">
+
+        <span>Total registered students</span>
+
+        <strong id="total-students">—</strong>
+
+        <small>Student accounts</small>
+
+      </article>
+
+      <article class="student-stat-card">
+
+        <span>Recently registered</span>
+
+        <strong id="recent-students">—</strong>
+
+        <small>Registered in the last 30 days</small>
+
+      </article>
+
+      <article class="student-stat-card">
+
+        <span>Directory status</span>
+
+        <strong id="directory-state" style="font-size:1.5rem;">
+          Loading
+        </strong>
+
+        <small>Live Firestore connection</small>
+
+      </article>
+
+    </div>
+
+
+    <!-- DIRECTORY -->
+
+    <section class="section">
+
+      <div class="section-heading">
+
+        <div>
+          <span class="tag">STUDENT DIRECTORY</span>
+          <h2>Registered Students</h2>
+          <p>Search and view registered student account details.</p>
+        </div>
+
+      </div>
+
+
+      <div class="directory-panel">
+
+        <div class="directory-toolbar">
+
+          <input
+            type="search"
+            id="student-search"
+            class="directory-search"
+            placeholder="Search by student name or email..."
+            aria-label="Search students"
+          >
+
+          <span id="student-result-count">
+            0 students
+          </span>
+
+        </div>
+
+
+        <p
+          id="student-directory-status"
+          class="directory-status"
+          aria-live="polite"
+        >
+          Loading student records...
+        </p>
+
+
+        <div class="directory-table-wrap">
+
+          <table class="student-table">
+
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Student name</th>
+                <th>Email address</th>
+                <th>Registration date</th>
+              </tr>
+            </thead>
+
+            <tbody id="registered-students-list"></tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </section>
+
+</main>
+
+
+<footer class="footer">
+  ChemVibe admin portal — authorized access only.
+</footer>
+
+
+<script type="module">
+
+import {
+  collection,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+  configured,
+  db,
+  observeAuth,
+  isAdmin
+} from "./firebase.js";
+
+
+const adminContent =
+  document.getElementById("student-admin-content");
+
+const denied =
+  document.getElementById("admin-denied");
+
+const deniedReason =
+  document.getElementById("admin-denied-reason");
+
+const adminDropdown =
+  document.getElementById("admin-nav-dropdown");
+
+const totalStudents =
+  document.getElementById("total-students");
+
+const recentStudents =
+  document.getElementById("recent-students");
+
+const directoryState =
+  document.getElementById("directory-state");
+
+const studentList =
+  document.getElementById("registered-students-list");
+
+const directoryStatus =
+  document.getElementById("student-directory-status");
+
+const searchInput =
+  document.getElementById("student-search");
+
+const resultCount =
+  document.getElementById("student-result-count");
+
+
+let unsubscribeStudents = null;
+let allStudents = [];
+
+
+function stopStudentListener() {
+
+  if (unsubscribeStudents) {
+    unsubscribeStudents();
+    unsubscribeStudents = null;
+  }
+
+}
+
+
+function getRegistrationDate(student) {
+
+  if (!student.createdAt?.toDate) {
+    return null;
+  }
+
+  return student.createdAt.toDate();
+
+}
+
+
+function formatDate(date) {
+
+  if (!date) {
+    return "Not available";
+  }
+
+  return date.toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+
+}
+
+
+function renderStudents() {
+
+  const searchTerm =
+    searchInput.value.trim().toLowerCase();
+
+
+  const filteredStudents = allStudents.filter(student => {
+
+    const name = (student.name || "").toLowerCase();
+    const email = (student.email || "").toLowerCase();
+
+    return name.includes(searchTerm)
+      || email.includes(searchTerm);
+
+  });
+
+
+  studentList.replaceChildren();
+
+  resultCount.textContent =
+    `${filteredStudents.length} of ${allStudents.length} students`;
+
+
+  if (filteredStudents.length === 0) {
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 4;
+    cell.className = "empty-state";
+
+    cell.textContent = allStudents.length === 0
+      ? "No student accounts found."
+      : "No students match your search.";
+
+    row.appendChild(cell);
+    studentList.appendChild(row);
+
+    return;
+
+  }
+
+
+  filteredStudents.forEach((student, index) => {
+
+    const row = document.createElement("tr");
+
+    const numberCell = document.createElement("td");
+    const nameCell = document.createElement("td");
+    const emailCell = document.createElement("td");
+    const dateCell = document.createElement("td");
+
+
+    numberCell.textContent = index + 1;
+
+    nameCell.textContent =
+      student.name || "Name not provided";
+
+    emailCell.textContent =
+      student.email || "Email not available";
+
+    dateCell.textContent =
+      formatDate(student.createdAt);
+
+
+    row.append(
+      numberCell,
+      nameCell,
+      emailCell,
+      dateCell
+    );
+
+    studentList.appendChild(row);
+
+  });
+
+}
+
+
+function startStudentListener() {
+
+  stopStudentListener();
+
+  directoryState.textContent = "Loading";
+
+  directoryStatus.textContent =
+    "Connecting to student records...";
+
+
+  unsubscribeStudents = onSnapshot(
+
+    collection(db, "users"),
+
+    (snapshot) => {
+
+      allStudents = snapshot.docs
+
+        .map(docSnapshot => docSnapshot.data())
+
+        .filter(student => {
+
+          return student.role !== "admin"
+            && student.email?.toLowerCase()
+              !== "muhumuzatrevormbabazi@gmail.com";
+
+        })
+
+        .sort((a, b) => {
+
+          const nameA = (a.name || "").toLowerCase();
+          const nameB = (b.name || "").toLowerCase();
+
+          return nameA.localeCompare(nameB);
+
+        });
+
+
+      // Total registered students
+
+      totalStudents.textContent =
+        allStudents.length.toLocaleString();
+
+
+      // Students registered in the last 30 days
+
+      const thirtyDaysAgo =
+        Date.now() - (30 * 24 * 60 * 60 * 1000);
+
+      const recentCount = allStudents.filter(student => {
+
+        const date = getRegistrationDate(student);
+
+        return date && date.getTime() >= thirtyDaysAgo;
+
+      }).length;
+
+
+      recentStudents.textContent =
+        recentCount.toLocaleString();
+
+
+      directoryState.textContent = "Live";
+
+      directoryStatus.textContent =
+        "Student records successfully loaded.";
+
+      renderStudents();
+
+    },
+
+    (error) => {
+
+      console.error("Student account loading error:", error);
+
+      directoryState.textContent = "Error";
+
+      directoryStatus.textContent =
+        "Unable to load student accounts. Check Firestore permissions.";
+
+      totalStudents.textContent = "—";
+      recentStudents.textContent = "—";
+
+    }
+
+  );
+
+}
+
+
+// Search student directory
+
+searchInput.addEventListener("input", renderStudents);
+
+
+// Authentication and administrator access
+
+if (!configured || !db) {
+
+  denied.hidden = false;
+  adminContent.hidden = true;
+  adminDropdown.hidden = true;
+
+  deniedReason.textContent =
+    "Firebase is not configured. Please check your Firebase configuration.";
+
+} else {
+
+  observeAuth(user => {
+
+    const authorized =
+      Boolean(user && isAdmin(user));
+
+    adminContent.hidden = !authorized;
+    denied.hidden = authorized;
+    adminDropdown.hidden = !authorized;
+
+
+    if (authorized) {
+
+      startStudentListener();
+
+    } else {
+
+      stopStudentListener();
+
+      allStudents = [];
+
+      studentList.replaceChildren();
+
+      if (user) {
+
+        deniedReason.textContent =
+          `You are signed in as ${user.email}. Only the authorised administrator can view student accounts.`;
+
+      } else {
+
+        deniedReason.textContent =
+          "Please sign in with the authorised administrator account.";
+
+      }
+
+    }
+
+  });
+
+}
+
+</script>
+
+
+<script type="module" src="app.js"></script>
+<script type="module" src="./auth-guard.js"></script>
+
+</body>
+</html>
