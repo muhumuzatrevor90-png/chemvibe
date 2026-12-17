@@ -1505,6 +1505,7 @@ function registerChemVibeServiceWorker() {
    START WEBSITE FEATURES
 ========================================= */
 initMenu();
+initChemVibeInstall();
 initAuthNav();
 initLibrary();
 initClasses();
