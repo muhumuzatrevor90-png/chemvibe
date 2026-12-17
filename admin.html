@@ -6,7 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#101a2c">
-  <title>Admin Dashboard — ChemVibe</title>
+
+  <title>Admin Control Centre — ChemVibe</title>
+
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="chemvibe-logo.png">
 
@@ -18,174 +20,146 @@
       object-fit: contain;
     }
 
-    @media(max-width:600px) {
-      .brand-logo {
-        width: 155px;
-        height: 54px;
-      }
+    .admin-nav-dropdown {
+      position: relative;
+      display: inline-block;
     }
 
-    /* STUDENT PERFORMANCE MONITOR */
-
-    .performance-stats {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-      margin: 22px 0;
+    .admin-nav-dropdown summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 12px;
+      font-weight: 600;
+      color: inherit;
     }
 
-    .performance-stat {
-      background: var(--navy, #101a2c);
-      color: white;
-      border: 1px solid rgba(53,196,232,.25);
-      border-radius: 16px;
-      padding: 20px;
-      min-width: 0;
+    .admin-nav-dropdown summary::-webkit-details-marker {
+      display: none;
     }
 
-    .performance-stat span {
-      display: block;
-      color: #b9c9dc;
-      font-size: .82rem;
-      margin-bottom: 9px;
+    .admin-nav-dropdown summary::after {
+      content: " ▾";
+      font-size: 12px;
     }
 
-    .performance-stat strong {
-      display: block;
-      color: #55d6bc;
-      font-size: 1.8rem;
-      line-height: 1.2;
-      overflow-wrap: anywhere;
-    }
-
-    .performance-toolbar {
-      display: grid;
-      grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) auto;
-      gap: 12px;
-      align-items: end;
-      margin: 20px 0;
-    }
-
-    .performance-toolbar .field-label {
-      margin: 0;
-    }
-
-    .performance-results {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .performance-card {
-      min-width: 0;
-      border: 1px solid var(--line, #e3e8f0);
-      border-radius: 16px;
-      padding: 20px;
-      background: white;
-    }
-
-    .performance-card h3 {
-      margin: 10px 0 5px;
-      overflow-wrap: anywhere;
-    }
-
-    .performance-card p {
-      overflow-wrap: anywhere;
-    }
-
-    .performance-score {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      margin: 15px 0;
-    }
-
-    .performance-score strong {
-      font-size: 1.65rem;
-      color: var(--cyan-dark, #159fc5);
-    }
-
-    .performance-progress {
-      height: 9px;
-      background: #e8edf4;
-      border-radius: 20px;
-      overflow: hidden;
-      margin: 12px 0;
-    }
-
-    .performance-progress span {
-      display: block;
-      height: 100%;
-      background: linear-gradient(90deg, #35c4e8, #55d6bc);
-      border-radius: inherit;
-    }
-
-    .performance-details {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
-      margin-top: 14px;
-      font-size: .9rem;
-    }
-
-    .performance-details div {
-      padding: 10px;
-      border-radius: 9px;
-      background: #f5f7fb;
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
-    .performance-details span {
-      display: block;
-      color: #68758b;
-      font-size: .78rem;
-      margin-bottom: 4px;
-    }
-
-    .performance-empty {
-      grid-column: 1 / -1;
-      padding: 25px;
-      text-align: center;
-      border-radius: 14px;
-      background: #f5f7fb;
-      color: #68758b;
-    }
-
-    .performance-student-summary {
-      margin: 14px 0;
-      padding: 15px;
+    .admin-nav-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      z-index: 1000;
+      min-width: 230px;
+      padding: 8px;
+      background: #fff;
+      border: 1px solid #e1e8f0;
       border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(16, 26, 44, .16);
+    }
+
+    .admin-nav-menu a {
+      display: block;
+      padding: 11px 13px;
+      border-radius: 8px;
+      color: #172b4d;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .admin-nav-menu a:hover {
+      background: #eef8fb;
+      color: #087e91;
+    }
+
+    .admin-welcome {
+      margin-bottom: 28px;
+    }
+
+    .admin-welcome p {
+      max-width: 720px;
+    }
+
+    .admin-overview {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 25px;
+    }
+
+    .admin-option {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 24px;
+      border-radius: 17px;
+      border: 1px solid var(--line, #e3e8f0);
+      background: #fff;
+      box-shadow: 0 8px 25px rgba(16, 26, 44, .045);
+    }
+
+    .admin-option .tag {
+      align-self: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .admin-option h2 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+    }
+
+    .admin-option p {
+      color: #68758b;
+      line-height: 1.65;
+      flex: 1;
+    }
+
+    .admin-option .button {
+      align-self: flex-start;
+      margin-top: 12px;
+    }
+
+    .admin-access-note {
+      margin-top: 25px;
+      padding: 20px;
+      border-radius: 14px;
       background: #eef8fb;
       border: 1px solid #d4edf4;
     }
 
-    @media(max-width:850px) {
-      .performance-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+    .admin-access-note p {
+      margin-bottom: 0;
+    }
 
-      .performance-results {
-        grid-template-columns: 1fr;
+    @media(max-width: 900px) {
+      .admin-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
-    @media(max-width:600px) {
-      .performance-toolbar {
+    @media(max-width: 600px) {
+      .brand-logo {
+        width: 155px;
+        height: 54px;
+      }
+
+      .admin-overview {
         grid-template-columns: 1fr;
       }
 
-      .performance-stats {
-        gap: 10px;
+      .admin-option {
+        padding: 20px;
       }
 
-      .performance-stat {
-        padding: 15px;
+      .admin-nav-dropdown {
+        display: block;
+        width: 100%;
       }
 
-      .performance-stat strong {
-        font-size: 1.45rem;
+      .admin-nav-menu {
+        position: static;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        box-shadow: none;
+        margin-top: 5px;
       }
     }
   </style>
@@ -194,13 +168,24 @@
 <body class="admin-page">
 
 <header class="site-header">
+
   <a class="brand" href="index.html" aria-label="ChemVibe Home">
-    <img src="chemvibe-logo.png" alt="ChemVibe" class="brand-logo">
+    <img
+      src="chemvibe-logo.png"
+      alt="ChemVibe"
+      class="brand-logo"
+    >
   </a>
 
-  <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+  <button
+    class="menu-toggle"
+    id="menu-toggle"
+    aria-label="Toggle menu"
+    aria-expanded="false"
+  >☰</button>
 
   <nav class="nav" id="main-nav">
+
     <a href="index.html">Library</a>
     <a href="blog.html">Blog</a>
     <a href="classes.html">Live classes</a>
@@ -209,363 +194,236 @@
     <a href="notifications.html">Notifications</a>
     <a href="profile.html">Profile</a>
     <a href="about.html">About</a>
-    <a href="add-questions.html">Add Questions</a>
     <a href="dashboard.html">Dashboard</a>
     <a href="forum.html">Discussion Forum</a>
-    <a class="active" href="admin.html">Admin</a>
-    <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
+
+    <details class="admin-nav-dropdown" id="admin-nav-dropdown" hidden>
+      <summary>Admin</summary>
+
+      <div class="admin-nav-menu">
+        <a href="admin.html">Admin Home</a>
+        <a href="admin-post.html">Post &amp; Upload</a>
+        <a href="admin-manage.html">Manage Published Work</a>
+        <a href="add-questions.html">Add Quiz Questions</a>
+        <a href="student-performance.html">Student Performance</a>
+        <a href="admin-messages.html">Student Messages</a>
+        <a href="admin-forum.html">Forum Management</a>
+      </div>
+    </details>
+
+    <a class="nav-button" id="nav-auth-link" href="signin.html">
+      Sign in
+    </a>
+
   </nav>
 </header>
 
+
 <main class="container">
 
-  <section class="page-hero compact">
-    <span class="eyebrow">RESTRICTED ACCESS</span>
-    <h1>ChemVibe admin<br><span>control panel.</span></h1>
-    <p>Authorized administrator: Muhumuza Trevor Mbabazi (muhumuzatrevormbabazi@gmail.com).</p>
+  <section class="page-hero compact admin-welcome">
+
+    <span class="eyebrow">ADMINISTRATION CENTRE</span>
+
+    <h1>Welcome to your<br><span>control centre.</span></h1>
+
+    <p>
+      Manage ChemVibe's learning resources, publish educational content,
+      organise quizzes, monitor student progress and communicate with
+      your students from one central place.
+    </p>
+
   </section>
 
+
   <section class="section" id="admin-denied" hidden>
+
     <div class="panel form-panel">
-      <span class="tag">RESTRICTED</span>
+
+      <span class="tag">RESTRICTED ACCESS</span>
+
       <h2 style="margin-top:14px">Access restricted</h2>
+
       <p class="muted" id="admin-denied-reason">
-        Sign in with muhumuzatrevormbabazi@gmail.com to access the admin dashboard.
+        You must sign in using the authorised administrator account
+        to access this area.
       </p>
+
       <div class="button-row" style="margin-top:18px">
-        <a class="button primary" href="signin.html">Sign in</a>
-        <a class="button secondary" href="index.html">Back to library</a>
+
+        <a class="button primary" href="signin.html">
+          Sign in
+        </a>
+
+        <a class="button secondary" href="index.html">
+          Back to library
+        </a>
+
       </div>
+
     </div>
+
   </section>
+
 
   <section class="section" id="admin-controls" hidden>
 
-    <div class="card-grid">
+    <div class="section-heading">
 
-      <article class="card admin-form-card">
-        <span class="tag">LIBRARY MANAGER</span>
-        <h2>Upload new study resource</h2>
-        <form id="resource-form">
-          <label class="field-label" for="res-title">
-            Resource title
-            <input class="field" id="res-title" type="text" placeholder="e.g., Organic Synthesis Summary" required>
-          </label>
-          <label class="field-label" for="res-type">
-            Resource type
-            <input class="field" id="res-type" type="text" placeholder="Notes / Practice / Past paper / Guide" required>
-          </label>
-          <label class="field-label" for="res-price">
-            Price label
-            <input class="field" id="res-price" type="text" placeholder="e.g., UGX 5,000 or Free" required>
-          </label>
-          <label class="field-label" for="res-link">
-            PDF / File link
-            <input class="field" id="res-link" type="url" placeholder="https://..." required>
-          </label>
-          <button class="button primary full" type="submit">Publish resource</button>
-          <p class="status" id="resource-status" role="status" aria-live="polite"></p>
-        </form>
+      <div>
+        <span class="tag">ADMIN TOOLS</span>
+
+        <h2>Manage your platform</h2>
+
+        <p>
+          Choose a section below to carry out an administrative task.
+          Each section has its own dedicated workspace.
+        </p>
+      </div>
+
+    </div>
+
+
+    <div class="admin-overview">
+
+      <article class="admin-option">
+
+        <span class="tag">PUBLISHING</span>
+
+        <h2>Post &amp; Upload</h2>
+
+        <p>
+          Upload study resources, schedule live classes, publish blog
+          articles, create student notifications and add YouTube lessons.
+        </p>
+
+        <a class="button primary" href="admin-post.html">
+          Open publishing
+        </a>
+
       </article>
 
-      <article class="card admin-form-card">
-        <span class="tag">LIVE CLASS SCHEDULER</span>
-        <h2>Schedule a live session</h2>
-        <form id="class-form">
-          <label class="field-label" for="class-topic">
-            Session topic
-            <input class="field" id="class-topic" type="text" placeholder="e.g., Chemical Equilibrium Q&amp;A" required>
-          </label>
-          <label class="field-label" for="class-time">
-            Date &amp; time
-            <input class="field" id="class-time" type="text" placeholder="e.g., Saturday, 4:00 PM EAT" required>
-          </label>
-          <label class="field-label" for="class-link">
-            Meeting URL
-            <input class="field" id="class-link" type="url" placeholder="https://meet.google.com/..." required>
-          </label>
-          <button class="button primary full" type="submit">Post class schedule</button>
-          <p class="status" id="class-status" role="status" aria-live="polite"></p>
-        </form>
+
+      <article class="admin-option">
+
+        <span class="tag">CONTENT CONTROL</span>
+
+        <h2>Manage Published Work</h2>
+
+        <p>
+          Review, edit and delete resources, live classes, blog posts,
+          notifications and learning videos already published on ChemVibe.
+        </p>
+
+        <a class="button primary" href="admin-manage.html">
+          Manage content
+        </a>
+
       </article>
 
-      <article class="card admin-form-card">
-        <span class="tag">BLOG PUBLISHER</span>
-        <h2>Publish a blog article</h2>
-        <form id="blog-form">
-          <label class="field-label" for="blog-tag">
-            Topic tag
-            <input class="field" id="blog-tag" type="text" placeholder="e.g., ORGANIC / PHYSICAL / INORGANIC" required>
-          </label>
-          <label class="field-label" for="blog-title">
-            Article title
-            <input class="field" id="blog-title" type="text" placeholder="e.g., Understanding Reaction Rates" required>
-          </label>
-          <label class="field-label" for="blog-summary">
-            Article summary
-            <textarea class="field textarea-field" id="blog-summary" placeholder="Write a clear explanation for students..." required></textarea>
-          </label>
-          <button class="button primary full" type="submit">Publish blog post</button>
-          <p class="status" id="blog-status" role="status" aria-live="polite"></p>
-        </form>
+
+      <article class="admin-option">
+
+        <span class="tag">QUIZ MANAGEMENT</span>
+
+        <h2>Add Quiz Questions</h2>
+
+        <p>
+          Prepare chemistry questions, organise quiz content and add
+          new questions to the ChemVibe question bank.
+        </p>
+
+        <a class="button primary" href="add-questions.html">
+          Open question manager
+        </a>
+
       </article>
 
-      <article class="card admin-form-card">
-        <span class="tag">NOTIFICATIONS PUBLISHER</span>
-        <h2>Post a student notification</h2>
-        <form id="notification-form">
-          <label class="field-label" for="notif-tag">
-            Update badge
-            <input class="field" id="notif-tag" type="text" placeholder="e.g., ANNOUNCEMENT / NEW NOTES" required>
-          </label>
-          <label class="field-label" for="notif-title">
-            Notification title
-            <input class="field" id="notif-title" type="text" placeholder="e.g., Weekend Organic Q&amp;A Session" required>
-          </label>
-          <label class="field-label" for="notif-message">
-            Message
-            <textarea class="field textarea-field" id="notif-message" placeholder="Write the update to show on Notifications..." required></textarea>
-          </label>
-          <button class="button primary full" type="submit">Publish notification</button>
-          <p class="status" id="notification-status" role="status" aria-live="polite"></p>
-        </form>
+
+      <article class="admin-option">
+
+        <span class="tag">ACADEMIC MONITORING</span>
+
+        <h2>Student Performance</h2>
+
+        <p>
+          View student quiz attempts, monitor scores, compare performance
+          and review individual student learning progress.
+        </p>
+
+        <a class="button primary" href="student-performance.html">
+          View performance
+        </a>
+
       </article>
 
-      <article class="card admin-form-card">
-        <span class="tag">VIDEO LEARNING CENTRE</span>
-        <h2>Publish a YouTube lesson</h2>
-        <form id="video-form">
-          <label class="field-label" for="video-title">
-            Video title
-            <input class="field" id="video-title" type="text" placeholder="e.g., Introduction to Organic Chemistry" required>
-          </label>
-          <label class="field-label" for="video-topic">
-            Topic
-            <input class="field" id="video-topic" type="text" placeholder="e.g., Organic Chemistry" required>
-          </label>
-          <label class="field-label" for="video-description">
-            Description
-            <textarea class="field textarea-field" id="video-description" placeholder="Explain what students will learn in this lesson..." required></textarea>
-          </label>
-          <label class="field-label" for="video-youtube-url">
-            YouTube video URL
-            <input class="field" id="video-youtube-url" type="url" placeholder="https://www.youtube.com/watch?v=..." required>
-          </label>
-          <button class="button primary full" type="submit">Publish video</button>
-          <p class="status" id="video-status" role="status" aria-live="polite"></p>
-        </form>
+
+      <article class="admin-option">
+
+        <span class="tag">COMMUNICATION</span>
+
+        <h2>Student Messages</h2>
+
+        <p>
+          Read student messages, reply to individual conversations,
+          send direct messages and broadcast announcements.
+        </p>
+
+        <a class="button primary" href="admin-messages.html">
+          Open messages
+        </a>
+
+      </article>
+
+
+      <article class="admin-option">
+
+        <span class="tag">COMMUNITY MODERATION</span>
+
+        <h2>Forum Management</h2>
+
+        <p>
+          Review student discussions and replies, and moderate
+          inappropriate or unwanted forum content.
+        </p>
+
+        <a class="button primary" href="admin-forum.html">
+          Manage forum
+        </a>
+
       </article>
 
     </div>
 
-    <!-- STUDENT PERFORMANCE MONITOR -->
 
-    <div class="section admin-subsection" id="student-performance-section">
+    <div class="admin-access-note">
 
-      <div class="section-heading">
-        <div>
-          <span class="tag">ACADEMIC MONITORING</span>
-          <h2>Student performance monitor</h2>
-          <p>Monitor student quiz attempts, scores and learning progress across ChemVibe.</p>
-        </div>
-        <button class="button secondary" id="refresh-performance-btn" type="button">
-          Refresh results
-        </button>
-      </div>
+      <span class="tag">ADMINISTRATOR ACCOUNT</span>
 
-      <p class="status" id="performance-status" role="status" aria-live="polite">
-        Student performance data will appear here.
+      <h3>Authorised access only</h3>
+
+      <p>
+        This control centre is restricted to
+        <strong>muhumuzatrevormbabazi@gmail.com</strong>.
+        Keep your administrator login details secure.
       </p>
-
-      <div class="performance-stats">
-
-        <article class="performance-stat">
-          <span>Total quiz attempts</span>
-          <strong id="performance-total-attempts">0</strong>
-        </article>
-
-        <article class="performance-stat">
-          <span>Students monitored</span>
-          <strong id="performance-total-students">0</strong>
-        </article>
-
-        <article class="performance-stat">
-          <span>Average score</span>
-          <strong id="performance-average">0%</strong>
-        </article>
-
-        <article class="performance-stat">
-          <span>Highest score</span>
-          <strong id="performance-best">0%</strong>
-        </article>
-
-      </div>
-
-      <div class="panel form-panel">
-        <span class="tag">FILTER RESULTS</span>
-        <h3>Find student performance</h3>
-
-        <div class="performance-toolbar">
-
-          <label class="field-label" for="performance-student-filter">
-            Select student
-            <select class="field" id="performance-student-filter">
-              <option value="ALL">All students</option>
-            </select>
-          </label>
-
-          <label class="field-label" for="performance-search">
-            Search results
-            <input class="field" id="performance-search" type="search" placeholder="Name, email or topic...">
-          </label>
-
-          <button class="button secondary" id="clear-performance-filter" type="button">
-            Clear filters
-          </button>
-
-        </div>
-
-        <div class="performance-student-summary" id="performance-student-summary" hidden></div>
-
-      </div>
-
-      <h3 class="admin-list-heading">Quiz attempt records</h3>
-
-      <div class="performance-results" id="student-performance-results">
-        <div class="performance-empty">Quiz results will appear here when students complete quizzes.</div>
-      </div>
-
-    </div>
-
-    <!-- STUDENT MESSAGES -->
-
-    <div class="section admin-subsection">
-
-      <div class="section-heading">
-        <div>
-          <h2>Student messages inbox &amp; direct send</h2>
-          <p>Updates live: send messages to a student or all students, reply to threads, or delete messages.</p>
-        </div>
-      </div>
-
-      <div class="panel form-panel admin-send-panel">
-        <span class="tag">SEND TO STUDENT</span>
-        <h3>Send a message to students</h3>
-
-        <form id="admin-send-form">
-          <label class="field-label" for="admin-recipient">
-            Recipient
-            <select class="field" id="admin-recipient" required>
-              <option value="ALL">All students (Broadcast)</option>
-            </select>
-          </label>
-
-          <label class="field-label" for="admin-msg-subject">
-            Subject
-            <input class="field" id="admin-msg-subject" type="text" placeholder="e.g., Lab Reminder or Study Tip" required>
-          </label>
-
-          <label class="field-label" for="admin-msg-body">
-            Message
-            <textarea class="field textarea-field" id="admin-msg-body" placeholder="Write your message to students..." required></textarea>
-          </label>
-
-          <button class="button primary" type="submit">Send message</button>
-          <p class="status" id="admin-send-status" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-
-      <div class="card-grid" id="manage-messages"></div>
-      <p class="status" id="inbox-status" role="status" aria-live="polite"></p>
-
-    </div>
-
-    <!-- CONTENT MANAGEMENT -->
-
-    <div class="section admin-subsection">
-
-      <div class="section-heading">
-        <div>
-          <h2>Manage published content</h2>
-          <p>Edit or delete items stored in Firestore across Library, Live Classes, Blog, Notifications, and Video Learning.</p>
-        </div>
-        <button class="button secondary" id="refresh-content-btn" type="button">Refresh list</button>
-      </div>
-
-      <div class="panel form-panel" id="edit-panel" hidden>
-        <span class="tag">EDITING ITEM</span>
-        <h3 id="edit-panel-title">Update entry</h3>
-
-        <form id="edit-item-form">
-          <div id="edit-fields"></div>
-          <div class="button-row admin-edit-actions">
-            <button class="button primary" type="submit">Save changes</button>
-            <button class="button secondary" id="cancel-edit-btn" type="button">Cancel</button>
-          </div>
-          <p class="status" id="edit-status" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-
-      <h3 class="admin-list-heading">Published study resources</h3>
-      <div class="card-grid" id="manage-resources"></div>
-
-      <h3 class="admin-list-heading">Scheduled live classes</h3>
-      <div class="card-grid" id="manage-classes"></div>
-
-      <h3 class="admin-list-heading">Published blog posts</h3>
-      <div class="card-grid" id="manage-posts"></div>
-
-      <h3 class="admin-list-heading">Published notifications</h3>
-      <div class="card-grid" id="manage-notifications"></div>
-
-      <h3 class="admin-list-heading">Published learning videos</h3>
-      <div class="card-grid" id="manage-videos"></div>
-
-    </div>
-
-    <!-- FORUM MANAGEMENT -->
-
-    <div class="section admin-subsection">
-
-      <div class="section-heading">
-        <div>
-          <h2>Student Forum Management</h2>
-          <p>Review student discussions and replies. Remove inappropriate or unwanted content.</p>
-        </div>
-        <button class="button secondary" id="refresh-forum-btn" type="button">Refresh forum</button>
-      </div>
-
-      <p class="status" id="forum-admin-status" role="status" aria-live="polite">
-        Forum discussions will appear here.
-      </p>
-
-      <div class="card-grid" id="manage-forum-posts"></div>
 
     </div>
 
   </section>
+
 </main>
 
-<footer class="footer">ChemVibe admin portal — authorized access only.</footer>
+
+<footer class="footer">
+  ChemVibe admin portal — authorized access only.
+</footer>
+
 
 <script type="module">
 
 import {
-  collection,
-  addDoc,
-  getDocs,
-  doc,
-  updateDoc,
-  deleteDoc,
-  orderBy,
-  query,
-  onSnapshot,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-import {
   configured,
-  db,
   observeAuth,
   isAdmin
 } from "./firebase.js";
@@ -574,1368 +432,39 @@ import {
 const controls = document.getElementById("admin-controls");
 const denied = document.getElementById("admin-denied");
 const deniedReason = document.getElementById("admin-denied-reason");
-const editPanel = document.getElementById("edit-panel");
-const editFieldsContainer = document.getElementById("edit-fields");
-const editStatus = document.getElementById("edit-status");
-const inboxStatus = document.getElementById("inbox-status");
+const adminDropdown = document.getElementById("admin-nav-dropdown");
 
-let activeEdit = null;
-let unsubscribeMessages = null;
-
-let quizAttemptsCache = [];
-let performanceLoaded = false;
-
-
-// =====================================
-// CONTENT SCHEMAS
-// =====================================
-
-const SCHEMAS = {
-
-  resources: {
-    label: "Study Resource",
-    containerId: "manage-resources",
-    emptyText: "No published resources in Firestore yet.",
-    badge: d => (d.type || "RESOURCE").toUpperCase(),
-    heading: d => d.title || "Untitled resource",
-    meta: d => `${d.price || "Free"} • ${d.link || ""}`,
-    fields: [
-      {key:"title",label:"Resource title",type:"text",required:true},
-      {key:"type",label:"Resource type",type:"text",required:true},
-      {key:"price",label:"Price label",type:"text",required:true},
-      {key:"link",label:"PDF / File link",type:"url",required:true}
-    ]
-  },
-
-  classes: {
-    label: "Live Class",
-    containerId: "manage-classes",
-    emptyText: "No scheduled classes in Firestore yet.",
-    badge: () => "LIVE SESSION",
-    heading: d => d.topic || "Chemistry Session",
-    meta: d => `${d.time || "Schedule TBA"} • ${d.link || ""}`,
-    fields: [
-      {key:"topic",label:"Session topic",type:"text",required:true},
-      {key:"time",label:"Date & time",type:"text",required:true},
-      {key:"link",label:"Meeting URL",type:"url",required:true}
-    ]
-  },
-
-  posts: {
-    label: "Blog Post",
-    containerId: "manage-posts",
-    emptyText: "No published blog posts in Firestore yet.",
-    badge: d => (d.tag || "ARTICLE").toUpperCase(),
-    heading: d => d.title || "Untitled article",
-    meta: d => d.summary || "",
-    fields: [
-      {key:"tag",label:"Topic tag",type:"text",required:true},
-      {key:"title",label:"Article title",type:"text",required:true},
-      {key:"summary",label:"Article summary",type:"textarea",required:true}
-    ]
-  },
-
-  notifications: {
-    label: "Notification",
-    containerId: "manage-notifications",
-    emptyText: "No published notifications in Firestore yet.",
-    badge: d => (d.tag || "UPDATE").toUpperCase(),
-    heading: d => d.title || "Update",
-    meta: d => d.message || "",
-    fields: [
-      {key:"tag",label:"Update badge",type:"text",required:true},
-      {key:"title",label:"Notification title",type:"text",required:true},
-      {key:"message",label:"Message",type:"textarea",required:true}
-    ]
-  },
-
-  videos: {
-    label: "Learning Video",
-    containerId: "manage-videos",
-    emptyText: "No learning videos published yet.",
-    badge: d => (d.topic || "VIDEO LESSON").toUpperCase(),
-    heading: d => d.title || "Untitled video",
-    meta: d => d.description || d.youtubeUrl || "",
-    fields: [
-      {key:"title",label:"Video title",type:"text",required:true},
-      {key:"topic",label:"Topic",type:"text",required:true},
-      {key:"description",label:"Description",type:"textarea",required:true},
-      {key:"youtubeUrl",label:"YouTube URL",type:"url",required:true}
-    ]
-  }
-
-};
-
-
-// =====================================
-// GENERAL HELPERS
-// =====================================
-
-function makeElement(tag, className, text) {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text !== undefined) el.textContent = text;
-  return el;
-}
-
-function formatDate(value) {
-  if (!value) return "Date unavailable";
-
-  let date;
-
-  if (value.toDate && typeof value.toDate === "function") {
-    date = value.toDate();
-  } else if (value.seconds) {
-    date = new Date(value.seconds * 1000);
-  } else {
-    date = new Date(value);
-  }
-
-  if (Number.isNaN(date.getTime())) return "Date unavailable";
-
-  return new Intl.DateTimeFormat("en-UG", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Africa/Kampala"
-  }).format(date);
-}
-
-function getScore(attempt) {
-  const value = Number(attempt.scorePercent);
-
-  if (Number.isFinite(value)) {
-    return Math.max(0, Math.min(100, value));
-  }
-
-  const total = Number(attempt.totalQuestions || 0);
-  const correct = Number(attempt.correctAnswers || 0);
-
-  return total > 0 ? Math.round(correct / total * 100) : 0;
-}
-
-
-// =====================================
-// STUDENT PERFORMANCE MONITOR
-// =====================================
-
-const performanceStatus = document.getElementById("performance-status");
-const performanceResults = document.getElementById("student-performance-results");
-const performanceStudentFilter = document.getElementById("performance-student-filter");
-const performanceSearch = document.getElementById("performance-search");
-const performanceSummary = document.getElementById("performance-student-summary");
-
-
-async function loadStudentPerformance() {
-
-  if (!db) {
-    performanceStatus.textContent = "Firebase is not available.";
-    return;
-  }
-
-  performanceStatus.textContent = "Loading student quiz results…";
-  performanceResults.innerHTML = '<div class="performance-empty">Loading quiz attempts…</div>';
-
-  try {
-
-    const attemptsQuery = query(
-      collection(db, "quizAttempts"),
-      orderBy("completedAt", "desc")
-    );
-
-    const snapshot = await getDocs(attemptsQuery);
-
-    quizAttemptsCache = snapshot.docs.map(documentSnapshot => ({
-      id: documentSnapshot.id,
-      ...documentSnapshot.data()
-    }));
-
-    performanceLoaded = true;
-
-    updateStudentFilter();
-    renderStudentPerformance();
-
-    performanceStatus.textContent =
-      `Successfully loaded ${quizAttemptsCache.length} quiz attempt(s).`;
-
-  } catch (error) {
-
-    console.error("Student performance loading error:", error);
-
-    performanceStatus.textContent =
-      `Could not load student results: ${error.message}`;
-
-    performanceResults.innerHTML = "";
-
-    const errorBox = makeElement(
-      "div",
-      "performance-empty",
-      `Unable to retrieve quiz attempts. ${error.message}`
-    );
-
-    performanceResults.appendChild(errorBox);
-  }
-}
-
-
-// BUILD THE STUDENT FILTER
-
-function updateStudentFilter() {
-
-  const previous = performanceStudentFilter.value;
-
-  const students = new Map();
-
-  quizAttemptsCache.forEach(attempt => {
-
-    if (!attempt.studentUid) return;
-
-    const uid = attempt.studentUid;
-
-    const name = attempt.studentName || "Student";
-    const email = attempt.studentEmail || "No email recorded";
-
-    if (!students.has(uid)) {
-      students.set(uid, {
-        uid,
-        name,
-        email
-      });
-    }
-
-  });
-
-  performanceStudentFilter.innerHTML =
-    '<option value="ALL">All students</option>';
-
-  const sortedStudents = [...students.values()].sort((a, b) =>
-    a.name.localeCompare(b.name)
-  );
-
-  sortedStudents.forEach(student => {
-
-    const option = document.createElement("option");
-
-    option.value = student.uid;
-    option.textContent = `${student.name} (${student.email})`;
-
-    performanceStudentFilter.appendChild(option);
-
-  });
-
-  if (
-    [...performanceStudentFilter.options]
-      .some(option => option.value === previous)
-  ) {
-    performanceStudentFilter.value = previous;
-  }
-
-}
-
-
-// RENDER OVERVIEW AND FILTERED RESULTS
-
-function renderStudentPerformance() {
-
-  const selectedStudent = performanceStudentFilter.value || "ALL";
-  const searchTerm = (performanceSearch.value || "").trim().toLowerCase();
-
-  let attempts = [...quizAttemptsCache];
-
-  if (selectedStudent !== "ALL") {
-    attempts = attempts.filter(
-      attempt => attempt.studentUid === selectedStudent
-    );
-  }
-
-  if (searchTerm) {
-
-    attempts = attempts.filter(attempt => {
-
-      const searchable = [
-        attempt.studentName,
-        attempt.studentEmail,
-        attempt.topic,
-        attempt.year,
-        attempt.curriculum,
-        attempt.difficulty
-      ].join(" ").toLowerCase();
-
-      return searchable.includes(searchTerm);
-
-    });
-
-  }
-
-  const uniqueStudents = new Set(
-    quizAttemptsCache
-      .map(attempt => attempt.studentUid)
-      .filter(Boolean)
-  );
-
-  const allScores = quizAttemptsCache.map(getScore);
-
-  const overallAverage = allScores.length
-    ? Math.round(allScores.reduce((sum, score) => sum + score, 0) / allScores.length)
-    : 0;
-
-  const overallBest = allScores.length
-    ? Math.max(...allScores)
-    : 0;
-
-  document.getElementById("performance-total-attempts").textContent =
-    quizAttemptsCache.length;
-
-  document.getElementById("performance-total-students").textContent =
-    uniqueStudents.size;
-
-  document.getElementById("performance-average").textContent =
-    `${overallAverage}%`;
-
-  document.getElementById("performance-best").textContent =
-    `${overallBest}%`;
-
-
-  // INDIVIDUAL STUDENT SUMMARY
-
-  if (selectedStudent !== "ALL") {
-
-    const studentAttempts = quizAttemptsCache.filter(
-      attempt => attempt.studentUid === selectedStudent
-    );
-
-    const student = studentAttempts[0];
-
-    if (student) {
-
-      const scores = studentAttempts.map(getScore);
-
-      const average = Math.round(
-        scores.reduce((sum, score) => sum + score, 0) / scores.length
-      );
-
-      const best = Math.max(...scores);
-
-      performanceSummary.hidden = false;
-      performanceSummary.innerHTML = "";
-
-      const heading = makeElement(
-        "strong",
-        "",
-        student.studentName || "Student"
-      );
-
-      const email = makeElement(
-        "p",
-        "",
-        student.studentEmail || "No email recorded"
-      );
-
-      const details = makeElement(
-        "p",
-        "",
-        `${studentAttempts.length} quiz attempt(s) • Average: ${average}% • Best: ${best}%`
-      );
-
-      performanceSummary.append(heading, email, details);
-
-    } else {
-      performanceSummary.hidden = true;
-    }
-
-  } else {
-
-    performanceSummary.hidden = true;
-
-  }
-
-
-  // RESULT CARDS
-
-  performanceResults.innerHTML = "";
-
-  if (!attempts.length) {
-
-    const empty = makeElement(
-      "div",
-      "performance-empty",
-      quizAttemptsCache.length
-        ? "No quiz attempts match your selected filters."
-        : "No quiz attempts have been recorded yet."
-    );
-
-    performanceResults.appendChild(empty);
-
-    performanceStatus.textContent =
-      `Showing 0 of ${quizAttemptsCache.length} quiz attempt(s).`;
-
-    return;
-  }
-
-
-  attempts.sort((a, b) => {
-
-    const aDate = a.completedAt?.seconds || 0;
-    const bDate = b.completedAt?.seconds || 0;
-
-    return bDate - aDate;
-
-  });
-
-
-  attempts.forEach(attempt => {
-
-    const score = getScore(attempt);
-
-    const total = Number(attempt.totalQuestions || 0);
-    const correct = Number(attempt.correctAnswers || 0);
-    const answered = Number(attempt.answeredQuestions ?? total);
-    const unanswered = Number(
-      attempt.unansweredQuestions ?? Math.max(0, total - answered)
-    );
-
-    const card = makeElement("article", "performance-card");
-
-    const badge = makeElement(
-      "span",
-      "tag",
-      attempt.topic || "CHEMISTRY QUIZ"
-    );
-
-    const studentName = makeElement(
-      "h3",
-      "",
-      attempt.studentName || "Student"
-    );
-
-    const email = makeElement(
-      "p",
-      "muted",
-      attempt.studentEmail || "No email recorded"
-    );
-
-    const scoreRow = makeElement("div", "performance-score");
-
-    const scoreText = makeElement(
-      "strong",
-      "",
-      `${score}%`
-    );
-
-    const marks = makeElement(
-      "span",
-      "",
-      `${correct} correct out of ${total} questions`
-    );
-
-    scoreRow.append(scoreText, marks);
-
-    const progress = makeElement("div", "performance-progress");
-    const progressBar = makeElement("span");
-
-    progressBar.style.width = `${score}%`;
-
-    progress.appendChild(progressBar);
-
-    const details = makeElement("div", "performance-details");
-
-    const detailItems = [
-
-      ["Year", attempt.year || "Not specified"],
-
-      ["Curriculum", attempt.curriculum || "Not specified"],
-
-      ["Difficulty", attempt.difficulty || "Not specified"],
-
-      ["Answered", `${answered} / ${total}`],
-
-      ["Unanswered", String(unanswered)],
-
-      ["Time taken", `${Number(attempt.durationSeconds || 0)} seconds`],
-
-      ["Date completed", formatDate(attempt.completedAt)]
-
-    ];
-
-    detailItems.forEach(([label, value]) => {
-
-      const item = makeElement("div");
-
-      const small = makeElement("span", "", label);
-      const strong = makeElement("strong", "", value);
-
-      item.append(small, strong);
-      details.appendChild(item);
-
-    });
-
-    const curriculumTopic = makeElement(
-      "p",
-      "muted",
-      `Topic: ${attempt.topic || "Not specified"}`
-    );
-
-    card.append(
-      badge,
-      studentName,
-      email,
-      scoreRow,
-      progress,
-      curriculumTopic,
-      details
-    );
-
-    performanceResults.appendChild(card);
-
-  });
-
-
-  performanceStatus.textContent =
-    `Showing ${attempts.length} of ${quizAttemptsCache.length} quiz attempt(s).`;
-
-}
-
-
-// FILTER EVENTS
-
-performanceStudentFilter.addEventListener("change", renderStudentPerformance);
-
-performanceSearch.addEventListener("input", renderStudentPerformance);
-
-document.getElementById("clear-performance-filter")
-  .addEventListener("click", () => {
-
-    performanceStudentFilter.value = "ALL";
-    performanceSearch.value = "";
-
-    renderStudentPerformance();
-
-  });
-
-document.getElementById("refresh-performance-btn")
-  .addEventListener("click", loadStudentPerformance);
-
-
-// =====================================
-// YOUTUBE VIDEO ID VALIDATION
-// =====================================
-
-function getYouTubeVideoId(value) {
-
-  try {
-
-    const url = new URL(value.trim());
-
-    const host = url.hostname.toLowerCase().replace(/^www\./, "");
-
-    let id = "";
-
-    if (host === "youtu.be") {
-
-      id = url.pathname.split("/").filter(Boolean)[0] || "";
-
-    } else if (
-      ["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(host)
-    ) {
-
-      if (url.pathname === "/watch") {
-
-        id = url.searchParams.get("v") || "";
-
-      } else {
-
-        const parts = url.pathname.split("/").filter(Boolean);
-
-        if (["embed", "shorts", "live"].includes(parts[0])) {
-          id = parts[1] || "";
-        }
-
-      }
-
-    }
-
-    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
-
-  } catch {
-
-    return null;
-
-  }
-
-}
-
-
-// =====================================
-// STUDENT RECIPIENT OPTIONS
-// =====================================
-
-function syncRecipientOptions(docs) {
-
-  const select = document.getElementById("admin-recipient");
-
-  if (!select) return;
-
-  const previous = select.value;
-  const seen = new Map();
-
-  docs.forEach(d => {
-
-    if (d.senderRole !== "admin" && d.studentUid) {
-
-      seen.set(
-        d.studentUid,
-        `${d.studentName || "Student"} (${d.studentEmail || d.studentUid})`
-      );
-
-    }
-
-  });
-
-  select.innerHTML =
-    '<option value="ALL">All students (Broadcast)</option>';
-
-  seen.forEach((label, uid) => {
-
-    const option = document.createElement("option");
-
-    option.value = uid;
-    option.textContent = label;
-
-    select.appendChild(option);
-
-  });
-
-  if ([...select.options].some(o => o.value === previous)) {
-    select.value = previous;
-  }
-
-}
-
-
-// =====================================
-// STUDENT MESSAGES INBOX
-// =====================================
-
-function listenMessagesInbox() {
-
-  const container = document.getElementById("manage-messages");
-
-  if (!container || !db) return;
-
-  if (unsubscribeMessages) unsubscribeMessages();
-
-  const q = query(
-    collection(db, "messages"),
-    orderBy("createdAt", "desc")
-  );
-
-  unsubscribeMessages = onSnapshot(q, snap => {
-
-    const items = snap.docs.map(d => ({
-      id: d.id,
-      ...d.data()
-    }));
-
-    syncRecipientOptions(items);
-
-    container.innerHTML = "";
-
-    if (!items.length) {
-
-      const empty = makeElement(
-        "div",
-        "empty-state",
-        "No student messages yet."
-      );
-
-      empty.style.gridColumn = "1 / -1";
-
-      container.appendChild(empty);
-
-      return;
-    }
-
-    items.forEach(item => {
-
-      const card = makeElement("article", "card resource-card admin-message-card");
-
-      const tag = makeElement(
-        "span",
-        "tag",
-        item.senderRole === "admin"
-          ? (item.recipientUid === "ALL" ? "ADMIN BROADCAST" : "SENT BY ADMIN")
-          : (item.reply ? "REPLIED" : "NEW MESSAGE")
-      );
-
-      const heading = makeElement("h3", "", item.subject || "Message");
-
-      const meta = makeElement(
-        "p",
-        "",
-        item.senderRole === "admin"
-          ? (item.recipientUid === "ALL"
-              ? "To: All students"
-              : `To: ${item.recipientLabel || item.recipientUid}`)
-          : `From: ${item.studentName || "Student"} (${item.studentEmail || ""})`
-      );
-
-      const body = makeElement("p", "admin-message-body", item.message || "");
-
-      const actions = makeElement("div", "button-row admin-message-actions");
-
-      if (item.senderRole !== "admin") {
-
-        const label = makeElement("label", "field-label admin-reply-label", "Admin reply");
-
-        const reply = makeElement("textarea", "field textarea-field");
-        reply.placeholder = "Write a reply to this student...";
-        reply.value = item.reply || "";
-
-        label.appendChild(reply);
-
-        const save = makeElement("button", "button primary", "Save reply");
-        save.type = "button";
-
-        save.addEventListener("click", async () => {
-
-          inboxStatus.textContent = "Saving reply…";
-
-          try {
-
-            await updateDoc(doc(db, "messages", item.id), {
-              reply: reply.value.trim(),
-              repliedAt: serverTimestamp()
-            });
-
-            inboxStatus.textContent = "Reply saved.";
-
-          } catch (err) {
-
-            console.error(err);
-            inboxStatus.textContent = `Error saving reply: ${err.message}`;
-
-          }
-
-        });
-
-        card.append(tag, heading, meta, body, label);
-
-        actions.appendChild(save);
-
-      } else {
-
-        card.append(tag, heading, meta, body);
-
-      }
-
-      const del = makeElement("button", "button danger", "Delete");
-      del.type = "button";
-
-      del.addEventListener("click", async () => {
-
-        if (!confirm("Delete this message?")) return;
-
-        try {
-
-          await deleteDoc(doc(db, "messages", item.id));
-
-          inboxStatus.textContent = "Message deleted.";
-
-        } catch (err) {
-
-          console.error(err);
-          inboxStatus.textContent = `Error deleting message: ${err.message}`;
-
-        }
-
-      });
-
-      actions.appendChild(del);
-
-      card.appendChild(actions);
-
-      container.appendChild(card);
-
-    });
-
-  }, err => {
-
-    console.error(err);
-
-    container.innerHTML = "";
-
-    const p = makeElement(
-      "p",
-      "muted",
-      `Could not load messages: ${err.message}`
-    );
-
-    container.appendChild(p);
-
-  });
-
-}
-
-
-// =====================================
-// SEND ADMIN MESSAGE
-// =====================================
-
-document.getElementById("admin-send-form")?.addEventListener("submit", async e => {
-
-  e.preventDefault();
-
-  const status = document.getElementById("admin-send-status");
-  const select = document.getElementById("admin-recipient");
-  const uid = select.value;
-
-  const label = uid === "ALL"
-    ? "All students"
-    : select.options[select.selectedIndex]?.textContent || uid;
-
-  status.textContent = "Sending message…";
-
-  try {
-
-    await addDoc(collection(db, "messages"), {
-
-      senderRole: "admin",
-      senderEmail: "muhumuzatrevormbabazi@gmail.com",
-      recipientUid: uid,
-      recipientLabel: label,
-      studentUid: uid === "ALL" ? "" : uid,
-      subject: document.getElementById("admin-msg-subject").value.trim(),
-      message: document.getElementById("admin-msg-body").value.trim(),
-      reply: "",
-      createdAt: serverTimestamp()
-
-    });
-
-    status.textContent = "Message sent.";
-
-    e.target.reset();
-
-  } catch (err) {
-
-    console.error(err);
-    status.textContent = `Error sending message: ${err.message}`;
-
-  }
-
-});
-
-
-// =====================================
-// CONTENT EDITOR
-// =====================================
-
-function openEditor(colName, id, data) {
-
-  const schema = SCHEMAS[colName];
-
-  activeEdit = {colName, id};
-
-  editStatus.textContent = "";
-
-  document.getElementById("edit-panel-title").textContent =
-    `Edit ${schema.label}: ${schema.heading(data)}`;
-
-  editFieldsContainer.innerHTML = "";
-
-  schema.fields.forEach(f => {
-
-    const label = makeElement("label", "field-label", f.label);
-
-    const input = document.createElement(
-      f.type === "textarea" ? "textarea" : "input"
-    );
-
-    input.className =
-      f.type === "textarea" ? "field textarea-field" : "field";
-
-    if (f.type !== "textarea") input.type = f.type;
-
-    input.name = f.key;
-    input.required = Boolean(f.required);
-    input.value = data[f.key] || "";
-
-    label.appendChild(input);
-
-    editFieldsContainer.appendChild(label);
-
-  });
-
-  editPanel.hidden = false;
-
-  editPanel.scrollIntoView({
-    behavior: "smooth",
-    block: "nearest"
-  });
-
-}
-
-
-document.getElementById("cancel-edit-btn")?.addEventListener("click", () => {
-
-  activeEdit = null;
-  editPanel.hidden = true;
-  editStatus.textContent = "";
-
-});
-
-
-document.getElementById("edit-item-form")?.addEventListener("submit", async e => {
-
-  e.preventDefault();
-
-  if (!activeEdit || !db) return;
-
-  editStatus.textContent = "Saving changes…";
-
-  const current = {...activeEdit};
-  const schema = SCHEMAS[current.colName];
-  const updates = {};
-
-  schema.fields.forEach(f => {
-
-    const el = editFieldsContainer.querySelector(`[name="${f.key}"]`);
-
-    updates[f.key] = (el?.value || "").trim();
-
-  });
-
-  if (current.colName === "videos") {
-
-    const videoId = getYouTubeVideoId(updates.youtubeUrl);
-
-    if (!videoId) {
-
-      editStatus.textContent = "Please enter a valid YouTube video link.";
-
-      return;
-
-    }
-
-    updates.youtubeVideoId = videoId;
-
-  }
-
-  try {
-
-    await updateDoc(doc(db, current.colName, current.id), {
-      ...updates,
-      updatedAt: serverTimestamp()
-    });
-
-    editStatus.textContent = "Changes saved.";
-
-    editPanel.hidden = true;
-    activeEdit = null;
-
-    await loadCollectionManager(current.colName);
-
-  } catch (err) {
-
-    console.error(err);
-    editStatus.textContent = `Error updating item: ${err.message}`;
-
-  }
-
-});
-
-
-// =====================================
-// LOAD PUBLISHED CONTENT
-// =====================================
-
-async function loadCollectionManager(colName) {
-
-  const schema = SCHEMAS[colName];
-  const container = document.getElementById(schema.containerId);
-
-  if (!container || !db) return;
-
-  container.innerHTML =
-    `<p class="muted">Loading ${schema.label.toLowerCase()}s…</p>`;
-
-  try {
-
-    const snap = await getDocs(
-      query(collection(db, colName), orderBy("createdAt", "desc"))
-    );
-
-    container.innerHTML = "";
-
-    if (snap.empty) {
-
-      const empty = makeElement("div", "empty-state", schema.emptyText);
-
-      empty.style.gridColumn = "1 / -1";
-
-      container.appendChild(empty);
-
-      return;
-
-    }
-
-    snap.forEach(ds => {
-
-      const item = ds.data();
-
-      const card = makeElement("article", "card resource-card admin-content-card");
-
-      const tag = makeElement("span", "tag", schema.badge(item));
-
-      const heading = makeElement("h3", "", schema.heading(item));
-
-      const p = makeElement("p", "", schema.meta(item));
-
-      const actions = makeElement("div", "button-row admin-content-actions");
-
-      const edit = makeElement("button", "button secondary", "Edit");
-
-      edit.type = "button";
-
-      edit.addEventListener("click", () =>
-        openEditor(colName, ds.id, item)
-      );
-
-      const del = makeElement("button", "button danger", "Delete");
-
-      del.type = "button";
-
-      del.addEventListener("click", async () => {
-
-        if (!confirm(`Delete this ${schema.label.toLowerCase()}?`)) return;
-
-        try {
-
-          await deleteDoc(doc(db, colName, ds.id));
-
-          if (
-            activeEdit &&
-            activeEdit.colName === colName &&
-            activeEdit.id === ds.id
-          ) {
-
-            activeEdit = null;
-            editPanel.hidden = true;
-
-          }
-
-          await loadCollectionManager(colName);
-
-        } catch (err) {
-
-          console.error(err);
-
-          alert(`Error deleting item: ${err.message}`);
-
-        }
-
-      });
-
-      actions.append(edit, del);
-
-      card.append(tag, heading, p, actions);
-
-      container.appendChild(card);
-
-    });
-
-  } catch (err) {
-
-    console.error(err);
-
-    container.innerHTML = "";
-
-    const p = makeElement(
-      "p",
-      "muted",
-      `Could not load ${schema.label.toLowerCase()}s: ${err.message}`
-    );
-
-    container.appendChild(p);
-
-  }
-
-}
-
-
-async function loadAllManagedContent() {
-
-  await Promise.all(
-    Object.keys(SCHEMAS).map(loadCollectionManager)
-  );
-
-}
-
-
-document.getElementById("refresh-content-btn")
-  ?.addEventListener("click", loadAllManagedContent);
-
-
-// =====================================
-// STUDENT FORUM MANAGEMENT
-// =====================================
-
-async function loadForumManager() {
-
-  const container = document.getElementById("manage-forum-posts");
-  const status = document.getElementById("forum-admin-status");
-
-  if (!container || !db) return;
-
-  container.innerHTML = "";
-
-  status.textContent = "Loading student discussions…";
-
-  try {
-
-    const posts = await getDocs(
-      query(collection(db, "forumPosts"), orderBy("createdAt", "desc"))
-    );
-
-    if (posts.empty) {
-
-      status.textContent = "There are no student discussions yet.";
-
-      return;
-
-    }
-
-    for (const postDoc of posts.docs) {
-
-      const post = postDoc.data();
-      const postId = postDoc.id;
-
-      const card = makeElement("article", "card resource-card admin-content-card");
-
-      const tag = makeElement(
-        "span",
-        "tag",
-        post.category || "GENERAL DISCUSSION"
-      );
-
-      const title = makeElement(
-        "h3",
-        "",
-        post.title || "Untitled discussion"
-      );
-
-      const author = makeElement(
-        "p",
-        "muted",
-        `Posted by: ${post.authorName || "Student"}`
-      );
-
-      const body = makeElement("p", "", post.body || "");
-
-      const rh = makeElement("h4", "", "Student replies");
-
-      const repliesBox = makeElement("div", "forum-admin-replies");
-
-      const replies = await getDocs(
-        query(
-          collection(db, "forumPosts", postId, "replies"),
-          orderBy("createdAt", "asc")
-        )
-      );
-
-      if (replies.empty) {
-
-        repliesBox.appendChild(
-          makeElement("p", "muted", "No replies yet.")
-        );
-
-      } else {
-
-        replies.forEach(replyDoc => {
-
-          const reply = replyDoc.data();
-
-          const box = makeElement("div", "panel form-panel");
-
-          const name = makeElement(
-            "strong",
-            "",
-            reply.authorName || "Student"
-          );
-
-          const text = makeElement("p", "", reply.body || "");
-
-          const del = makeElement("button", "button danger", "Delete reply");
-
-          del.type = "button";
-
-          del.addEventListener("click", async () => {
-
-            if (!confirm("Delete this student reply?")) return;
-
-            del.disabled = true;
-            del.textContent = "Deleting…";
-
-            try {
-
-              await deleteDoc(
-                doc(db, "forumPosts", postId, "replies", replyDoc.id)
-              );
-
-              await loadForumManager();
-
-            } catch (err) {
-
-              console.error(err);
-
-              alert(`Could not delete reply: ${err.message}`);
-
-              del.disabled = false;
-              del.textContent = "Delete reply";
-
-            }
-
-          });
-
-          box.append(name, text, del);
-
-          repliesBox.appendChild(box);
-
-        });
-
-      }
-
-      const actions = makeElement("div", "button-row admin-content-actions");
-
-      const deletePost = makeElement(
-        "button",
-        "button danger",
-        "Delete discussion"
-      );
-
-      deletePost.type = "button";
-
-      deletePost.addEventListener("click", async () => {
-
-        if (!confirm("Delete this discussion and all its replies? This cannot be undone.")) {
-          return;
-        }
-
-        deletePost.disabled = true;
-        deletePost.textContent = "Deleting…";
-
-        try {
-
-          const currentReplies = await getDocs(
-            collection(db, "forumPosts", postId, "replies")
-          );
-
-          for (const replyDoc of currentReplies.docs) {
-
-            await deleteDoc(
-              doc(db, "forumPosts", postId, "replies", replyDoc.id)
-            );
-
-          }
-
-          await deleteDoc(doc(db, "forumPosts", postId));
-
-          await loadForumManager();
-
-        } catch (err) {
-
-          console.error(err);
-
-          alert(`Could not delete discussion: ${err.message}`);
-
-          deletePost.disabled = false;
-          deletePost.textContent = "Delete discussion";
-
-        }
-
-      });
-
-      actions.appendChild(deletePost);
-
-      card.append(
-        tag,
-        title,
-        author,
-        body,
-        rh,
-        repliesBox,
-        actions
-      );
-
-      container.appendChild(card);
-
-    }
-
-    status.textContent =
-      `Showing ${posts.size} student discussion(s).`;
-
-  } catch (err) {
-
-    console.error("Forum management error:", err);
-
-    status.textContent =
-      `Could not load discussions: ${err.message}`;
-
-  }
-
-}
-
-
-document.getElementById("refresh-forum-btn")
-  ?.addEventListener("click", loadForumManager);
-
-
-// =====================================
-// AUTHENTICATION AND ADMIN ACCESS
-// =====================================
 
 if (!configured) {
 
   controls.hidden = true;
   denied.hidden = false;
+  adminDropdown.hidden = true;
 
-  deniedReason.textContent = "Firebase is not configured yet.";
+  deniedReason.textContent =
+    "Firebase is not configured. Please check your Firebase configuration.";
 
 } else {
 
   observeAuth(user => {
 
-    const authorized = isAdmin(user);
+    const authorized = Boolean(user && isAdmin(user));
 
     controls.hidden = !authorized;
     denied.hidden = authorized;
+    adminDropdown.hidden = !authorized;
 
-    if (authorized) {
-
-      loadAllManagedContent();
-      listenMessagesInbox();
-      loadForumManager();
-      loadStudentPerformance();
-
-    } else {
-
-      if (unsubscribeMessages) {
-
-        unsubscribeMessages();
-        unsubscribeMessages = null;
-
-      }
-
-      quizAttemptsCache = [];
-      performanceLoaded = false;
+    if (!authorized) {
 
       if (user) {
 
         deniedReason.textContent =
-          `Signed in as ${user.email}. Only muhumuzatrevormbabazi@gmail.com has admin access.`;
+          `You are signed in as ${user.email}. Only the authorised administrator can access this area.`;
 
       } else {
 
         deniedReason.textContent =
-          "You must sign in with muhumuzatrevormbabazi@gmail.com to access the admin dashboard.";
+          "Please sign in with the authorised administrator account to access the admin control centre.";
 
       }
 
@@ -1945,224 +474,8 @@ if (!configured) {
 
 }
 
-
-// =====================================
-// PUBLISH STUDY RESOURCE
-// =====================================
-
-document.getElementById("resource-form")?.addEventListener("submit", async e => {
-
-  e.preventDefault();
-
-  const status = document.getElementById("resource-status");
-
-  status.textContent = "Publishing resource…";
-
-  try {
-
-    await addDoc(collection(db, "resources"), {
-
-      title: document.getElementById("res-title").value.trim(),
-      type: document.getElementById("res-type").value.trim(),
-      price: document.getElementById("res-price").value.trim(),
-      link: document.getElementById("res-link").value.trim(),
-      createdAt: serverTimestamp()
-
-    });
-
-    status.textContent = "Study resource published to Firestore.";
-
-    e.target.reset();
-
-    await loadCollectionManager("resources");
-
-  } catch (err) {
-
-    console.error(err);
-
-    status.textContent = `Error saving resource: ${err.message}`;
-
-  }
-
-});
-
-
-// =====================================
-// PUBLISH LIVE CLASS
-// =====================================
-
-document.getElementById("class-form")?.addEventListener("submit", async e => {
-
-  e.preventDefault();
-
-  const status = document.getElementById("class-status");
-
-  status.textContent = "Posting class schedule…";
-
-  try {
-
-    await addDoc(collection(db, "classes"), {
-
-      topic: document.getElementById("class-topic").value.trim(),
-      time: document.getElementById("class-time").value.trim(),
-      link: document.getElementById("class-link").value.trim(),
-      createdAt: serverTimestamp()
-
-    });
-
-    status.textContent = "Live class scheduled in Firestore.";
-
-    e.target.reset();
-
-    await loadCollectionManager("classes");
-
-  } catch (err) {
-
-    console.error(err);
-
-    status.textContent = `Error scheduling class: ${err.message}`;
-
-  }
-
-});
-
-
-// =====================================
-// PUBLISH BLOG POST
-// =====================================
-
-document.getElementById("blog-form")?.addEventListener("submit", async e => {
-
-  e.preventDefault();
-
-  const status = document.getElementById("blog-status");
-
-  status.textContent = "Publishing blog post…";
-
-  try {
-
-    await addDoc(collection(db, "posts"), {
-
-      tag: document.getElementById("blog-tag").value.trim(),
-      title: document.getElementById("blog-title").value.trim(),
-      summary: document.getElementById("blog-summary").value.trim(),
-      createdAt: serverTimestamp()
-
-    });
-
-    status.textContent = "Blog post published to Firestore.";
-
-    e.target.reset();
-
-    await loadCollectionManager("posts");
-
-  } catch (err) {
-
-    console.error(err);
-
-    status.textContent = `Error publishing blog post: ${err.message}`;
-
-  }
-
-});
-
-
-// =====================================
-// PUBLISH NOTIFICATION
-// =====================================
-
-document.getElementById("notification-form")?.addEventListener("submit", async e => {
-
-  e.preventDefault();
-
-  const status = document.getElementById("notification-status");
-
-  status.textContent = "Publishing notification…";
-
-  try {
-
-    await addDoc(collection(db, "notifications"), {
-
-      tag: document.getElementById("notif-tag").value.trim(),
-      title: document.getElementById("notif-title").value.trim(),
-      message: document.getElementById("notif-message").value.trim(),
-      createdAt: serverTimestamp()
-
-    });
-
-    status.textContent = "Notification published to Firestore.";
-
-    e.target.reset();
-
-    await loadCollectionManager("notifications");
-
-  } catch (err) {
-
-    console.error(err);
-
-    status.textContent = `Error publishing notification: ${err.message}`;
-
-  }
-
-});
-
-
-// =====================================
-// PUBLISH YOUTUBE VIDEO
-// =====================================
-
-document.getElementById("video-form")?.addEventListener("submit", async e => {
-
-  e.preventDefault();
-
-  const status = document.getElementById("video-status");
-
-  const youtubeUrl =
-    document.getElementById("video-youtube-url").value.trim();
-
-  const youtubeVideoId = getYouTubeVideoId(youtubeUrl);
-
-  if (!youtubeVideoId) {
-
-    status.textContent = "Please enter a valid YouTube video link.";
-
-    return;
-
-  }
-
-  status.textContent = "Publishing video…";
-
-  try {
-
-    await addDoc(collection(db, "videos"), {
-
-      title: document.getElementById("video-title").value.trim(),
-      topic: document.getElementById("video-topic").value.trim(),
-      description: document.getElementById("video-description").value.trim(),
-      youtubeUrl,
-      youtubeVideoId,
-      createdAt: serverTimestamp()
-
-    });
-
-    status.textContent =
-      "Video successfully published to the Video Learning Centre.";
-
-    e.target.reset();
-
-    await loadCollectionManager("videos");
-
-  } catch (err) {
-
-    console.error(err);
-
-    status.textContent = `Error publishing video: ${err.message}`;
-
-  }
-
-});
-
 </script>
+
 
 <script type="module" src="app.js"></script>
 <script type="module" src="./auth-guard.js"></script>
