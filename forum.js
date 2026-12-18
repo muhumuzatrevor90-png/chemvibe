@@ -13,8 +13,7 @@ import {
 import {
   configured,
   db,
-  observeAuth,
-  isAdmin
+  observeAuth
 } from "./firebase.js";
 
 const $ = (id) => document.getElementById(id);
@@ -31,7 +30,9 @@ let allPosts = [];
 let stopPostsListener = null;
 
 function showPostStatus(message) {
-  if (postStatus) postStatus.textContent = message;
+  if (postStatus) {
+    postStatus.textContent = message;
+  }
 }
 
 function displayDate(timestamp) {
@@ -52,6 +53,27 @@ function makeElement(tag, className, text) {
   return element;
 }
 
+// Give users a clearer explanation of Firebase errors.
+function getFriendlyError(error, action) {
+  console.error(`Forum ${action} error:`, error);
+
+  if (error.code === "permission-denied") {
+    return action === "reply"
+      ? "Firebase blocked this reply. Your Firestore rules must allow signed-in students to create replies under forumPosts."
+      : "Firebase blocked this action. Please check your Firestore security rules.";
+  }
+
+  if (error.code === "unauthenticated") {
+    return "Your sign-in session has expired. Please sign in again.";
+  }
+
+  if (error.code === "unavailable") {
+    return "The service is temporarily unavailable. Check your internet connection and try again.";
+  }
+
+  return `Could not ${action === "reply" ? "post your reply" : "complete this action"}: ${error.message || "Unknown error"}`;
+}
+
 function renderPosts() {
   if (!postsList) return;
 
@@ -64,15 +86,16 @@ function renderPosts() {
   postsList.innerHTML = "";
 
   if (!visiblePosts.length) {
-    const empty = makeElement(
-      "div",
-      "forum-empty",
-      allPosts.length
-        ? "There are no discussions in this category yet."
-        : "No discussions yet. Start the first conversation!"
+    postsList.appendChild(
+      makeElement(
+        "div",
+        "forum-empty",
+        allPosts.length
+          ? "There are no discussions in this category yet."
+          : "No discussions yet. Start the first conversation!"
+      )
     );
 
-    postsList.appendChild(empty);
     return;
   }
 
@@ -84,7 +107,7 @@ function renderPosts() {
 function buildPostCard(post) {
   const card = makeElement("article", "forum-discussion-card");
 
-  // Top row: category and date
+  // Category and date
   const top = makeElement("div", "forum-card-top");
 
   const category = makeElement(
@@ -101,20 +124,24 @@ function buildPostCard(post) {
 
   top.append(category, date);
 
-  // Discussion title
+  // Title
   const title = makeElement(
     "h2",
     "forum-card-title",
     post.title || "Untitled discussion"
   );
 
-  // Author information
+  // Author
   const authorRow = makeElement("div", "forum-author-row");
 
   const authorName = post.authorName || "ChemVibe student";
   const initials = authorName.trim().charAt(0).toUpperCase() || "S";
 
-  const avatar = makeElement("span", "forum-author-avatar", initials);
+  const avatar = makeElement(
+    "span",
+    "forum-author-avatar",
+    initials
+  );
 
   const authorInfo = makeElement("div", "forum-author-info");
 
@@ -125,14 +152,14 @@ function buildPostCard(post) {
 
   authorRow.append(avatar, authorInfo);
 
-  // Discussion text
+  // Discussion body
   const body = makeElement(
     "p",
     "forum-card-body",
     post.body || ""
   );
 
-  // Bottom actions
+  // Actions
   const footer = makeElement("div", "forum-card-footer");
 
   const repliesButton = makeElement(
@@ -146,11 +173,18 @@ function buildPostCard(post) {
 
   footer.appendChild(repliesButton);
 
-  // Replies area
+  // Replies container
   const repliesArea = makeElement("div", "forum-replies-area");
   repliesArea.hidden = true;
 
-  card.append(top, title, authorRow, body, footer, repliesArea);
+  card.append(
+    top,
+    title,
+    authorRow,
+    body,
+    footer,
+    repliesArea
+  );
 
   repliesButton.addEventListener("click", async () => {
     const opening = repliesArea.hidden;
@@ -213,7 +247,6 @@ async function loadReplies(postId, container) {
         const reply = replyDoc.data();
 
         const item = makeElement("div", "forum-reply-card");
-
         const replyHead = makeElement("div", "forum-reply-head");
 
         replyHead.append(
@@ -240,14 +273,13 @@ async function loadReplies(postId, container) {
       });
     }
 
+    // Only signed-in users can reply.
     if (!currentUser) {
       container.dataset.loaded = "yes";
       return;
     }
 
-    // Reply form
     const replyForm = makeElement("form", "forum-reply-form");
-    replyForm.style.marginTop = "20px";
 
     const label = makeElement(
       "label",
@@ -256,7 +288,8 @@ async function loadReplies(postId, container) {
     );
 
     const textarea = document.createElement("textarea");
-    textarea.rows = 3;
+
+    textarea.rows = 4;
     textarea.maxLength = 2000;
     textarea.required = true;
     textarea.placeholder =
@@ -288,6 +321,20 @@ async function loadReplies(postId, container) {
         return;
       }
 
+      const replyingUser = currentUser;
+
+      if (!replyingUser) {
+        status.textContent =
+          "Please sign in again before posting a reply.";
+        return;
+      }
+
+      if (!configured || !db) {
+        status.textContent =
+          "The discussion forum is temporarily unavailable.";
+        return;
+      }
+
       button.disabled = true;
       status.textContent = "Posting your reply…";
 
@@ -295,9 +342,9 @@ async function loadReplies(postId, container) {
         await addDoc(
           collection(db, "forumPosts", postId, "replies"),
           {
-            authorUid: currentUser.uid,
+            authorUid: replyingUser.uid,
             authorName:
-              currentUser.displayName || "ChemVibe student",
+              replyingUser.displayName || "ChemVibe student",
             body: replyBody,
             createdAt: serverTimestamp()
           }
@@ -310,11 +357,7 @@ async function loadReplies(postId, container) {
         await loadReplies(postId, container);
 
       } catch (error) {
-        console.error("Forum reply failed:", error);
-
-        status.textContent =
-          `Could not post reply: ${error.message}`;
-
+        status.textContent = getFriendlyError(error, "reply");
         button.disabled = false;
       }
     });
@@ -341,6 +384,7 @@ async function loadReplies(postId, container) {
 function startPostsListener() {
   if (stopPostsListener) {
     stopPostsListener();
+    stopPostsListener = null;
   }
 
   const postsQuery = query(
@@ -434,14 +478,16 @@ if (form && postsList) {
       return;
     }
 
+    const postingUser = currentUser;
+
     submitButton.disabled = true;
     showPostStatus("Publishing your discussion…");
 
     try {
       await addDoc(collection(db, "forumPosts"), {
-        authorUid: currentUser.uid,
+        authorUid: postingUser.uid,
         authorName:
-          currentUser.displayName || "ChemVibe student",
+          postingUser.displayName || "ChemVibe student",
         category,
         title,
         body,
@@ -455,11 +501,7 @@ if (form && postsList) {
       );
 
     } catch (error) {
-      console.error("Forum post failed:", error);
-
-      showPostStatus(
-        `Could not publish discussion: ${error.message}`
-      );
+      showPostStatus(getFriendlyError(error, "publish"));
 
     } finally {
       submitButton.disabled = !currentUser;
