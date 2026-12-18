@@ -2,8 +2,7 @@
 /* =========================================================
    CHEMVIBE — COMPLETE WEBSITE STYLESHEET
    Original design preserved
-   Improved page icons, content colours and all-page footer
-   Sticky header and responsive navigation preserved
+   Improved icons, links, footer and GLOBAL password buttons
 ========================================================= */
 
 /* 1. DESIGN VARIABLES */
@@ -123,10 +122,9 @@ main.container {
   color: var(--muted);
 }
 
-/* =========================================================
-   4. STICKY HEADER AND CENTERED NAVIGATION
-   Header styling intentionally preserved
-========================================================= */
+/* 4. STICKY HEADER AND NAVIGATION
+   Header styling preserved.
+*/
 
 .site-header {
   position: sticky;
@@ -181,7 +179,7 @@ main.container {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 9px 9px;
+  padding: 9px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -384,7 +382,115 @@ button.button:hover {
   font-size: .85rem;
 }
 
-/* 8. SEARCH AND FILTERS */
+/* =========================================================
+   8. GLOBAL PASSWORD SHOW/HIDE BUTTONS
+   Applies across all pages using this stylesheet.
+========================================================= */
+
+.password-toggle,
+.toggle-password,
+.password-toggle-btn,
+.show-password,
+button[data-password-toggle] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 15px;
+  border: 1px solid var(--cyan);
+  border-radius: 9px;
+  background: var(--cyan);
+  color: var(--navy);
+  font-size: .88rem;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 9px rgba(21,159,197,.16);
+  transition:
+    background .25s ease,
+    color .25s ease,
+    border-color .25s ease,
+    box-shadow .25s ease,
+    transform .25s ease;
+}
+
+.password-toggle:hover,
+.toggle-password:hover,
+.password-toggle-btn:hover,
+.show-password:hover,
+button[data-password-toggle]:hover {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--navy);
+  box-shadow: 0 5px 13px rgba(85,214,188,.25);
+  transform: translateY(-1px);
+}
+
+.password-toggle:active,
+.toggle-password:active,
+.password-toggle-btn:active,
+.show-password:active,
+button[data-password-toggle]:active {
+  transform: scale(.97);
+}
+
+.password-toggle:focus-visible,
+.toggle-password:focus-visible,
+.password-toggle-btn:focus-visible,
+.show-password:focus-visible,
+button[data-password-toggle]:focus-visible {
+  outline: 3px solid rgba(53,196,232,.4);
+  outline-offset: 3px;
+}
+
+.password-toggle:disabled,
+.toggle-password:disabled,
+.password-toggle-btn:disabled,
+.show-password:disabled,
+button[data-password-toggle]:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Password toggle icons */
+
+.password-toggle i,
+.password-toggle svg,
+.toggle-password i,
+.toggle-password svg,
+.password-toggle-btn i,
+.password-toggle-btn svg,
+.show-password i,
+.show-password svg,
+button[data-password-toggle] i,
+button[data-password-toggle] svg {
+  color: var(--navy);
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+/* Password fields with a toggle button */
+
+.password-field,
+.password-input-wrap,
+.password-wrapper {
+  position: relative;
+  min-width: 0;
+}
+
+.password-field input,
+.password-input-wrap input,
+.password-wrapper input {
+  min-width: 0;
+}
+
+/* 9. SEARCH AND FILTERS */
 
 .search-bar {
   display: flex;
@@ -404,7 +510,7 @@ button.button:hover {
   margin: 20px 0;
 }
 
-/* 9. CARDS AND GRIDS */
+/* 10. CARDS AND GRIDS */
 
 .card-grid {
   display: grid;
@@ -455,7 +561,7 @@ button.button:hover {
   font-weight: 750;
 }
 
-/* 10. NOTICES */
+/* 11. NOTICES */
 
 .empty-state,
 .notice {
@@ -484,7 +590,7 @@ button.button:hover {
   color: #91620d;
 }
 
-/* 11. FORMS */
+/* 12. FORMS */
 
 .form-group {
   display: flex;
@@ -534,13 +640,7 @@ form {
   gap: 18px;
 }
 
-/* =========================================================
-   12. PAGE CONTENT ICONS AND LINKS
-   Adds visible ChemVibe accent colours to content areas.
-   Does not alter the website header.
-========================================================= */
-
-/* Inline icons */
+/* 13. PAGE CONTENT ICONS AND LINKS */
 
 main i,
 main svg,
@@ -552,8 +652,6 @@ main .fab,
 main [class*="icon-"] {
   color: var(--cyan);
 }
-
-/* Icons inside feature and information cards */
 
 .feature-icon,
 .resource-icon,
@@ -573,8 +671,6 @@ main [class*="icon-"] {
   font-size: 1.45rem;
 }
 
-/* Larger decorative content icons */
-
 .feature-icon svg,
 .resource-icon svg,
 .quick-link-icon svg,
@@ -587,8 +683,6 @@ main [class*="icon-"] {
   stroke: currentColor;
 }
 
-/* Links inside page content */
-
 main a:not(.button):not(.nav a) {
   color: var(--cyan-dark);
   transition: color var(--transition);
@@ -598,8 +692,6 @@ main a:not(.button):not(.nav a):hover {
   color: var(--teal);
   text-decoration: underline;
 }
-
-/* Feature and quick-link cards */
 
 .feature-card,
 .resource-card,
@@ -621,8 +713,6 @@ main a:not(.button):not(.nav a):hover {
   transform: translateY(-3px);
 }
 
-/* Make important content headings stand out */
-
 main h2,
 main h3 {
   color: var(--navy);
@@ -633,8 +723,6 @@ main .card h2,
 main .card h3 {
   color: var(--navy);
 }
-
-/* Text and metadata icons */
 
 .meta,
 .metadata,
@@ -650,17 +738,13 @@ main .card h3 {
   color: var(--cyan-dark);
 }
 
-/* Lists with icons */
-
 main li i,
 main li svg {
   margin-right: 7px;
   color: var(--cyan-dark);
 }
 
-/* 13. FOOTER — ALL WEBSITE PAGES
-   Improved contrast, links, icons and social links.
-========================================================= */
+/* 14. FOOTER — ALL WEBSITE PAGES */
 
 .site-footer,
 footer {
@@ -672,8 +756,6 @@ footer {
   border-top: 4px solid var(--cyan);
 }
 
-/* Footer layout */
-
 .footer-grid {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
@@ -681,8 +763,6 @@ footer {
   max-width: 1180px;
   margin: 0 auto;
 }
-
-/* Footer headings */
 
 .site-footer h2,
 .site-footer h3,
@@ -696,8 +776,6 @@ footer h4 {
   font-weight: 800;
 }
 
-/* Footer paragraphs */
-
 .site-footer p,
 .site-footer li,
 .site-footer span,
@@ -705,8 +783,6 @@ footer p,
 footer li {
   color: #d5e1ed;
 }
-
-/* Footer links */
 
 .site-footer a,
 footer a {
@@ -719,8 +795,6 @@ footer a {
 footer a:hover {
   color: var(--teal);
 }
-
-/* Footer link lists */
 
 .site-footer ul,
 footer ul {
@@ -741,8 +815,6 @@ footer li a {
   gap: 9px;
 }
 
-/* Footer icons */
-
 .site-footer i,
 .site-footer svg,
 .site-footer .icon,
@@ -755,8 +827,6 @@ footer [class*="icon-"] {
   fill: none;
   vertical-align: middle;
 }
-
-/* Footer icon links */
 
 .site-footer a i,
 .site-footer a svg,
@@ -777,8 +847,6 @@ footer a:hover .icon {
   color: var(--teal);
   transform: translateY(-2px);
 }
-
-/* Footer social media links */
 
 .social-links,
 .footer-socials,
@@ -815,8 +883,6 @@ footer a:hover .icon {
   transform: translateY(-3px);
 }
 
-/* Footer logo and images */
-
 .site-footer img,
 footer img {
   max-width: 180px;
@@ -828,8 +894,6 @@ footer img {
 footer .brand {
   color: var(--white);
 }
-
-/* Footer divider */
 
 .footer-bottom {
   max-width: 1180px;
@@ -853,8 +917,6 @@ footer .brand {
   color: var(--teal);
 }
 
-/* Footer contact details */
-
 .footer-contact {
   display: flex;
   flex-direction: column;
@@ -873,7 +935,7 @@ footer .brand {
   color: var(--cyan);
 }
 
-/* 14. SIGN-IN AND SIGN-UP */
+/* 15. SIGN-IN AND SIGN-UP */
 
 .auth-page {
   min-height: 100vh;
@@ -971,7 +1033,7 @@ footer .brand {
   color: var(--teal);
 }
 
-/* 15. ADMIN DASHBOARD */
+/* 16. ADMIN DASHBOARD */
 
 .admin-page {
   background: var(--paper);
@@ -1017,8 +1079,6 @@ footer .brand {
   line-height: 1.75;
 }
 
-/* Statistics */
-
 .admin-page .admin-stats {
   display: grid;
   grid-template-columns: minmax(0,1fr);
@@ -1062,8 +1122,6 @@ footer .brand {
   color: #c5d8e5;
 }
 
-/* Dashboard tools */
-
 .admin-page .admin-overview {
   display: grid;
   width: 100%;
@@ -1106,8 +1164,6 @@ footer .brand {
   margin-top: auto;
 }
 
-/* Admin information note */
-
 .admin-page .admin-access-note {
   width: 100%;
   margin: 30px 0 0;
@@ -1125,8 +1181,6 @@ footer .brand {
   color: #526176;
   line-height: 1.75;
 }
-
-/* Admin management areas */
 
 .admin-page #admin-controls form,
 .admin-page #admin-send-form,
@@ -1150,7 +1204,7 @@ footer .brand {
   max-width: 100%;
 }
 
-/* 16. PROFILE AND DASHBOARD */
+/* 17. PROFILE AND DASHBOARD */
 
 .profile-card,
 .dashboard-card {
@@ -1187,7 +1241,7 @@ footer .brand {
   gap: 15px;
 }
 
-/* 17. TABLES */
+/* 18. TABLES */
 
 .table-wrapper {
   width: 100%;
@@ -1220,7 +1274,7 @@ tr:last-child td {
   border-bottom: 0;
 }
 
-/* 18. MARQUEE */
+/* 19. MARQUEE */
 
 .marquee {
   overflow: hidden;
@@ -1237,17 +1291,11 @@ tr:last-child td {
 }
 
 @keyframes marquee-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
-/* =========================================================
-   19. RESPONSIVE NAVIGATION
-========================================================= */
+/* 20. RESPONSIVE NAVIGATION */
 
 @media (max-width: 1100px) {
   .site-header {
@@ -1299,7 +1347,7 @@ tr:last-child td {
   }
 }
 
-/* 20. TABLET LAYOUT */
+/* 21. TABLET LAYOUT */
 
 @media (max-width: 950px) {
   .card-grid {
@@ -1327,7 +1375,7 @@ tr:last-child td {
   }
 }
 
-/* 21. MOBILE LAYOUT */
+/* 22. MOBILE LAYOUT */
 
 @media (max-width: 820px) {
   .site-header {
@@ -1384,7 +1432,7 @@ tr:last-child td {
   }
 }
 
-/* 22. SMALL PHONES */
+/* 23. SMALL PHONES */
 
 @media (max-width: 620px) {
   .container,
@@ -1478,9 +1526,19 @@ tr:last-child td {
     align-items: stretch;
     flex-direction: column;
   }
+
+  .password-toggle,
+  .toggle-password,
+  .password-toggle-btn,
+  .show-password,
+  button[data-password-toggle] {
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: .84rem;
+  }
 }
 
-/* 23. ACCESSIBILITY */
+/* 24. ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
   *,
