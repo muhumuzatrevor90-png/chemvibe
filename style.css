@@ -1550,3 +1550,34 @@ tr:last-child td {
     transition-duration: .01ms !important;
   }
 }
+/* CHEMVIBE PASSWORD SHOW/HIDE BUTTONS */
+button.password-toggle {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  min-height: 34px;
+  margin: 5px 0 16px;
+  padding: 7px 16px;
+  border: 1px solid #35c4e8 !important;
+  border-radius: 20px;
+  background: #35c4e8 !important;
+  color: #101a2c !important;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .4px;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+
+button.password-toggle:hover {
+  background: #55d6bc !important;
+  border-color: #55d6bc !important;
+  color: #101a2c !important;
+  transform: translateY(-1px);
+}
+
+button.password-toggle:focus-visible {
+  outline: 3px solid rgba(53, 196, 232, .35);
+  outline-offset: 3px;
+}
