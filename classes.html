@@ -1,20 +1,28 @@
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#101a2c">
-  <meta name="description" content="Explore upcoming live chemistry classes on ChemVibe.">
-  <title>Live classes — ChemVibe</title>
 
+  <meta name="description" content="Explore upcoming live chemistry classes on ChemVibe.">
+  <meta name="theme-color" content="#101a2c">
+
+  <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="chemvibe-logo.png">
   <link rel="stylesheet" href="style.css">
 
+  <title>Live Classes — ChemVibe</title>
+
   <style>
+    /* =========================================
+       CHEMVIBE BRAND
+    ========================================= */
+
     .brand {
       display: inline-flex;
       align-items: center;
+      flex-shrink: 0;
       text-decoration: none;
     }
 
@@ -25,14 +33,39 @@
       object-fit: contain;
     }
 
-    @media (max-width: 600px) {
-      .brand-logo {
-        width: 155px;
-        height: 54px;
-      }
+    /* =========================================
+       NAVIGATION
+    ========================================= */
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
     }
 
-    /* CHEMVIBE ANNOUNCEMENT MARQUEE */
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      min-width: 44px;
+      min-height: 44px;
+    }
+
+    .nav {
+      z-index: 1001;
+    }
+
+    .nav a.active {
+      color: #ffffff;
+      background: rgba(53, 196, 232, .2);
+      border-bottom: 2px solid #35c4e8;
+    }
+
+    /* =========================================
+       ANNOUNCEMENT MARQUEE
+    ========================================= */
+
     .chemvibe-marquee {
       display: flex;
       align-items: center;
@@ -84,24 +117,176 @@
     }
 
     @keyframes chemvibe-scroll {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    /* =========================================
+       LIVE CLASSES PAGE
+    ========================================= */
+
+    .classes-hero {
+      margin-top: 34px;
+    }
+
+    .classes-section {
+      min-height: 220px;
+    }
+
+    #classes-list {
+      width: 100%;
+    }
+
+    .class-card {
+      margin-bottom: 18px;
+    }
+
+    /* =========================================
+       FOOTER
+    ========================================= */
+
+    .footer-content {
+      width: min(1180px, 100%);
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 35px;
+      text-align: left;
+    }
+
+    .footer-links h3 {
+      color: #ffffff;
+      margin-top: 0;
+    }
+
+    .footer-links nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 10px 18px;
+    }
+
+    .footer-links nav a {
+      color: #e5edf7;
+    }
+
+    .footer-links nav a:hover {
+      color: #35c4e8;
+    }
+
+    .footer-credits {
+      text-align: right;
+    }
+
+    /* =========================================
+       RESPONSIVE DESIGN
+    ========================================= */
+
+    @media (max-width: 1450px) {
+      .site-header {
+        padding: 10px 24px;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        max-height: calc(100vh - 72px);
+        overflow-y: auto;
+        padding: 14px 24px 20px;
+        background: #101a2c;
+        border-top: 1px solid rgba(255,255,255,.1);
+        box-shadow: 0 16px 25px rgba(0,0,0,.2);
+      }
+
+      .nav.open {
+        display: flex;
+      }
+
+      .nav > a {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 11px 13px;
+        color: #d9e5f2;
+        font-size: .95rem;
+      }
+
+      .nav > a.active {
+        color: #ffffff;
+        background: rgba(53,196,232,.2);
+      }
     }
 
     @media (max-width: 600px) {
-      .chemvibe-marquee { height: 42px; }
-      .marquee-label { padding: 0 10px; font-size: 9px; }
-      .marquee-content span { padding: 0 18px; font-size: 12px; }
+      .brand-logo {
+        width: 155px;
+        height: 54px;
+      }
+
+      .site-header {
+        padding: 9px 14px;
+      }
+
+      .chemvibe-marquee {
+        height: 42px;
+      }
+
+      .marquee-label {
+        padding: 0 10px;
+        font-size: 9px;
+      }
+
+      .marquee-content span {
+        padding: 0 18px;
+        font-size: 12px;
+      }
+
+      .footer-content {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        text-align: center;
+      }
+
+      .footer-links nav {
+        justify-content: center;
+      }
+
+      .footer-credits {
+        text-align: center;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .marquee-content { animation: none; }
+      .marquee-content {
+        animation: none;
+      }
     }
   </style>
 </head>
 
 <body>
+
+  <!-- =======================================
+       HEADER AND MAIN NAVIGATION
+  ======================================== -->
+
   <header class="site-header">
+
     <a class="brand" href="index.html" aria-label="ChemVibe Home">
       <img
         class="brand-logo"
@@ -110,89 +295,264 @@
       >
     </a>
 
-    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    <button
+      class="menu-toggle"
+      id="menu-toggle"
+      type="button"
+      aria-label="Toggle navigation menu"
+      aria-controls="main-nav"
+      aria-expanded="false"
+    >
+      ☰
+    </button>
 
-    <nav class="nav" id="main-nav">
+    <nav class="nav" id="main-nav" aria-label="Main navigation">
+
       <a href="index.html">Library</a>
+
       <a href="blog.html">Blog</a>
-      <a class="active" href="classes.html" aria-current="page">Live classes</a>
+
+      <a
+        class="active"
+        href="classes.html"
+        aria-current="page"
+      >Live Classes</a>
+
       <a href="quiz.html">Quizzes</a>
+
       <a href="videos.html">Video Learning</a>
+
       <a href="notifications.html">Notifications</a>
+
       <a href="profile.html">Profile</a>
+
       <a href="about.html">About</a>
+
       <a href="dashboard.html">Dashboard</a>
+
       <a href="forum.html">Discussion Forum</a>
+
       <a href="admin.html">Admin</a>
-      <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
+
+      <a
+        class="nav-button"
+        id="nav-auth-link"
+        href="signin.html"
+      >Sign in</a>
+
     </nav>
   </header>
 
-  <!-- CHEMVIBE ANNOUNCEMENT MARQUEE -->
-  <div class="chemvibe-marquee" role="region" aria-label="ChemVibe announcements">
+
+  <!-- =======================================
+       CHEMVIBE ANNOUNCEMENT MARQUEE
+  ======================================== -->
+
+  <div
+    class="chemvibe-marquee"
+    role="region"
+    aria-label="ChemVibe announcements"
+  >
+
     <span class="marquee-label">CHEMVIBE NEWS</span>
+
     <div class="marquee-track">
+
       <div class="marquee-content">
+
         <span>🧪 Welcome to ChemVibe — Learn Chemistry. Build Confidence.</span>
+
         <span>📚 Explore study resources and chemistry notes.</span>
+
         <span>⚡ Practise quizzes and improve your chemistry skills.</span>
+
         <span>💬 Connect and share knowledge in the Discussion Forum.</span>
+
         <span>🎓 Stay focused. Keep learning. Keep growing!</span>
+
         <span aria-hidden="true">🧪 Welcome to ChemVibe — Learn Chemistry. Build Confidence.</span>
+
         <span aria-hidden="true">📚 Explore study resources and chemistry notes.</span>
+
         <span aria-hidden="true">⚡ Practise quizzes and improve your chemistry skills.</span>
+
         <span aria-hidden="true">💬 Connect and share knowledge in the Discussion Forum.</span>
+
         <span aria-hidden="true">🎓 Stay focused. Keep learning. Keep growing!</span>
+
       </div>
     </div>
   </div>
 
+
+  <!-- =======================================
+       MAIN CONTENT
+  ======================================== -->
+
   <main class="container">
-    <section class="page-hero compact">
+
+    <section class="page-hero compact classes-hero">
+
       <span class="eyebrow">LEARN TOGETHER</span>
-      <h1>Live chemistry classes</h1>
-      <p>Join interactive chemistry sessions, learn new concepts and study with other students.</p>
+
+      <h1>Live Chemistry Classes</h1>
+
+      <p>
+        Join interactive chemistry sessions, learn new concepts,
+        ask questions and study with other students.
+      </p>
+
     </section>
 
-    <section class="section">
-      <div class="empty-state" id="classes-list">
-        No classes are available at the moment. Please check back soon.
+
+    <!-- LIVE CLASSES LIST -->
+
+    <section class="section classes-section">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>Upcoming Classes</h2>
+
+          <p>
+            Discover available chemistry learning sessions.
+          </p>
+        </div>
+
       </div>
+
+      <div class="empty-state" id="classes-list">
+        No classes are available at the moment.
+        Please check back soon.
+      </div>
+
     </section>
+
   </main>
 
+
+  <!-- =======================================
+       FOOTER
+  ======================================== -->
+
   <footer class="footer">
+
     <div class="footer-content">
+
       <div class="footer-links">
-        <h3>Quick Links</h3>
-        <nav>
-          <a href="index.html#library">Library</a>
+
+        <h3>Explore ChemVibe</h3>
+
+        <nav aria-label="Footer navigation">
+
+          <a href="index.html">Library</a>
+
           <a href="blog.html">Blog</a>
+
           <a href="classes.html">Live Classes</a>
+
           <a href="quiz.html">Quizzes</a>
+
           <a href="videos.html">Video Learning</a>
+
           <a href="notifications.html">Notifications</a>
+
+          <a href="profile.html">Profile</a>
+
           <a href="forum.html">Discussion Forum</a>
-          <a href="about.html">About</a>
+
           <a href="dashboard.html">Dashboard</a>
+
+          <a href="about.html">About</a>
+
+          <a href="signin.html">Sign In</a>
+
         </nav>
+
       </div>
 
+
       <div class="footer-credits">
+
         <p>
           <strong>Website Creator &amp; Founder:</strong><br>
           Muhumuza Trevor Mbabazi
         </p>
+
         <p>
           <strong>Content Creator:</strong><br>
           Dr. Ruth Mbabazi
         </p>
-        <p>© 2026 ChemVibe. All rights reserved.</p>
+
+        <p>
+          © 2026 ChemVibe. All rights reserved.
+        </p>
+
       </div>
+
     </div>
+
   </footer>
 
-  <script type="module" src="app.js"></script>
-   <script type="module" src="./auth-guard.js"></script>
+
+  <!-- =======================================
+       WEBSITE JAVASCRIPT
+  ======================================== -->
+
+  <script type="module" src="./app.js"></script>
+
+  <script type="module" src="./auth-guard.js"></script>
+
+  <!-- Navigation fallback: works even if app.js
+       does not attach the menu event listener. -->
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+      const menuButton = document.getElementById("menu-toggle");
+      const navigation = document.getElementById("main-nav");
+
+      if (!menuButton || !navigation) return;
+
+      menuButton.addEventListener("click", () => {
+
+        const isOpen = navigation.classList.toggle("open");
+
+        menuButton.setAttribute(
+          "aria-expanded",
+          String(isOpen)
+        );
+
+        menuButton.setAttribute(
+          "aria-label",
+          isOpen ? "Close navigation menu" : "Open navigation menu"
+        );
+
+        menuButton.textContent = isOpen ? "✕" : "☰";
+
+      });
+
+      navigation.querySelectorAll("a").forEach(link => {
+
+        link.addEventListener("click", () => {
+
+          navigation.classList.remove("open");
+
+          menuButton.setAttribute("aria-expanded", "false");
+
+          menuButton.setAttribute(
+            "aria-label",
+            "Open navigation menu"
+          );
+
+          menuButton.textContent = "☰";
+
+        });
+
+      });
+
+    });
+  </script>
+
 </body>
 </html>
