@@ -50,12 +50,74 @@ function initPasswordVisibility() {
 
 
 /* =========================================
-   MOBILE MENU
+   RESPONSIVE NAVIGATION AND COMMUNITY MENU
 ========================================= */
 
 function initMenu() {
-  byId("menu-toggle")?.addEventListener("click", () => {
-    byId("main-nav")?.classList.toggle("open");
+  const menuToggle = byId("menu-toggle");
+  const nav = byId("main-nav");
+
+  if (!menuToggle || !nav) return;
+
+  const dropdown = nav.querySelector(".nav-dropdown");
+  const dropdownToggle = nav.querySelector(".nav-dropdown-toggle");
+
+  function closeDropdown() {
+    if (!dropdown || !dropdownToggle) return;
+
+    dropdown.classList.remove("open");
+    dropdownToggle.setAttribute("aria-expanded", "false");
+  }
+
+  function closeMenu() {
+    nav.classList.remove("open");
+
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open navigation menu");
+    menuToggle.textContent = "MENU ↓";
+
+    closeDropdown();
+  }
+
+  menuToggle.addEventListener("click", () => {
+    const isOpen = nav.classList.toggle("open");
+
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    menuToggle.setAttribute(
+      "aria-label",
+      isOpen ? "Close navigation menu" : "Open navigation menu"
+    );
+
+    menuToggle.textContent = isOpen ? "CLOSE ↑" : "MENU ↓";
+  });
+
+  if (dropdown && dropdownToggle) {
+    dropdownToggle.addEventListener("click", () => {
+      const isOpen = dropdown.classList.toggle("open");
+      dropdownToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+  }
+
+  nav.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", closeMenu);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (
+      !nav.contains(event.target) &&
+      !menuToggle.contains(event.target)
+    ) {
+      closeMenu();
+    } else if (
+      dropdown &&
+      !dropdown.contains(event.target)
+    ) {
+      closeDropdown();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMenu();
   });
 }
 
@@ -128,7 +190,6 @@ function initStudentTracking() {
       const safeEmail = user.email || "";
 
       if (!userSnapshot.exists()) {
-        // Create a student profile with exactly the fields permitted by Firestore rules.
         await setDoc(userRef, {
           uid: user.uid,
           name: safeName,
@@ -140,7 +201,6 @@ function initStudentTracking() {
           lastSeenAt: serverTimestamp()
         });
       } else {
-        // Existing profiles may only update name, email and lastSeenAt.
         await updateDoc(userRef, {
           name: safeName,
           email: safeEmail,
@@ -148,7 +208,6 @@ function initStudentTracking() {
         });
       }
 
-      // Count one visit per student per browser session.
       const visitKey = `chemvibe_visit_${user.uid}`;
       let alreadyCounted = false;
 
@@ -666,7 +725,6 @@ function listenStudentMessages(uid) {
   }
 
   function markAdminMessageAsRead(item) {
-    // These field names match the currently published Firestore rules.
     if (
       item.chatVersion !== 2 ||
       item.senderRole !== "admin" ||
@@ -762,7 +820,6 @@ function listenStudentMessages(uid) {
         return;
       }
 
-      // Continue displaying older messages and admin replies.
       const card = document.createElement("article");
       card.className = "card";
 
