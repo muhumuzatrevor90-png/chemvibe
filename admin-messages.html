@@ -218,7 +218,8 @@
         <span>ChemVibe</span>
       </a>
 
-      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation">☰</button>
+      <button class="menu-toggle" id="menu-toggle"
+        aria-label="Toggle navigation">☰</button>
 
       <div class="nav-links" id="nav-links">
         <a href="index.html">Library</a>
@@ -239,6 +240,7 @@
   </header>
 
   <main class="admin-messages-page">
+
     <section class="messages-hero">
       <span class="admin-eyebrow">ADMINISTRATION</span>
       <h1>Student Messages</h1>
@@ -253,11 +255,13 @@
     </section>
 
     <section id="admin-controls" hidden>
+
       <section class="messages-panel">
         <h2>Send a message</h2>
         <p>Send a private message to one student or broadcast an announcement to everyone.</p>
 
         <form id="admin-send-form" class="message-form">
+
           <div>
             <label for="admin-recipient">Recipient</label>
             <select id="admin-recipient" required>
@@ -267,7 +271,8 @@
 
           <div>
             <label for="admin-msg-subject">Subject</label>
-            <input id="admin-msg-subject" type="text" required maxlength="120"
+            <input id="admin-msg-subject" type="text"
+              required maxlength="120"
               placeholder="Enter message subject">
           </div>
 
@@ -278,6 +283,7 @@
           </div>
 
           <button class="message-btn" type="submit">Send message</button>
+
           <p id="admin-send-status" class="message-status" aria-live="polite"></p>
         </form>
       </section>
@@ -285,9 +291,14 @@
       <section class="messages-panel">
         <h2>Student inbox</h2>
         <p>Messages sent by students will appear here. You can reply or delete messages.</p>
-        <p id="inbox-status" class="message-status" aria-live="polite">Loading inbox...</p>
+
+        <p id="inbox-status" class="message-status" aria-live="polite">
+          Loading inbox...
+        </p>
+
         <div id="manage-messages"></div>
       </section>
+
     </section>
   </main>
 
@@ -327,6 +338,7 @@
       const element = document.createElement(tag);
 
       if (className) element.className = className;
+
       if (text !== undefined && text !== null) {
         element.textContent = String(text);
       }
@@ -337,11 +349,19 @@
     function formatDate(value) {
       if (!value) return "Date unavailable";
 
-      const date = typeof value.toDate === "function"
-        ? value.toDate()
-        : new Date(value);
+      let date;
 
-      if (Number.isNaN(date.getTime())) return "Date unavailable";
+      if (typeof value.toDate === "function") {
+        date = value.toDate();
+      } else if (value instanceof Date) {
+        date = value;
+      } else {
+        date = new Date(value);
+      }
+
+      if (Number.isNaN(date.getTime())) {
+        return "Date unavailable";
+      }
 
       return new Intl.DateTimeFormat("en-UG", {
         dateStyle: "medium",
@@ -350,66 +370,109 @@
       }).format(date);
     }
 
+    // LOAD RECIPIENTS FROM REGISTERED STUDENT ACCOUNTS.
+    // This no longer depends on whether a student has sent a message.
+
     async function buildRecipientOptions() {
       const previousValue = recipientSelect.value;
 
       recipientSelect.replaceChildren();
 
-      const broadcast = makeElement("option", "", "All students (Broadcast)");
+      const broadcast = makeElement(
+        "option",
+        "",
+        "All students (Broadcast)"
+      );
+
       broadcast.value = "ALL";
       recipientSelect.appendChild(broadcast);
 
       try {
-        const snapshot = await getDocs(collection(db, "messages"));
-        const students = new Map();
+        const snapshot = await getDocs(collection(db, "users"));
 
-        snapshot.forEach((document) => {
-          const data = document.data();
+        const students = [];
 
+        snapshot.forEach((studentDoc) => {
+          const data = studentDoc.data();
+
+          const email = (data.email || "").toLowerCase();
+
+          // Exclude administrator accounts.
           if (
-            data.senderRole === "admin" ||
-            !data.studentUid
-          ) return;
+            data.role === "admin" ||
+            email === "muhumuzatrevormbabazi@gmail.com"
+          ) {
+            return;
+          }
 
-          students.set(data.studentUid, {
-            name: data.studentName || data.studentEmail || "Student",
-            email: data.studentEmail || ""
+          // The document ID is the Auth UID in the ChemVibe
+          // profile structure. Use data.uid if it is available.
+          const uid = data.uid || studentDoc.id;
+
+          if (!uid) return;
+
+          students.push({
+            uid,
+            name: data.name || data.displayName || "Student",
+            email: data.email || ""
           });
         });
 
-        [...students.entries()]
-          .sort((a, b) => a[1].name.localeCompare(b[1].name))
-          .forEach(([uid, student]) => {
-            const label = student.email
-              ? `${student.name} (${student.email})`
-              : student.name;
+        students.sort((a, b) =>
+          a.name.localeCompare(b.name)
+        );
 
-            const option = makeElement("option", "", label);
-            option.value = uid;
-            recipientSelect.appendChild(option);
-          });
+        students.forEach((student) => {
+          const label = student.email
+            ? `${student.name} (${student.email})`
+            : student.name;
 
-        if ([...recipientSelect.options].some(
-          option => option.value === previousValue
-        )) {
+          const option = makeElement("option", "", label);
+
+          // IMPORTANT: option value must be the student's Auth UID.
+          option.value = student.uid;
+
+          recipientSelect.appendChild(option);
+        });
+
+        if (
+          [...recipientSelect.options].some(
+            option => option.value === previousValue
+          )
+        ) {
           recipientSelect.value = previousValue;
         }
+
+        if (students.length === 0) {
+          inboxStatus.textContent =
+            "No registered student profiles were found in the users collection.";
+        }
+
       } catch (error) {
         console.error("Could not load student recipients:", error);
+
+        inboxStatus.textContent =
+          "Could not load student accounts. Check Firestore permissions.";
+
       }
     }
+
+    // DISPLAY STUDENT INBOX
 
     function renderMessages(snapshot) {
       inbox.replaceChildren();
 
       const studentMessages = [];
 
-      snapshot.forEach((document) => {
-        const data = document.data();
+      snapshot.forEach((messageDoc) => {
+        const data = messageDoc.data();
 
-        if (data.senderRole !== "admin") {
+        if (
+          data.senderRole !== "admin" &&
+          data.studentUid
+        ) {
           studentMessages.push({
-            id: document.id,
+            id: messageDoc.id,
             ...data
           });
         }
@@ -417,7 +480,11 @@
 
       if (!studentMessages.length) {
         inbox.appendChild(
-          makeElement("div", "empty-messages", "There are no student messages yet.")
+          makeElement(
+            "div",
+            "empty-messages",
+            "There are no student messages yet."
+          )
         );
 
         inboxStatus.textContent = "Your inbox is up to date.";
@@ -431,10 +498,15 @@
         const card = makeElement("article", "message-card");
 
         card.appendChild(
-          makeElement("h3", "", message.subject || "No subject")
+          makeElement(
+            "h3",
+            "",
+            message.subject || "No subject"
+          )
         );
 
-        const sender = message.studentName ||
+        const sender =
+          message.studentName ||
           message.studentEmail ||
           "Student";
 
@@ -455,8 +527,14 @@
         );
 
         card.appendChild(
-          makeElement("div", "message-body", message.message || "")
+          makeElement(
+            "div",
+            "message-body",
+            message.message || ""
+          )
         );
+
+        // SHOW PREVIOUSLY SAVED REPLY
 
         if (message.reply) {
           const reply = makeElement("div", "message-reply");
@@ -482,25 +560,31 @@
           card.appendChild(reply);
         }
 
+        // REPLY FORM
+
         const replyForm = makeElement("form", "reply-form");
         const replyInput = makeElement("textarea");
 
         replyInput.placeholder = "Write your reply...";
         replyInput.required = true;
         replyInput.maxLength = 5000;
-        replyInput.value = message.reply || "";
+        replyInput.value = "";
 
         const replyButton = makeElement(
           "button",
           "message-btn",
-          message.reply ? "Update reply" : "Send reply"
+          "Send reply"
         );
 
         replyButton.type = "submit";
 
         const replyStatus = makeElement("p", "message-status");
 
-        replyForm.append(replyInput, replyButton, replyStatus);
+        replyForm.append(
+          replyInput,
+          replyButton,
+          replyStatus
+        );
 
         replyForm.addEventListener("submit", async (event) => {
           event.preventDefault();
@@ -509,20 +593,62 @@
 
           if (!replyText) return;
 
+          const studentUid = message.studentUid;
+
+          if (!studentUid) {
+            replyStatus.textContent =
+              "This message has no student UID. Cannot send a private reply.";
+            return;
+          }
+
           replyButton.disabled = true;
           replyStatus.textContent = "Sending reply...";
 
           try {
-            await updateDoc(doc(db, "messages", message.id), {
-              reply: replyText,
-              repliedAt: serverTimestamp()
+            // Save the reply on the original student message.
+            await updateDoc(
+              doc(db, "messages", message.id),
+              {
+                reply: replyText,
+                repliedAt: serverTimestamp()
+              }
+            );
+
+            // ALSO CREATE A NEW ADMIN MESSAGE.
+            // This makes the reply appear in the student's
+            // current chat interface as a normal message.
+
+            await addDoc(collection(db, "messages"), {
+              chatVersion: 2,
+              senderRole: "admin",
+              senderUid: currentAdmin.uid,
+              senderEmail: currentAdmin.email || "",
+
+              studentUid: studentUid,
+              recipientUid: studentUid,
+              recipientLabel: sender,
+
+              subject: `Re: ${message.subject || "Your message"}`,
+              message: replyText,
+
+              reply: "",
+              createdAt: serverTimestamp(),
+
+              readByStudent: false,
+              readByAdmin: true
             });
 
-            replyStatus.textContent = "Reply saved successfully.";
+            replyInput.value = "";
+
+            replyStatus.textContent =
+              "Reply sent successfully to the student.";
+
           } catch (error) {
             console.error("Reply failed:", error);
+
             replyStatus.textContent =
-              error.message || "Could not save reply.";
+              error.message || "Could not send the reply.";
+
           } finally {
             replyButton.disabled = false;
           }
@@ -530,7 +656,10 @@
 
         card.appendChild(replyForm);
 
+        // DELETE MESSAGE
+
         const actions = makeElement("div", "message-actions");
+
         const deleteButton = makeElement(
           "button",
           "delete-message-btn",
@@ -550,9 +679,14 @@
 
           try {
             await deleteDoc(doc(db, "messages", message.id));
+
           } catch (error) {
             console.error("Delete failed:", error);
-            window.alert(error.message || "Could not delete message.");
+
+            window.alert(
+              error.message || "Could not delete message."
+            );
+
             deleteButton.disabled = false;
           }
         });
@@ -562,6 +696,8 @@
         inbox.appendChild(card);
       });
     }
+
+    // REAL-TIME ADMIN INBOX
 
     function startMessagesListener() {
       if (stopMessagesListener) {
@@ -578,85 +714,124 @@
 
       stopMessagesListener = onSnapshot(
         messagesQuery,
+
         (snapshot) => {
           renderMessages(snapshot);
-          buildRecipientOptions();
         },
+
         (error) => {
           console.error("Inbox listener failed:", error);
+
           inboxStatus.textContent =
             error.message || "Could not load student messages.";
         }
       );
     }
 
-    byId("admin-send-form").addEventListener("submit", async (event) => {
-      event.preventDefault();
+    // SEND BROADCAST OR PRIVATE MESSAGE
 
-      const recipientUid = recipientSelect.value;
-      const subject = byId("admin-msg-subject").value.trim();
-      const message = byId("admin-msg-body").value.trim();
-      const sendButton = event.currentTarget.querySelector(
-        'button[type="submit"]'
-      );
-      const sendStatus = byId("admin-send-status");
+    byId("admin-send-form").addEventListener(
+      "submit",
+      async (event) => {
+        event.preventDefault();
 
-      if (!subject || !message || !currentAdmin) return;
+        const recipientUid = recipientSelect.value;
+        const subject = byId("admin-msg-subject").value.trim();
+        const message = byId("admin-msg-body").value.trim();
 
-      sendButton.disabled = true;
-      sendStatus.textContent = "Sending message...";
+        const sendButton = event.currentTarget.querySelector(
+          'button[type="submit"]'
+        );
 
-      try {
-        const isBroadcast = recipientUid === "ALL";
+        const sendStatus = byId("admin-send-status");
 
-        let recipientLabel = "All students";
+        if (!subject || !message || !currentAdmin) return;
 
-        if (!isBroadcast) {
-          const selectedOption = recipientSelect.selectedOptions[0];
-          recipientLabel = selectedOption
-            ? selectedOption.textContent
-            : "Student";
+        if (!recipientUid) {
+          sendStatus.textContent = "Please select a recipient.";
+          return;
         }
 
-        await addDoc(collection(db, "messages"), {
-          senderRole: "admin",
-          senderUid: currentAdmin.uid,
-          senderEmail: currentAdmin.email || "",
-          recipientUid,
-          recipientLabel,
-          studentUid: isBroadcast ? "" : recipientUid,
-          subject,
-          message,
-          reply: "",
-          createdAt: serverTimestamp()
-        });
+        sendButton.disabled = true;
+        sendStatus.textContent = "Sending message...";
 
-        byId("admin-msg-subject").value = "";
-        byId("admin-msg-body").value = "";
+        try {
+          const isBroadcast = recipientUid === "ALL";
 
-        sendStatus.textContent = "Message sent successfully.";
-      } catch (error) {
-        console.error("Message sending failed:", error);
-        sendStatus.textContent =
-          error.message || "Could not send the message.";
-      } finally {
-        sendButton.disabled = false;
+          let recipientLabel = "All students";
+
+          if (!isBroadcast) {
+            const selectedOption =
+              recipientSelect.selectedOptions[0];
+
+            recipientLabel = selectedOption
+              ? selectedOption.textContent
+              : "Student";
+          }
+
+          await addDoc(collection(db, "messages"), {
+            chatVersion: 2,
+
+            senderRole: "admin",
+            senderUid: currentAdmin.uid,
+            senderEmail: currentAdmin.email || "",
+
+            recipientUid: recipientUid,
+            recipientLabel: recipientLabel,
+
+            // For private messages this is the actual student UID.
+            // Broadcasts use an empty studentUid.
+            studentUid: isBroadcast ? "" : recipientUid,
+
+            subject: subject,
+            message: message,
+            reply: "",
+
+            createdAt: serverTimestamp(),
+
+            readByStudent: false,
+            readByAdmin: true
+          });
+
+          byId("admin-msg-subject").value = "";
+          byId("admin-msg-body").value = "";
+
+          sendStatus.textContent = isBroadcast
+            ? "Announcement sent successfully to all students."
+            : `Private message sent successfully to ${recipientLabel}.`;
+
+        } catch (error) {
+          console.error("Message sending failed:", error);
+
+          sendStatus.textContent =
+            error.message || "Could not send the message.";
+
+        } finally {
+          sendButton.disabled = false;
+        }
       }
-    });
+    );
 
-    if (!configured) {
+    // ADMIN AUTHENTICATION
+
+    if (!configured || !db) {
       denied.hidden = false;
+      controls.hidden = true;
+
     } else {
       observeAuth((user) => {
         if (user && isAdmin(user)) {
           currentAdmin = user;
+
           denied.hidden = true;
           controls.hidden = false;
 
           buildRecipientOptions();
           startMessagesListener();
+
         } else {
           currentAdmin = null;
+
           controls.hidden = true;
           denied.hidden = false;
 
@@ -671,5 +846,6 @@
 
   <script type="module" src="app.js"></script>
   <script type="module" src="auth-guard.js"></script>
+
 </body>
 </html>
