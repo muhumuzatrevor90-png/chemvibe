@@ -1436,3 +1436,334 @@ tr:hover td {
     transition-duration: .01ms !important;
   }
 }
+
+/* =========================================
+   CHEMVIBE — CONTENT POSITIONING REPAIR
+   Fixes admin layout and improves other pages
+   ========================================= */
+
+/* 1. Keep the entire page properly centered */
+html {
+  box-sizing: border-box;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+body {
+  width: 100%;
+  min-width: 320px;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+main.container,
+.container {
+  width: min(1180px, calc(100% - 48px));
+  max-width: 1180px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* 2. Prevent sections from sitting beside each other
+      when they should be stacked vertically */
+main.container > section,
+main.container > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.section {
+  width: 100%;
+  min-width: 0;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* 3. ADMIN DASHBOARD — main repair */
+#admin-controls {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  padding: 0;
+  float: none !important;
+  position: relative;
+}
+
+/* Make each dashboard heading occupy its own row */
+#admin-controls > .section-heading {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 38px 0 20px !important;
+  padding: 0 !important;
+  float: none !important;
+  clear: both;
+  position: relative;
+}
+
+#admin-controls > .section-heading > div {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  margin: 0;
+}
+
+#admin-controls > .section-heading h2 {
+  margin: 8px 0 10px;
+  color: #101a2c;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.25;
+}
+
+#admin-controls > .section-heading p {
+  max-width: 680px;
+  margin: 0;
+  color: #68758b;
+  line-height: 1.7;
+}
+
+/* 4. Student statistics: full available width */
+#admin-controls > .admin-stats {
+  display: grid !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 20px;
+  margin: 20px 0 38px !important;
+  float: none !important;
+  clear: both;
+}
+
+#admin-controls .admin-stat-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 175px;
+  padding: 28px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #101a2c, #193c55);
+  color: #fff;
+}
+
+/* 5. Admin tools: cards now use the full content width */
+#admin-controls > .admin-overview {
+  display: grid !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 22px;
+  margin: 22px 0 35px !important;
+  padding: 0;
+  float: none !important;
+  clear: both;
+  position: relative;
+}
+
+#admin-controls .admin-option {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 260px;
+  padding: 26px;
+  margin: 0;
+  border: 1px solid #e3e8f0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 25px rgba(16, 26, 44, .07);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+#admin-controls .admin-option:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px rgba(16, 26, 44, .11);
+}
+
+#admin-controls .admin-option h2 {
+  margin: 8px 0 12px;
+  color: #101a2c;
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+#admin-controls .admin-option p {
+  flex: 1;
+  margin: 0 0 18px;
+  color: #68758b;
+  font-size: .96rem;
+  line-height: 1.7;
+}
+
+#admin-controls .admin-option .tag {
+  align-self: flex-start;
+  margin-bottom: 12px;
+}
+
+#admin-controls .admin-option .button {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* 6. Administrator information panel */
+#admin-controls .admin-access-note {
+  display: block;
+  width: 100%;
+  margin: 35px 0;
+  padding: 26px;
+  border: 1px solid #d4edf4;
+  border-radius: 16px;
+  background: #eef8fb;
+}
+
+#admin-controls .admin-access-note h3 {
+  color: #101a2c;
+  margin: 10px 0;
+}
+
+#admin-controls .admin-access-note p {
+  color: #526176;
+  line-height: 1.7;
+}
+
+/* 7. Keep the welcome section aligned with the dashboard */
+.admin-welcome,
+.page-hero {
+  width: 100%;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.admin-welcome {
+  margin-bottom: 35px !important;
+}
+
+.admin-welcome p {
+  max-width: 720px;
+  line-height: 1.75;
+}
+
+/* 8. General section headings across ChemVibe */
+.section-heading {
+  width: 100%;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.section-heading > div {
+  min-width: 0;
+}
+
+/* 9. General card layouts across the website */
+.card-grid,
+.dashboard-grid {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.card,
+.feature-card,
+.panel,
+.empty-state {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* 10. Forms should use the available space neatly */
+form {
+  width: 100%;
+  max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
+
+.field,
+input,
+select,
+textarea {
+  min-width: 0;
+}
+
+/* 11. Tablet layout */
+@media (max-width: 950px) {
+  main.container,
+  .container {
+    width: min(100% - 36px, 760px);
+  }
+
+  #admin-controls > .admin-overview,
+  .card-grid,
+  .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  #admin-controls .admin-option {
+    min-height: 240px;
+  }
+}
+
+/* 12. Mobile layout */
+@media (max-width: 620px) {
+  main.container,
+  .container {
+    width: calc(100% - 30px);
+  }
+
+  #admin-controls > .section-heading {
+    margin-top: 28px !important;
+  }
+
+  #admin-controls > .admin-overview,
+  #admin-controls > .admin-stats,
+  .card-grid,
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px;
+  }
+
+  #admin-controls .admin-option {
+    min-height: auto;
+    padding: 22px;
+  }
+
+  #admin-controls .admin-stat-card {
+    padding: 23px;
+  }
+
+  #admin-controls .admin-access-note {
+    padding: 20px;
+  }
+
+  .page-hero {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* 13. Avoid unwanted animation for reduced-motion users */
+@media (prefers-reduced-motion: reduce) {
+  #admin-controls .admin-option {
+    transition: none;
+  }
+
+  #admin-controls .admin-option:hover {
+    transform: none;
+  }
+}
