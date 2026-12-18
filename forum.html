@@ -302,6 +302,99 @@
         max-width: 100%;
       }
     }
+    
+/* FIX: REPLY SECTION SPACING AND ALIGNMENT */
+
+.forum-replies-area {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 22px;
+  padding: 22px;
+  border-top: 1px solid #e2eaf0;
+  background: #f8fbfd;
+  border-radius: 12px;
+}
+
+.forum-reply-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin-bottom: 10px;
+}
+
+.forum-reply-author,
+.forum-reply-date {
+  display: inline-block;
+}
+
+.forum-reply-date {
+  margin-left: auto;
+}
+
+.forum-reply-form {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  margin-top: 20px;
+}
+
+.forum-reply-label {
+  display: block;
+  width: 100%;
+  font-weight: 700;
+  color: #172b4d;
+}
+
+.forum-reply-form textarea {
+  display: block;
+  width: 100% !important;
+  min-width: 0;
+  min-height: 115px;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid #d5e0e9;
+  border-radius: 10px;
+  background: #fff;
+  color: #263b59;
+  font: inherit;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.forum-reply-form textarea:focus {
+  outline: none;
+  border-color: #35c4e8;
+  box-shadow: 0 0 0 3px rgba(53, 196, 232, .13);
+}
+
+.forum-reply-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-width: 125px;
+  margin-top: 2px;
+}
+
+@media (max-width: 600px) {
+  .forum-replies-area {
+    padding: 15px;
+  }
+
+  .forum-reply-date {
+    margin-left: 0;
+  }
+
+  .forum-reply-form button {
+    width: 100%;
+  }
+}
+
   </style>
 </head>
 
