@@ -1581,3 +1581,47 @@ button.password-toggle:focus-visible {
   outline: 3px solid rgba(53, 196, 232, .35);
   outline-offset: 3px;
 }
+
+/* =========================================
+   CHEMVIBE — PASSWORD SHOW/HIDE BUTTONS
+   Consistent styling across all pages
+========================================= */
+
+button.password-toggle {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 76px;
+  min-height: 36px;
+  padding: 8px 17px;
+  margin: 5px 0 16px;
+
+  background: #35c4e8 !important;
+  color: #101a2c !important;
+  border: 1px solid #35c4e8 !important;
+  border-radius: 22px;
+
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button.password-toggle:hover {
+  background: #55d6bc !important;
+  border-color: #55d6bc !important;
+  color: #101a2c !important;
+  transform: translateY(-1px);
+}
+
+button.password-toggle:active {
+  transform: scale(0.97);
+}
+
+button.password-toggle:focus-visible {
+  outline: 3px solid rgba(53, 196, 232, 0.35);
+  outline-offset: 3px;
+}
