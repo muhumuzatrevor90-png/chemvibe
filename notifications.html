@@ -1,11 +1,14 @@
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#101a2c">
+  <meta name="theme-color" content="#101a2c">
   <meta name="description" content="View ChemVibe announcements and student updates.">
+
   <title>Notifications — ChemVibe</title>
 
   <link rel="icon" type="image/png" href="chemvibe-logo.png">
@@ -25,7 +28,6 @@
       object-fit: contain;
     }
 
-    /* CHEMVIBE ANNOUNCEMENT MARQUEE */
     .chemvibe-marquee {
       display: flex;
       align-items: center;
@@ -33,7 +35,7 @@
       height: 46px;
       overflow: hidden;
       background: #102b46;
-      color: #ffffff;
+      color: #fff;
       border-bottom: 2px solid #1b9aaa;
     }
 
@@ -44,7 +46,7 @@
       align-items: center;
       padding: 0 16px;
       background: #1b9aaa;
-      color: #ffffff;
+      color: #fff;
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 1px;
@@ -77,8 +79,27 @@
     }
 
     @keyframes chemvibe-scroll {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    .notifications-section {
+      padding-top: 25px;
+      padding-bottom: 50px;
+    }
+
+    #notifications-list {
+      width: 100%;
+      min-width: 0;
+    }
+
+    #notifications-list .notification-card {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     @media (max-width: 600px) {
@@ -87,19 +108,33 @@
         height: 54px;
       }
 
-      .chemvibe-marquee { height: 42px; }
-      .marquee-label { padding: 0 10px; font-size: 9px; }
-      .marquee-content span { padding: 0 18px; font-size: 12px; }
+      .chemvibe-marquee {
+        height: 42px;
+      }
+
+      .marquee-label {
+        padding: 0 10px;
+        font-size: 9px;
+      }
+
+      .marquee-content span {
+        padding: 0 18px;
+        font-size: 12px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .marquee-content { animation: none; }
+      .marquee-content {
+        animation: none;
+      }
     }
   </style>
 </head>
 
 <body>
+
   <header class="site-header">
+
     <a class="brand" href="index.html" aria-label="ChemVibe Home">
       <img
         class="brand-logo"
@@ -108,7 +143,14 @@
       >
     </a>
 
-    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    <button
+      class="menu-toggle"
+      id="menu-toggle"
+      aria-label="Toggle menu"
+      aria-expanded="false"
+    >
+      ☰
+    </button>
 
     <nav class="nav" id="main-nav">
       <a href="index.html">Library</a>
@@ -124,48 +166,69 @@
       <a href="admin.html">Admin</a>
       <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
     </nav>
+
   </header>
 
-  <!-- CHEMVIBE ANNOUNCEMENT MARQUEE -->
   <div class="chemvibe-marquee" role="region" aria-label="ChemVibe announcements">
+
     <span class="marquee-label">CHEMVIBE NEWS</span>
+
     <div class="marquee-track">
       <div class="marquee-content">
+
         <span>🧪 Welcome to ChemVibe — Learn Chemistry. Build Confidence.</span>
         <span>📚 Explore study resources and chemistry notes.</span>
         <span>⚡ Practise quizzes and improve your chemistry skills.</span>
         <span>💬 Connect and share knowledge in the Discussion Forum.</span>
         <span>🎓 Stay focused. Keep learning. Keep growing!</span>
+
         <span aria-hidden="true">🧪 Welcome to ChemVibe — Learn Chemistry. Build Confidence.</span>
         <span aria-hidden="true">📚 Explore study resources and chemistry notes.</span>
         <span aria-hidden="true">⚡ Practise quizzes and improve your chemistry skills.</span>
         <span aria-hidden="true">💬 Connect and share knowledge in the Discussion Forum.</span>
         <span aria-hidden="true">🎓 Stay focused. Keep learning. Keep growing!</span>
+
       </div>
     </div>
+
   </div>
 
   <main class="container">
+
     <section class="page-hero compact">
       <span class="eyebrow">UPDATES</span>
+
       <h1>Notifications</h1>
+
       <p>
-        Stay up to date with announcements, study resources, class reminders,
-        and other updates published by the ChemVibe administrator.
+        Stay up to date with announcements, study resources,
+        class reminders, and other updates published by the
+        ChemVibe administrator.
       </p>
     </section>
 
-    <section class="section">
-      <div class="empty-state" id="notifications-list">
-        You’re all caught up. New updates will appear here when notifications are connected.
+    <section class="section notifications-section">
+
+      <div
+        class="empty-state"
+        id="notifications-list"
+        aria-live="polite"
+        aria-busy="true"
+      >
+        Loading notifications...
       </div>
+
     </section>
+
   </main>
 
   <footer class="footer">
+
     <div class="footer-content">
+
       <div class="footer-links">
         <h3>Quick Links</h3>
+
         <nav>
           <a href="index.html#library">Library</a>
           <a href="blog.html">Blog</a>
@@ -180,20 +243,27 @@
       </div>
 
       <div class="footer-credits">
+
         <p>
           <strong>Website Creator &amp; Founder:</strong><br>
           Muhumuza Trevor Mbabazi
         </p>
+
         <p>
           <strong>Content Creator:</strong><br>
           Dr. Ruth Mbabazi
         </p>
+
         <p>© 2026 ChemVibe. All rights reserved.</p>
+
       </div>
+
     </div>
+
   </footer>
 
   <script type="module" src="app.js"></script>
-   <script type="module" src="./auth-guard.js"></script>
+  <script type="module" src="./auth-guard.js"></script>
+
 </body>
 </html>
