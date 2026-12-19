@@ -565,32 +565,49 @@ async function initBlog() {
 /* =========================================
    NOTIFICATIONS
 ========================================= */
-
 async function initNotifications() {
   const listEl = byId("notifications-list");
-  if (!listEl || !configured || !db) return;
+  if (!listEl) return;
+
+  function showMessage(message) {
+    listEl.innerHTML = "";
+    listEl.className = "empty-state";
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
+    listEl.appendChild(paragraph);
+  }
+
+  if (!configured || !db) {
+    showMessage(
+      "Notifications are temporarily unavailable. Please try again later."
+    );
+    return;
+  }
+
+  showMessage("Loading notifications...");
 
   try {
-    const snap = await getDocs(
-      query(collection(db, "notifications"), orderBy("createdAt", "desc"))
+    const notificationsQuery = query(
+      collection(db, "notifications"),
+      orderBy("createdAt", "desc")
     );
+
+    const snapshot = await getDocs(notificationsQuery);
 
     listEl.innerHTML = "";
     listEl.className = "card-grid";
 
-    if (snap.empty) {
-      const empty = document.createElement("div");
-      empty.className = "empty-state";
-      empty.textContent = "No notifications have been published yet.";
-      listEl.appendChild(empty);
+    if (snapshot.empty) {
+      showMessage("No notifications have been published yet.");
       return;
     }
 
-    snap.forEach((docSnap) => {
+    snapshot.forEach((docSnap) => {
       const item = docSnap.data();
 
       const card = document.createElement("article");
-      card.className = "card";
+      card.className = "card notification-card";
 
       const tag = document.createElement("span");
       tag.className = "tag";
@@ -599,18 +616,24 @@ async function initNotifications() {
       const heading = document.createElement("h3");
       heading.textContent = item.title || "Update";
 
-      const description = document.createElement("p");
-      description.textContent = item.message || "";
+      const message = document.createElement("p");
+      message.textContent = item.message || "";
 
-      card.append(tag, heading, description);
+      card.appendChild(tag);
+      card.appendChild(heading);
+      card.appendChild(message);
+
       listEl.appendChild(card);
     });
-  } catch (err) {
-    console.warn("Could not load Firestore notifications:", err);
+
+  } catch (error) {
+    console.error("Notifications loading error:", error);
+
+    showMessage(
+      "Could not load notifications. Please refresh the page and try again."
+    );
   }
 }
-
-
 /* =========================================
    SIGN-IN AND SIGN-UP FORMS
 ========================================= */
