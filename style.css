@@ -1633,43 +1633,58 @@ button.password-toggle:focus-visible {
 #notifications-list {
   width: 100%;
   min-width: 0;
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(100%, 320px), 380px)
-  );
-  align-items: start;
-  gap: 22px;
+  margin-top: 20px;
 }
 
 #notifications-list > * {
   min-width: 0;
   max-width: 100%;
   overflow-wrap: anywhere;
-  word-wrap: break-word;
 }
 
+#notifications-list .notification-card,
 #notifications-list .card,
-#notifications-list .notice,
 #notifications-list article {
   width: 100%;
   min-width: 0;
   max-width: 100%;
+  padding: 25px;
+  border-radius: 16px;
   overflow-wrap: anywhere;
   word-break: normal;
 }
 
-#notifications-list .card p,
-#notifications-list .notice p,
-#notifications-list article p {
+#notifications-list .notification-card h3,
+#notifications-list .notification-card p {
   max-width: 100%;
-  overflow-wrap: anywhere;
   white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#notifications-list .notification-card h3 {
+  margin: 12px 0;
+  color: var(--navy);
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+#notifications-list .notification-card p {
+  color: #526176;
+  font-size: 15px;
   line-height: 1.7;
 }
 
+#notifications-list .notification-card .tag {
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
 @media (max-width: 600px) {
-  #notifications-list {
-    grid-template-columns: minmax(0, 1fr);
+  #notifications-list .notification-card {
+    padding: 18px;
+  }
+
+  #notifications-list .notification-card h3 {
+    font-size: 18px;
   }
 }
