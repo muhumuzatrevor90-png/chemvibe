@@ -1,4 +1,3 @@
-
 import {
   collection,
   addDoc,
@@ -246,9 +245,157 @@ function initStudentTracking() {
 
 /* =========================================
    LIBRARY
-   LOAD ONLY REAL FIRESTORE RESOURCES
+   FREE AND PREMIUM RESOURCE DISPLAY
 ========================================= */
 
+async function loadFirestoreResources(listEl) {
+  if (!listEl) return false;
+
+  listEl.innerHTML = "";
+
+  const count = byId("resource-count");
+  const empty = byId("resource-empty");
+
+  if (count) count.textContent = "Loading resources...";
+
+  if (empty) {
+    empty.hidden = true;
+    empty.textContent = "No resources have been published yet.";
+  }
+
+  if (!configured || !db) {
+    if (count) count.textContent = "0 resources";
+
+    if (empty) {
+      empty.textContent = "The resource library is temporarily unavailable.";
+      empty.hidden = false;
+    }
+
+    return false;
+  }
+
+  try {
+    const resourcesQuery = query(
+      collection(db, "resources"),
+      orderBy("createdAt", "desc")
+    );
+
+    const snapshot = await getDocs(resourcesQuery);
+
+    if (snapshot.empty) {
+      if (count) count.textContent = "0 resources";
+
+      if (empty) {
+        empty.textContent = "No resources have been published yet.";
+        empty.hidden = false;
+      }
+
+      return true;
+    }
+
+    snapshot.forEach((resourceDoc) => {
+      const item = resourceDoc.data();
+
+      const accessLevel =
+        item.accessLevel === "premium" ? "premium" : "free";
+
+      const isPremium = accessLevel === "premium";
+
+      const card = document.createElement("article");
+      card.className = "card resource-card";
+      card.dataset.type = item.type || "Resource";
+      card.dataset.accessLevel = accessLevel;
+
+      card.dataset.search = [
+        item.title || "",
+        item.type || "Resource",
+        item.price || "",
+        accessLevel
+      ].join(" ").toLowerCase();
+
+      const meta = document.createElement("div");
+      meta.className = "card-meta";
+
+      const typeTag = document.createElement("span");
+      typeTag.className = "tag";
+      typeTag.textContent = (item.type || "RESOURCE").toUpperCase();
+
+      const accessTag = document.createElement("span");
+      accessTag.className = "tag";
+      accessTag.textContent = isPremium ? "🔒 PREMIUM" : "✓ FREE";
+
+      const price = document.createElement("span");
+      price.className = "price";
+      price.textContent = isPremium
+        ? (item.price || "Premium access")
+        : (item.price || "Free");
+
+      meta.append(typeTag, accessTag, price);
+
+      const heading = document.createElement("h3");
+      heading.textContent = item.title || "Untitled resource";
+
+      const description = document.createElement("p");
+      description.textContent =
+        item.description || "Study resource published by ChemVibe.";
+
+      const action = document.createElement("a");
+      action.className = "button secondary";
+      action.style.marginTop = "auto";
+
+      if (isPremium) {
+        action.href = "subscription.html";
+        action.textContent = "Subscribe to unlock";
+        action.setAttribute(
+          "aria-label",
+          `Subscribe to access ${item.title || "this premium resource"}`
+        );
+
+        const notice = document.createElement("p");
+        notice.className = "muted";
+        notice.textContent =
+          "This material is reserved for ChemVibe Premium subscribers.";
+
+        card.append(meta, heading, description, notice, action);
+      } else {
+        action.textContent = "View resource";
+
+        if (item.link) {
+          action.href = item.link;
+          action.target = "_blank";
+          action.rel = "noopener noreferrer";
+        } else {
+          action.href = "#library";
+          action.addEventListener("click", (event) => {
+            event.preventDefault();
+            alert("This resource does not have a download link yet.");
+          });
+        }
+
+        card.append(meta, heading, description, action);
+      }
+
+      listEl.appendChild(card);
+    });
+
+    if (count) {
+      count.textContent = `${snapshot.size} resource${snapshot.size === 1 ? "" : "s"}`;
+    }
+
+    return true;
+  } catch (error) {
+    console.error("Could not load Firestore resources:", error);
+
+    if (count) count.textContent = "Resources unavailable";
+
+    if (empty) {
+      empty.textContent = "Could not load resources. Please refresh the page.";
+      empty.hidden = false;
+    }
+
+    return false;
+  }
+}
 /* =========================================
    INITIALISE LIBRARY
    SEARCH AND RESOURCE TYPE FILTERS
@@ -261,10 +408,8 @@ async function initLibrary() {
   const count = byId("resource-count");
   const empty = byId("resource-empty");
 
-  // This function only runs on pages containing the library.
   if (!listEl) return;
 
-  // Load resources from Firestore.
   await loadFirestoreResources(listEl);
 
   let activeType = "all";
@@ -288,7 +433,6 @@ async function initLibrary() {
         cardType === activeType.toLowerCase();
 
       const matchesSearch = searchText.includes(searchTerm);
-
       const visible = matchesType && matchesSearch;
 
       card.hidden = !visible;
@@ -311,10 +455,8 @@ async function initLibrary() {
     }
   }
 
-  // Search resources as the student types.
   searchInput?.addEventListener("input", filterResources);
 
-  // Handle resource category filters.
   if (filterContainer) {
     const filterButtons = filterContainer.querySelectorAll("[data-type]");
 
@@ -324,10 +466,7 @@ async function initLibrary() {
 
         filterButtons.forEach((item) => {
           item.classList.toggle("active", item === button);
-          item.setAttribute(
-            "aria-pressed",
-            String(item === button)
-          );
+          item.setAttribute("aria-pressed", String(item === button));
         });
 
         filterResources();
@@ -335,9 +474,9 @@ async function initLibrary() {
     });
   }
 
-  // Apply the default filter.
   filterResources();
 }
+
 
 /* =========================================
    LIVE CLASSES
@@ -477,6 +616,7 @@ async function initBlog() {
 /* =========================================
    NOTIFICATIONS
 ========================================= */
+
 async function initNotifications() {
   const listEl = byId("notifications-list");
   if (!listEl) return;
@@ -511,39 +651,32 @@ async function initNotifications() {
     listEl.className = "card-grid";
 
     if (snapshot.empty) {
-      showMessage("No notifications have been published yet.");
+      showMessage("There are no notifications at the moment.");
       return;
     }
 
-    snapshot.forEach((docSnap) => {
-      const item = docSnap.data();
+    snapshot.forEach((notificationDoc) => {
+      const item = notificationDoc.data();
 
       const card = document.createElement("article");
-      card.className = "card notification-card";
+      card.className = "card";
 
       const tag = document.createElement("span");
       tag.className = "tag";
-      tag.textContent = (item.tag || "UPDATE").toUpperCase();
+      tag.textContent = item.tag || "ANNOUNCEMENT";
 
       const heading = document.createElement("h3");
-      heading.textContent = item.title || "Update";
+      heading.textContent = item.title || "ChemVibe announcement";
 
       const message = document.createElement("p");
       message.textContent = item.message || "";
 
-      card.appendChild(tag);
-      card.appendChild(heading);
-      card.appendChild(message);
-
+      card.append(tag, heading, message);
       listEl.appendChild(card);
     });
-
   } catch (error) {
-    console.error("Notifications loading error:", error);
-
-    showMessage(
-      "Could not load notifications. Please refresh the page and try again."
-    );
+    console.error("Could not load notifications:", error);
+    showMessage("Could not load notifications. Please refresh the page.");
   }
 }
 /* =========================================
@@ -588,7 +721,6 @@ function initAuthForms() {
       if (submit) submit.disabled = false;
     }
   });
-
 
   const signUpForm = byId("signup-form");
 
@@ -639,7 +771,6 @@ function initAuthForms() {
 
 /* =========================================
    STUDENT MESSAGES
-   REAL-TIME CHAT WITH READ RECEIPTS
 ========================================= */
 
 function listenStudentMessages(uid) {
@@ -665,9 +796,7 @@ function listenStudentMessages(uid) {
       item.senderRole !== "admin" ||
       item.studentRead === true ||
       markingRead.has(item.id)
-    ) {
-      return;
-    }
+    ) return;
 
     markingRead.add(item.id);
 
@@ -678,9 +807,7 @@ function listenStudentMessages(uid) {
       .catch((error) => {
         console.warn("Could not update message read receipt:", error);
       })
-      .finally(() => {
-        markingRead.delete(item.id);
-      });
+      .finally(() => markingRead.delete(item.id));
   }
 
   function renderMessages() {
@@ -701,7 +828,8 @@ function listenStudentMessages(uid) {
     if (queryErrors.size > 0) {
       const notice = document.createElement("p");
       notice.className = "muted";
-      notice.textContent = "Some messages could not be loaded. Check your connection.";
+      notice.textContent =
+        "Some messages could not be loaded. Check your connection.";
       listEl.appendChild(notice);
     }
 
@@ -744,7 +872,8 @@ function listenStudentMessages(uid) {
         if (!isAdminMessage) {
           const receipt = document.createElement("small");
           receipt.className = "chat-message-receipt";
-          receipt.textContent = item.readByAdmin ? "✓✓ Read by admin" : "✓ Sent";
+          receipt.textContent =
+            item.readByAdmin ? "✓✓ Read by admin" : "✓ Sent";
           footer.appendChild(receipt);
         }
 
@@ -825,7 +954,9 @@ function listenStudentMessages(uid) {
 
   return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
 }
-
+/* =========================================
+   STUDENT MESSAGING
+========================================= */
 
 function initStudentMessaging() {
   const form = byId("student-message-form");
@@ -868,7 +999,8 @@ function initStudentMessaging() {
     event.preventDefault();
 
     if (!configured || !db || !currentUser) {
-      if (statusEl) statusEl.textContent = "Please sign in before sending a message.";
+      if (statusEl) statusEl.textContent =
+        "Please sign in before sending a message.";
       return;
     }
 
@@ -880,7 +1012,8 @@ function initStudentMessaging() {
     const message = messageEl.value.trim();
 
     if (!subject || !message) {
-      if (statusEl) statusEl.textContent = "Please enter both a subject and a message.";
+      if (statusEl) statusEl.textContent =
+        "Please enter both a subject and a message.";
       return;
     }
 
@@ -911,7 +1044,8 @@ function initStudentMessaging() {
       if (statusEl) statusEl.textContent = "Message sent.";
     } catch (error) {
       console.error("Could not send chat message:", error);
-      if (statusEl) statusEl.textContent = "Message could not be sent. Please try again.";
+      if (statusEl) statusEl.textContent =
+        "Message could not be sent. Please try again.";
     } finally {
       if (submitBtn) submitBtn.disabled = !currentUser;
     }
@@ -963,7 +1097,8 @@ function initProfile() {
     const passwordStatus = byId("change-password-status");
     const passwordSubmit = byId("change-password-submit");
 
-    if (!currentPasswordEl || !newPasswordEl || !confirmPasswordEl || !passwordStatus) {
+    if (!currentPasswordEl || !newPasswordEl ||
+        !confirmPasswordEl || !passwordStatus) {
       console.error("Change-password form is missing required elements.");
       return;
     }
@@ -973,7 +1108,8 @@ function initProfile() {
     const confirmPassword = confirmPasswordEl.value;
 
     if (newPassword.length < 6) {
-      passwordStatus.textContent = "Your new password must contain at least 6 characters.";
+      passwordStatus.textContent =
+        "Your new password must contain at least 6 characters.";
       return;
     }
 
@@ -994,7 +1130,8 @@ function initProfile() {
     try {
       await changeCurrentPassword(currentPassword, newPassword);
       changePasswordForm.reset();
-      passwordStatus.textContent = "Your password has been changed successfully.";
+      passwordStatus.textContent =
+        "Your password has been changed successfully.";
     } catch (error) {
       console.error("Password change failed:", error);
 
@@ -1010,7 +1147,8 @@ function initProfile() {
         passwordStatus.textContent =
           "For security, sign out and sign in again before changing your password.";
       } else {
-        passwordStatus.textContent = "Could not change your password. Please try again.";
+        passwordStatus.textContent =
+          "Could not change your password. Please try again.";
       }
     } finally {
       if (passwordSubmit) passwordSubmit.disabled = false;
@@ -1065,9 +1203,6 @@ function initDashboard() {
     container.appendChild(empty);
   }
 
-
-  /* QUIZ PERFORMANCE CHART */
-
   function renderQuizChart(attempts) {
     if (!quizChart) return;
 
@@ -1077,7 +1212,8 @@ function initDashboard() {
     if (recentAttempts.length === 0) {
       const message = document.createElement("p");
       message.className = "muted";
-      message.textContent = "Complete a quiz to see your performance trend here.";
+      message.textContent =
+        "Complete a quiz to see your performance trend here.";
       quizChart.appendChild(message);
       return;
     }
@@ -1113,9 +1249,6 @@ function initDashboard() {
     });
   }
 
-
-  /* LOAD DASHBOARD RESOURCES */
-
   async function loadDashboardResources() {
     if (!configured || !db) {
       if (resourceCount) resourceCount.textContent = "Unavailable";
@@ -1135,17 +1268,20 @@ function initDashboard() {
         return;
       }
 
-      resourceList.innerHTML = "";
+      if (resourceList) resourceList.innerHTML = "";
 
       snapshot.docs.slice(0, 3).forEach((resourceDoc) => {
         const item = resourceDoc.data();
+        const isPremium = item.accessLevel === "premium";
 
         const card = document.createElement("article");
         card.className = "card dashboard-item";
 
         const tag = document.createElement("span");
         tag.className = "tag";
-        tag.textContent = (item.type || "RESOURCE").toUpperCase();
+        tag.textContent = isPremium
+          ? "🔒 PREMIUM"
+          : (item.type || "RESOURCE").toUpperCase();
 
         const heading = document.createElement("h3");
         heading.textContent = item.title || "Untitled resource";
@@ -1156,17 +1292,24 @@ function initDashboard() {
 
         card.append(tag, heading, description);
 
-        if (item.link) {
-          const link = document.createElement("a");
-          link.className = "button secondary";
+        const link = document.createElement("a");
+        link.className = "button secondary";
+
+        if (isPremium) {
+          link.href = "subscription.html";
+          link.textContent = "Subscribe to unlock";
+        } else if (item.link) {
           link.href = item.link;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
           link.textContent = "View resource";
-          card.appendChild(link);
+        } else {
+          link.href = "index.html";
+          link.textContent = "Open library";
         }
 
-        resourceList.appendChild(card);
+        card.appendChild(link);
+        resourceList?.appendChild(card);
       });
     } catch (error) {
       console.error("Dashboard resources failed to load:", error);
@@ -1174,9 +1317,6 @@ function initDashboard() {
       showEmpty(resourceList, "Could not load resources. Please try again.");
     }
   }
-
-
-  /* LOAD DASHBOARD LIVE CLASSES */
 
   async function loadDashboardClasses() {
     if (!configured || !db) {
@@ -1236,9 +1376,6 @@ function initDashboard() {
     }
   }
 
-
-  /* LOAD THE SIGNED-IN STUDENT'S QUIZ HISTORY */
-
   async function loadDashboardQuizHistory(uid) {
     if (quizTotal) quizTotal.textContent = "—";
     if (quizAverage) quizAverage.textContent = "—";
@@ -1290,7 +1427,10 @@ function initDashboard() {
         .filter((score) => Number.isFinite(score));
 
       const average = validScores.length
-        ? Math.round(validScores.reduce((total, score) => total + score, 0) / validScores.length)
+        ? Math.round(
+            validScores.reduce((total, score) => total + score, 0) /
+            validScores.length
+          )
         : 0;
 
       const best = validScores.length ? Math.max(...validScores) : 0;
@@ -1331,10 +1471,12 @@ function initDashboard() {
         }`;
 
         const curriculum = document.createElement("p");
-        curriculum.textContent = `Curriculum: ${attempt.curriculum || "Not specified"}`;
+        curriculum.textContent =
+          `Curriculum: ${attempt.curriculum || "Not specified"}`;
 
         const difficulty = document.createElement("p");
-        difficulty.textContent = `Difficulty: ${attempt.difficulty || "All levels"}`;
+        difficulty.textContent =
+          `Difficulty: ${attempt.difficulty || "All levels"}`;
 
         const duration = document.createElement("p");
         const seconds = Number(attempt.durationSeconds) || 0;
@@ -1376,9 +1518,6 @@ function initDashboard() {
       );
     }
   }
-
-
-  /* REAL-TIME DASHBOARD MESSAGE COUNT */
 
   function listenForDashboardMessages(uid) {
     stopMessageListeners();
@@ -1426,9 +1565,6 @@ function initDashboard() {
     });
   }
 
-
-  /* CHECK SIGN-IN STATUS */
-
   observeAuth((user) => {
     stopMessageListeners();
 
@@ -1442,7 +1578,8 @@ function initDashboard() {
     content.hidden = false;
 
     if (userName) {
-      userName.textContent = `Welcome, ${user.displayName || "ChemVibe student"}!`;
+      userName.textContent =
+        `Welcome, ${user.displayName || "ChemVibe student"}!`;
     }
 
     if (userEmail) userEmail.textContent = user.email || "";
@@ -1458,9 +1595,6 @@ function initDashboard() {
     listenForDashboardMessages(user.uid);
   });
 
-
-  /* DASHBOARD SIGN OUT */
-
   signoutButton?.addEventListener("click", async () => {
     signoutButton.disabled = true;
     if (status) status.textContent = "Signing out...";
@@ -1470,7 +1604,8 @@ function initDashboard() {
       location.href = "signin.html";
     } catch (error) {
       console.error("Dashboard sign-out failed:", error);
-      if (status) status.textContent = "Could not sign out. Please try again.";
+      if (status) status.textContent =
+        "Could not sign out. Please try again.";
       signoutButton.disabled = false;
     }
   });
@@ -1502,7 +1637,9 @@ function initChemVibeInstall() {
 
   installButton.addEventListener("click", async () => {
     if (!deferredInstallPrompt) {
-      alert("To install ChemVibe, open your browser menu and select Install app or Add to Home screen.");
+      alert(
+        "To install ChemVibe, open your browser menu and select Install app or Add to Home screen."
+      );
       return;
     }
 
