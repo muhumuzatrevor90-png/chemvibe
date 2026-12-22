@@ -297,16 +297,23 @@ async function loadFirestoreResources(listEl) {
     snap.forEach((resourceDoc) => {
       const item = resourceDoc.data();
 
+      // Existing resources without accessLevel remain free.
+      const accessLevel =
+        item.accessLevel === "premium" ? "premium" : "free";
+
+      const isPremium = accessLevel === "premium";
+
       const card = document.createElement("article");
       card.className = "card resource-card";
+      card.dataset.type = item.type || "Resource";
+      card.dataset.accessLevel = accessLevel;
 
-      const resourceType = item.type || "Resource";
-      card.dataset.type = resourceType;
+      // Do not include premium download URLs in searchable card text.
       card.dataset.search = [
         item.title || "",
-        resourceType,
+        item.type || "Resource",
         item.price || "",
-        item.link || ""
+        accessLevel
       ].join(" ").toLowerCase();
 
       const meta = document.createElement("div");
@@ -314,13 +321,19 @@ async function loadFirestoreResources(listEl) {
 
       const tag = document.createElement("span");
       tag.className = "tag";
-      tag.textContent = resourceType.toUpperCase();
+      tag.textContent = (item.type || "RESOURCE").toUpperCase();
+
+      const accessTag = document.createElement("span");
+      accessTag.className = "tag";
+      accessTag.textContent = isPremium ? "🔒 PREMIUM" : "✓ FREE";
 
       const price = document.createElement("span");
       price.className = "price";
-      price.textContent = item.price || "Free";
+      price.textContent = isPremium
+        ? (item.price || "Premium access")
+        : (item.price || "Free");
 
-      meta.append(tag, price);
+      meta.append(tag, accessTag, price);
 
       const heading = document.createElement("h3");
       heading.textContent = item.title || "Untitled resource";
@@ -331,26 +344,48 @@ async function loadFirestoreResources(listEl) {
 
       const linkButton = document.createElement("a");
       linkButton.className = "button secondary";
-      linkButton.textContent = "View resource";
       linkButton.style.marginTop = "auto";
 
-      if (item.link) {
-        linkButton.href = item.link;
-        linkButton.target = "_blank";
-        linkButton.rel = "noopener noreferrer";
+      if (isPremium) {
+        // Premium links are not placed in the card.
+        linkButton.href = "subscription.html";
+        linkButton.textContent = "Subscribe to unlock";
+        linkButton.setAttribute(
+          "aria-label",
+          `Subscribe to access ${item.title || "this premium resource"}`
+        );
+
+        const lockNotice = document.createElement("p");
+        lockNotice.className = "muted";
+        lockNotice.textContent =
+          "This material is reserved for ChemVibe Premium subscribers.";
+
+        card.append(meta, heading, description, lockNotice, linkButton);
       } else {
-        linkButton.href = "#library";
-        linkButton.addEventListener("click", (event) => {
-          event.preventDefault();
-          alert("This resource does not have a file link yet. Please contact the administrator.");
-        });
+        linkButton.textContent = "View resource";
+
+        if (item.link) {
+          linkButton.href = item.link;
+          linkButton.target = "_blank";
+          linkButton.rel = "noopener noreferrer";
+        } else {
+          linkButton.href = "#library";
+          linkButton.addEventListener("click", (event) => {
+            event.preventDefault();
+            alert(
+              "This resource does not have a file link yet. Please contact the administrator."
+            );
+          });
+        }
+
+        card.append(meta, heading, description, linkButton);
       }
 
-      card.append(meta, heading, description, linkButton);
       listEl.appendChild(card);
     });
 
     if (count) count.textContent = `${snap.size} resources`;
+
     return true;
   } catch (err) {
     console.error("Could not load Firestore resources:", err);
@@ -358,74 +393,14 @@ async function loadFirestoreResources(listEl) {
     if (count) count.textContent = "Unable to load resources";
 
     if (empty) {
-      empty.textContent = "Could not load resources. Please refresh the page.";
+      empty.textContent =
+        "Could not load resources. Please refresh the page.";
       empty.hidden = false;
     }
 
     return false;
   }
 }
-
-
-async function initLibrary() {
-  const search = byId("resource-search");
-  const listEl = byId("resource-list");
-  if (!listEl) return;
-
-  const loaded = await loadFirestoreResources(listEl);
-  const cards = [...listEl.querySelectorAll(".resource-card")];
-  const count = byId("resource-count");
-  const empty = byId("resource-empty");
-
-  let selectedType = "all";
-
-  function render() {
-    const term = search ? search.value.trim().toLowerCase() : "";
-    let visible = 0;
-
-    cards.forEach((card) => {
-      const cardType = card.dataset.type || "";
-      const searchText =
-        `${card.dataset.search || ""} ${card.innerText}`.toLowerCase();
-
-      const matchesType = selectedType === "all" || cardType === selectedType;
-      const matchesSearch = !term || searchText.includes(term);
-
-      card.hidden = !(matchesType && matchesSearch);
-      if (!card.hidden) visible++;
-    });
-
-    if (count && loaded) count.textContent = `${visible} resources`;
-
-    if (empty && loaded) {
-      if (cards.length === 0) {
-        empty.textContent = "No resources have been published yet.";
-        empty.hidden = false;
-      } else if (visible === 0) {
-        empty.textContent = "No matching resources found.";
-        empty.hidden = false;
-      } else {
-        empty.hidden = true;
-      }
-    }
-  }
-
-  document.querySelectorAll("#resource-filters .chip").forEach((button) => {
-    button.addEventListener("click", () => {
-      document.querySelectorAll("#resource-filters .chip").forEach((item) => {
-        item.classList.remove("active");
-      });
-
-      button.classList.add("active");
-      selectedType = button.dataset.type || "all";
-      render();
-    });
-  });
-
-  search?.addEventListener("input", render);
-  render();
-}
-
 
 /* =========================================
    LIVE CLASSES
