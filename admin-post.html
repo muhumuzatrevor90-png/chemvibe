@@ -152,8 +152,20 @@
           <label class="field-label" for="res-price">
             Price label
             <input class="field" id="res-price" type="text"
-              placeholder="e.g., UGX 5,000 or Free" required>
+              placeholder="Enter Free or the applicable price" required>
           </label>
+
+          <label class="field-label" for="res-access-level">
+            Resource access
+            <select class="field" id="res-access-level" required>
+              <option value="free" selected>Free — available to all students</option>
+              <option value="premium">Premium — active subscription required</option>
+            </select>
+          </label>
+
+          <p class="muted" style="margin-top:-8px">
+            Choose Premium only for materials intended for subscribed students.
+          </p>
 
           <label class="field-label" for="res-link">
             PDF / File link
@@ -485,6 +497,7 @@ document.getElementById("resource-form")
         title: document.getElementById("res-title").value.trim(),
         type: document.getElementById("res-type").value.trim(),
         price: document.getElementById("res-price").value.trim(),
+        accessLevel: document.getElementById("res-access-level").value,
         link: document.getElementById("res-link").value.trim(),
         createdAt: serverTimestamp()
 
