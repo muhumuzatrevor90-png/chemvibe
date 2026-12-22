@@ -149,22 +149,22 @@
               placeholder="Notes / Practice / Past paper / Guide" required>
           </label>
 
-          <label class="field-label" for="res-price">
-            Price label
-            <input class="field" id="res-price" type="text"
-              placeholder="Enter Free or the applicable price" required>
-          </label>
-
           <label class="field-label" for="res-access-level">
             Resource access
             <select class="field" id="res-access-level" required>
-              <option value="free" selected>Free — available to all students</option>
-              <option value="premium">Premium — active subscription required</option>
+              <option value="free" selected>
+                Free — available to all students
+              </option>
+              <option value="premium">
+                Premium — active subscription required
+              </option>
             </select>
           </label>
 
           <p class="muted" style="margin-top:-8px">
-            Choose Premium only for materials intended for subscribed students.
+            Free resources are available to everyone. Premium resources
+            are intended for students with an active Premium subscription.
+            A Premium subscription unlocks the Premium library.
           </p>
 
           <label class="field-label" for="res-link">
@@ -488,6 +488,12 @@ document.getElementById("resource-form")
       return;
     }
 
+    const submitButton = e.target.querySelector(
+      'button[type="submit"]'
+    );
+
+    if (submitButton) submitButton.disabled = true;
+
     status.textContent = "Publishing resource…";
 
     try {
@@ -496,7 +502,6 @@ document.getElementById("resource-form")
 
         title: document.getElementById("res-title").value.trim(),
         type: document.getElementById("res-type").value.trim(),
-        price: document.getElementById("res-price").value.trim(),
         accessLevel: document.getElementById("res-access-level").value,
         link: document.getElementById("res-link").value.trim(),
         createdAt: serverTimestamp()
@@ -504,7 +509,7 @@ document.getElementById("resource-form")
       });
 
       status.textContent =
-        "Study resource published to Firestore.";
+        "Study resource published successfully.";
 
       e.target.reset();
 
@@ -514,6 +519,10 @@ document.getElementById("resource-form")
 
       status.textContent =
         `Error saving resource: ${err.message}`;
+
+    } finally {
+
+      if (submitButton) submitButton.disabled = false;
 
     }
 
@@ -535,6 +544,12 @@ document.getElementById("class-form")
       status.textContent = "Firebase is not available.";
       return;
     }
+
+    const submitButton = e.target.querySelector(
+      'button[type="submit"]'
+    );
+
+    if (submitButton) submitButton.disabled = true;
 
     status.textContent = "Posting class schedule…";
 
@@ -561,6 +576,10 @@ document.getElementById("class-form")
       status.textContent =
         `Error scheduling class: ${err.message}`;
 
+    } finally {
+
+      if (submitButton) submitButton.disabled = false;
+
     }
 
   });
@@ -581,6 +600,12 @@ document.getElementById("blog-form")
       status.textContent = "Firebase is not available.";
       return;
     }
+
+    const submitButton = e.target.querySelector(
+      'button[type="submit"]'
+    );
+
+    if (submitButton) submitButton.disabled = true;
 
     status.textContent = "Publishing blog post…";
 
@@ -607,6 +632,10 @@ document.getElementById("blog-form")
       status.textContent =
         `Error publishing blog post: ${err.message}`;
 
+    } finally {
+
+      if (submitButton) submitButton.disabled = false;
+
     }
 
   });
@@ -627,6 +656,12 @@ document.getElementById("notification-form")
       status.textContent = "Firebase is not available.";
       return;
     }
+
+    const submitButton = e.target.querySelector(
+      'button[type="submit"]'
+    );
+
+    if (submitButton) submitButton.disabled = true;
 
     status.textContent = "Publishing notification…";
 
@@ -652,6 +687,10 @@ document.getElementById("notification-form")
 
       status.textContent =
         `Error publishing notification: ${err.message}`;
+
+    } finally {
+
+      if (submitButton) submitButton.disabled = false;
 
     }
 
@@ -688,6 +727,12 @@ document.getElementById("video-form")
 
     }
 
+    const submitButton = e.target.querySelector(
+      'button[type="submit"]'
+    );
+
+    if (submitButton) submitButton.disabled = true;
+
     status.textContent = "Publishing video…";
 
     try {
@@ -714,6 +759,10 @@ document.getElementById("video-form")
 
       status.textContent =
         `Error publishing video: ${err.message}`;
+
+    } finally {
+
+      if (submitButton) submitButton.disabled = false;
 
     }
 
