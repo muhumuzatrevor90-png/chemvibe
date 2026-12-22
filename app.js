@@ -249,157 +249,94 @@ function initStudentTracking() {
    LOAD ONLY REAL FIRESTORE RESOURCES
 ========================================= */
 
-async function loadFirestoreResources(listEl) {
-  if (!listEl) return false;
+/* =========================================
+   INITIALISE LIBRARY
+   SEARCH AND RESOURCE TYPE FILTERS
+========================================= */
 
-  listEl.innerHTML = "";
-
+async function initLibrary() {
+  const listEl = byId("resource-list");
+  const searchInput = byId("resource-search");
+  const filterContainer = byId("resource-filters");
   const count = byId("resource-count");
   const empty = byId("resource-empty");
 
-  if (count) count.textContent = "Loading resources...";
+  // This function only runs on pages containing the library.
+  if (!listEl) return;
 
-  if (empty) {
-    empty.hidden = true;
-    empty.textContent = "No resources have been published yet.";
-  }
+  // Load resources from Firestore.
+  await loadFirestoreResources(listEl);
 
-  if (!configured || !db) {
-    if (count) count.textContent = "0 resources";
+  let activeType = "all";
 
-    if (empty) {
-      empty.textContent = "The resource library is temporarily unavailable.";
-      empty.hidden = false;
-    }
+  function filterResources() {
+    const searchTerm = searchInput
+      ? searchInput.value.trim().toLowerCase()
+      : "";
 
-    return false;
-  }
+    const cards = [...listEl.querySelectorAll(".resource-card")];
+    let visibleCount = 0;
 
-  try {
-    const resourcesQuery = query(
-      collection(db, "resources"),
-      orderBy("createdAt", "desc")
-    );
+    cards.forEach((card) => {
+      const cardType = (card.dataset.type || "").toLowerCase();
+      const searchText = (
+        card.dataset.search || card.innerText || ""
+      ).toLowerCase();
 
-    const snap = await getDocs(resourcesQuery);
+      const matchesType =
+        activeType === "all" ||
+        cardType === activeType.toLowerCase();
 
-    if (snap.empty) {
-      if (count) count.textContent = "0 resources";
+      const matchesSearch = searchText.includes(searchTerm);
 
-      if (empty) {
-        empty.textContent = "No resources have been published yet.";
-        empty.hidden = false;
-      }
+      const visible = matchesType && matchesSearch;
 
-      return true;
-    }
+      card.hidden = !visible;
 
-    snap.forEach((resourceDoc) => {
-      const item = resourceDoc.data();
-
-      // Existing resources without accessLevel remain free.
-      const accessLevel =
-        item.accessLevel === "premium" ? "premium" : "free";
-
-      const isPremium = accessLevel === "premium";
-
-      const card = document.createElement("article");
-      card.className = "card resource-card";
-      card.dataset.type = item.type || "Resource";
-      card.dataset.accessLevel = accessLevel;
-
-      // Do not include premium download URLs in searchable card text.
-      card.dataset.search = [
-        item.title || "",
-        item.type || "Resource",
-        item.price || "",
-        accessLevel
-      ].join(" ").toLowerCase();
-
-      const meta = document.createElement("div");
-      meta.className = "card-meta";
-
-      const tag = document.createElement("span");
-      tag.className = "tag";
-      tag.textContent = (item.type || "RESOURCE").toUpperCase();
-
-      const accessTag = document.createElement("span");
-      accessTag.className = "tag";
-      accessTag.textContent = isPremium ? "🔒 PREMIUM" : "✓ FREE";
-
-      const price = document.createElement("span");
-      price.className = "price";
-      price.textContent = isPremium
-        ? (item.price || "Premium access")
-        : (item.price || "Free");
-
-      meta.append(tag, accessTag, price);
-
-      const heading = document.createElement("h3");
-      heading.textContent = item.title || "Untitled resource";
-
-      const description = document.createElement("p");
-      description.textContent =
-        item.description || "Study resource published by ChemVibe.";
-
-      const linkButton = document.createElement("a");
-      linkButton.className = "button secondary";
-      linkButton.style.marginTop = "auto";
-
-      if (isPremium) {
-        // Premium links are not placed in the card.
-        linkButton.href = "subscription.html";
-        linkButton.textContent = "Subscribe to unlock";
-        linkButton.setAttribute(
-          "aria-label",
-          `Subscribe to access ${item.title || "this premium resource"}`
-        );
-
-        const lockNotice = document.createElement("p");
-        lockNotice.className = "muted";
-        lockNotice.textContent =
-          "This material is reserved for ChemVibe Premium subscribers.";
-
-        card.append(meta, heading, description, lockNotice, linkButton);
-      } else {
-        linkButton.textContent = "View resource";
-
-        if (item.link) {
-          linkButton.href = item.link;
-          linkButton.target = "_blank";
-          linkButton.rel = "noopener noreferrer";
-        } else {
-          linkButton.href = "#library";
-          linkButton.addEventListener("click", (event) => {
-            event.preventDefault();
-            alert(
-              "This resource does not have a file link yet. Please contact the administrator."
-            );
-          });
-        }
-
-        card.append(meta, heading, description, linkButton);
-      }
-
-      listEl.appendChild(card);
+      if (visible) visibleCount++;
     });
 
-    if (count) count.textContent = `${snap.size} resources`;
-
-    return true;
-  } catch (err) {
-    console.error("Could not load Firestore resources:", err);
-
-    if (count) count.textContent = "Unable to load resources";
-
-    if (empty) {
-      empty.textContent =
-        "Could not load resources. Please refresh the page.";
-      empty.hidden = false;
+    if (count) {
+      count.textContent = `${visibleCount} resources`;
     }
 
-    return false;
+    if (empty) {
+      empty.hidden = visibleCount > 0;
+
+      if (visibleCount === 0) {
+        empty.textContent = cards.length === 0
+          ? "No resources have been published yet."
+          : "No resources match your search. Try another search or filter.";
+      }
+    }
   }
+
+  // Search resources as the student types.
+  searchInput?.addEventListener("input", filterResources);
+
+  // Handle resource category filters.
+  if (filterContainer) {
+    const filterButtons = filterContainer.querySelectorAll("[data-type]");
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        activeType = button.dataset.type || "all";
+
+        filterButtons.forEach((item) => {
+          item.classList.toggle("active", item === button);
+          item.setAttribute(
+            "aria-pressed",
+            String(item === button)
+          );
+        });
+
+        filterResources();
+      });
+    });
+  }
+
+  // Apply the default filter.
+  filterResources();
 }
 
 /* =========================================
