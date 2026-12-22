@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#101a2c">
+  <meta name="description" content="Choose a ChemVibe Premium subscription and access more chemistry learning resources.">
+
+  <title>Subscriptions — ChemVibe</title>
+
+  <link rel="icon" type="image/png" href="chemvibe-logo.png">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .subscription-hero {
+      text-align: center;
+      padding: 65px 20px 45px;
+    }
+
+    .subscription-hero h1 {
+      margin: 12px 0;
+      font-size: clamp(30px, 5vw, 46px);
+    }
+
+    .subscription-hero p {
+      max-width: 680px;
+      margin: 0 auto;
+      line-height: 1.8;
+    }
+
+    .subscription-intro {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .subscription-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      align-items: stretch;
+      margin: 30px 0 55px;
+    }
+
+    .subscription-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 30px 25px;
+      background: #fff;
+      color: #101a2c;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(16, 26, 44, 0.07);
+      min-width: 0;
+    }
+
+    .subscription-card.featured {
+      border: 2px solid #35c4e8;
+      transform: translateY(-9px);
+      box-shadow: 0 15px 38px rgba(53, 196, 232, 0.15);
+    }
+
+    .subscription-label {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 7px 12px;
+      border-radius: 30px;
+      background: #e8f8fc;
+      color: #087c9d;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+
+    .subscription-card h2 {
+      margin: 20px 0 5px;
+      font-size: 23px;
+      color: #101a2c;
+    }
+
+    .subscription-duration {
+      color: #718096;
+      font-size: 13px;
+    }
+
+    .subscription-price {
+      margin: 23px 0 5px;
+      color: #101a2c;
+      font-size: clamp(27px, 3vw, 35px);
+      font-weight: 850;
+      letter-spacing: -1px;
+    }
+
+    .subscription-period {
+      color: #718096;
+      font-size: 13px;
+    }
+
+    .subscription-divider {
+      height: 1px;
+      background: #e8edf3;
+      margin: 23px 0;
+    }
+
+    .subscription-benefits {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 28px;
+      flex: 1;
+    }
+
+    .subscription-benefits li {
+      padding: 9px 0;
+      color: #45546a;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .subscription-benefits li::before {
+      content: "✓";
+      color: #159fc5;
+      font-weight: 900;
+      margin-right: 10px;
+    }
+
+    .subscription-button {
+      display: block;
+      width: 100%;
+      padding: 14px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: #101a2c;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 750;
+      text-align: center;
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    .featured .subscription-button {
+      background: #159fc5;
+      color: #fff;
+    }
+
+    .subscription-button:disabled {
+      cursor: not-allowed;
+    }
+
+    .subscription-notice {
+      max-width: 760px;
+      margin: 0 auto 50px;
+      padding: 22px;
+      background: #eaf7fb;
+      border: 1px solid #c5eaf3;
+      border-radius: 14px;
+      color: #24465a;
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .subscription-notice strong {
+      color: #087c9d;
+    }
+
+    .subscription-faq {
+      max-width: 800px;
+      margin: 0 auto 60px;
+    }
+
+    .subscription-faq h2 {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .subscription-faq-item {
+      padding: 19px 0;
+      border-bottom: 1px solid #e1e8ef;
+    }
+
+    .subscription-faq-item h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: #101a2c;
+    }
+
+    .subscription-faq-item p {
+      margin: 0;
+      color: #64748b;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    @media (max-width: 850px) {
+      .subscription-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .subscription-card.featured {
+        transform: none;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .subscription-hero {
+        padding: 45px 15px 30px;
+      }
+
+      .subscription-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .subscription-card {
+        padding: 25px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="site-header">
+
+    <a class="brand" href="index.html" aria-label="ChemVibe Home">
+      <img
+        class="brand-logo"
+        src="chemvibe-logo.png"
+        alt="ChemVibe"
+      >
+    </a>
+
+    <button
+      class="menu-toggle"
+      id="menu-toggle"
+      aria-label="Toggle menu"
+      aria-expanded="false"
+    >
+      ☰
+    </button>
+
+    <nav class="nav" id="main-nav">
+      <a href="index.html">Library</a>
+      <a href="blog.html">Blog</a>
+      <a href="classes.html">Live classes</a>
+      <a href="quiz.html">Quizzes</a>
+      <a href="videos.html">Video Learning</a>
+      <a href="notifications.html">Notifications</a>
+      <a href="subscription.html" class="active" aria-current="page">Subscriptions</a>
+      <a href="profile.html">Profile</a>
+      <a href="about.html">About</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="forum.html">Discussion Forum</a>
+      <a href="admin.html">Admin</a>
+      <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
+    </nav>
+
+  </header>
+
+  <main class="container">
+
+    <section class="subscription-hero">
+
+      <span class="eyebrow">CHEMVIBE MEMBERSHIP</span>
+
+      <h1>Invest in Your Chemistry Success</h1>
+
+      <p>
+        Unlock more learning opportunities with ChemVibe Premium.
+        Choose a subscription that fits your study schedule and budget.
+      </p>
+
+    </section>
+
+    <section class="section">
+
+      <div class="subscription-intro">
+        <span class="eyebrow">OUR SUBSCRIPTION PLANS</span>
+        <h2>Choose Your Premium Plan</h2>
+        <p>
+          All Premium plans provide the same learning benefits.
+          The only difference is how long your subscription lasts.
+        </p>
+      </div>
+
+      <div class="subscription-grid">
+
+        <!-- WEEKLY PLAN -->
+        <article class="subscription-card">
+
+          <span class="subscription-label">Short-term access</span>
+
+          <h2>Weekly Premium</h2>
+
+          <span class="subscription-duration">7 days of access</span>
+
+          <div class="subscription-price">UGX 5,000</div>
+
+          <span class="subscription-period">Per week</span>
+
+          <div class="subscription-divider"></div>
+
+          <ul class="subscription-benefits">
+            <li>Access to premium chemistry notes</li>
+            <li>Premium quizzes and practice questions</li>
+            <li>Downloadable study materials</li>
+            <li>Premium learning resources</li>
+            <li>7 days of uninterrupted access</li>
+          </ul>
+
+          <button class="subscription-button" disabled>
+            Payments Coming Soon
+          </button>
+
+        </article>
+
+        <!-- MONTHLY PLAN -->
+        <article class="subscription-card">
+
+          <span class="subscription-label">Flexible learning</span>
+
+          <h2>Monthly Premium</h2>
+
+          <span class="subscription-duration">30 days of access</span>
+
+          <div class="subscription-price">UGX 20,000</div>
+
+          <span class="subscription-period">Per month</span>
+
+          <div class="subscription-divider"></div>
+
+          <ul class="subscription-benefits">
+            <li>Access to premium chemistry notes</li>
+            <li>Premium quizzes and practice questions</li>
+            <li>Downloadable study materials</li>
+            <li>Premium learning resources</li>
+            <li>30 days of uninterrupted access</li>
+          </ul>
+
+          <button class="subscription-button" disabled>
+            Payments Coming Soon
+          </button>
+
+        </article>
+
+        <!-- SEMESTER PLAN -->
+        <article class="subscription-card featured">
+
+          <span class="subscription-label">Best value</span>
+
+          <h2>Semester Premium</h2>
+
+          <span class="subscription-duration">6 months of access</span>
+
+          <div class="subscription-price">UGX 90,000</div>
+
+          <span class="subscription-period">Per semester</span>
+
+          <div class="subscription-divider"></div>
+
+          <ul class="subscription-benefits">
+            <li>Access to premium chemistry notes</li>
+            <li>Premium quizzes and practice questions</li>
+            <li>Downloadable study materials</li>
+            <li>Premium learning resources</li>
+            <li>Six months of uninterrupted access</li>
+            <li>Save UGX 30,000 compared with monthly payments</li>
+          </ul>
+
+          <button class="subscription-button" disabled>
+            Payments Coming Soon
+          </button>
+
+        </article>
+
+      </div>
+
+    </section>
+
+    <section class="subscription-notice">
+
+      <strong>Payments are coming soon!</strong>
+
+      <p>
+        ChemVibe is preparing its secure payment system.
+        Subscription payments will become available once
+        payment integration and verification are complete.
+      </p>
+
+      <p>
+        You can continue enjoying the free learning resources
+        available on ChemVibe in the meantime.
+      </p>
+
+    </section>
+
+    <section class="subscription-faq">
+
+      <h2>Frequently Asked Questions</h2>
+
+      <div class="subscription-faq-item">
+        <h3>Can I use ChemVibe without subscribing?</h3>
+        <p>
+          Yes. ChemVibe will continue offering free learning
+          resources to students. Premium subscriptions provide
+          access to additional learning materials.
+        </p>
+      </div>
+
+      <div class="subscription-faq-item">
+        <h3>What is the difference between the plans?</h3>
+        <p>
+          All three plans provide the same Premium benefits.
+          They differ only in their subscription duration and price.
+        </p>
+      </div>
+
+      <div class="subscription-faq-item">
+        <h3>How will I pay?</h3>
+        <p>
+          ChemVibe is preparing secure payment options.
+          Available methods will be announced when the payment
+          system is ready.
+        </p>
+      </div>
+
+      <div class="subscription-faq-item">
+        <h3>What happens when my subscription expires?</h3>
+        <p>
+          Premium access will end when the subscription period
+          expires. Your account will remain available, and you
+          can continue using free ChemVibe resources.
+        </p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="footer">
+
+    <div class="footer-content">
+
+      <div class="footer-links">
+        <h3>Quick Links</h3>
+
+        <nav>
+          <a href="index.html#library">Library</a>
+          <a href="blog.html">Blog</a>
+          <a href="classes.html">Live Classes</a>
+          <a href="quiz.html">Quizzes</a>
+          <a href="videos.html">Video Learning</a>
+          <a href="notifications.html">Notifications</a>
+          <a href="subscription.html">Subscriptions</a>
+          <a href="forum.html">Discussion Forum</a>
+          <a href="about.html">About</a>
+          <a href="dashboard.html">Dashboard</a>
+        </nav>
+
+      </div>
+
+      <div class="footer-credits">
+
+        <p>
+          <strong>Website Creator &amp; Founder:</strong><br>
+          Muhumuza Trevor Mbabazi
+        </p>
+
+        <p>
+          <strong>Content Creator:</strong><br>
+          Dr. Ruth Mbabazi
+        </p>
+
+        <p>© 2026 ChemVibe. All rights reserved.</p>
+
+      </div>
+
+    </div>
+
+  </footer>
+
+  <script type="module" src="app.js"></script>
+  <script type="module" src="./auth-guard.js"></script>
+
+</body>
+</html>
