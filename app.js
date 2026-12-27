@@ -408,7 +408,8 @@ async function loadFirestoreResources(listEl) {
   }
 }
 
-}/* =========================================
+}
+/* =========================================
    INITIALISE LIBRARY
    SEARCH AND RESOURCE TYPE FILTERS
 ========================================= */
