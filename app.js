@@ -1276,9 +1276,9 @@ function initDashboard() {
 
         const tag = document.createElement("span");
         tag.className = "tag";
-        tag.textContent = isPremium
-          ? "🔒 PREMIUM"
-          : (item.type || "RESOURCE").toUpperCase();
+       tag.textContent = isPremium
+  ? "🔒 PREMIUM"
+  : "✓ FREE";
 
         const heading = document.createElement("h3");
         heading.textContent = item.title || "Untitled resource";
