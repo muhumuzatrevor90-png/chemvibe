@@ -137,17 +137,18 @@
       font-size: 14px;
       font-weight: 750;
       text-align: center;
-      cursor: not-allowed;
-      opacity: 0.65;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .subscription-button:hover {
+      background: #159fc5;
+      transform: translateY(-2px);
     }
 
     .featured .subscription-button {
       background: #159fc5;
       color: #fff;
-    }
-
-    .subscription-button:disabled {
-      cursor: not-allowed;
     }
 
     .subscription-notice {
@@ -194,6 +195,155 @@
       font-size: 14px;
     }
 
+    /* PAYMENT DIALOG */
+
+    .payment-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(8, 17, 31, 0.75);
+      overflow-y: auto;
+    }
+
+    .payment-overlay.active {
+      display: flex;
+    }
+
+    .payment-dialog {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 28px;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      color: #101a2c;
+    }
+
+    .payment-dialog h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .payment-dialog > p {
+      color: #64748b;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .payment-summary {
+      margin: 20px 0;
+      padding: 18px;
+      border-radius: 13px;
+      background: #f1f8fb;
+      border: 1px solid #d6edf4;
+    }
+
+    .payment-summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 9px 0;
+      font-size: 14px;
+    }
+
+    .payment-number {
+      text-align: center;
+      margin: 18px 0;
+      padding: 18px;
+      border: 1px dashed #159fc5;
+      border-radius: 12px;
+      background: #f3fbfd;
+    }
+
+    .payment-number strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 27px;
+      letter-spacing: 1px;
+      color: #087c9d;
+    }
+
+    .payment-recipient {
+      color: #45546a;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .payment-instructions {
+      padding-left: 20px;
+      color: #45546a;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .payment-field {
+      margin: 18px 0;
+    }
+
+    .payment-field label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .payment-field input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+
+    .payment-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .payment-actions button {
+      flex: 1;
+      padding: 13px;
+      border: 0;
+      border-radius: 9px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .payment-close {
+      background: #e9eef4;
+      color: #334155;
+    }
+
+    .payment-copy {
+      margin-top: 10px;
+      padding: 9px 14px;
+      border: 1px solid #159fc5;
+      background: #fff;
+      border-radius: 8px;
+      color: #087c9d;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .payment-status {
+      display: none;
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 9px;
+      background: #fff7e6;
+      color: #8a5a00;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
     @media (max-width: 850px) {
       .subscription-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -216,6 +366,14 @@
 
       .subscription-card {
         padding: 25px 20px;
+      }
+
+      .payment-dialog {
+        padding: 22px 18px;
+      }
+
+      .payment-number strong {
+        font-size: 24px;
       }
     }
   </style>
@@ -288,7 +446,6 @@
 
       <div class="subscription-grid">
 
-        <!-- WEEKLY PLAN -->
         <article class="subscription-card">
 
           <span class="subscription-label">Short-term access</span>
@@ -311,13 +468,12 @@
             <li>7 days of uninterrupted access</li>
           </ul>
 
-          <button class="subscription-button" disabled>
-            Payments Coming Soon
+          <button class="subscription-button" data-plan="weekly">
+            Subscribe — UGX 5,000
           </button>
 
         </article>
 
-        <!-- MONTHLY PLAN -->
         <article class="subscription-card">
 
           <span class="subscription-label">Flexible learning</span>
@@ -340,13 +496,12 @@
             <li>30 days of uninterrupted access</li>
           </ul>
 
-          <button class="subscription-button" disabled>
-            Payments Coming Soon
+          <button class="subscription-button" data-plan="monthly">
+            Subscribe — UGX 20,000
           </button>
 
         </article>
 
-        <!-- SEMESTER PLAN -->
         <article class="subscription-card featured">
 
           <span class="subscription-label">Best value</span>
@@ -370,8 +525,8 @@
             <li>Save UGX 30,000 compared with monthly payments</li>
           </ul>
 
-          <button class="subscription-button" disabled>
-            Payments Coming Soon
+          <button class="subscription-button" data-plan="semester">
+            Subscribe — UGX 90,000
           </button>
 
         </article>
@@ -382,17 +537,16 @@
 
     <section class="subscription-notice">
 
-      <strong>Payments are coming soon!</strong>
+      <strong>MTN Mobile Money payments available</strong>
 
       <p>
-        ChemVibe is preparing its secure payment system.
-        Subscription payments will become available once
-        payment integration and verification are complete.
+        Select a subscription plan to view the official payment
+        instructions. Your Premium access will only be activated
+        after your payment has been verified.
       </p>
 
       <p>
-        You can continue enjoying the free learning resources
-        available on ChemVibe in the meantime.
+        Airtel Money may be added as another payment option in the future.
       </p>
 
     </section>
@@ -419,11 +573,11 @@
       </div>
 
       <div class="subscription-faq-item">
-        <h3>How will I pay?</h3>
+        <h3>How do I pay?</h3>
         <p>
-          ChemVibe is preparing secure payment options.
-          Available methods will be announced when the payment
-          system is ready.
+          Select a plan and follow the MTN Mobile Money payment
+          instructions displayed on the screen. Submit your
+          transaction reference after completing the payment.
         </p>
       </div>
 
@@ -439,6 +593,130 @@
     </section>
 
   </main>
+
+  <!-- PAYMENT DIALOG -->
+
+  <div class="payment-overlay" id="payment-overlay">
+
+    <div
+      class="payment-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="payment-title"
+    >
+
+      <h2 id="payment-title">Complete Your Subscription</h2>
+
+      <p>
+        Follow the payment instructions below to subscribe
+        to ChemVibe Premium.
+      </p>
+
+      <div class="payment-summary">
+
+        <div class="payment-summary-row">
+          <span>Selected plan</span>
+          <strong id="selected-plan">Weekly Premium</strong>
+        </div>
+
+        <div class="payment-summary-row">
+          <span>Subscription duration</span>
+          <strong id="selected-duration">7 days</strong>
+        </div>
+
+        <div class="payment-summary-row">
+          <span>Amount to pay</span>
+          <strong id="selected-amount">UGX 5,000</strong>
+        </div>
+
+      </div>
+
+      <div class="payment-number">
+
+        <span>Send payment using MTN Mobile Money</span>
+
+        <strong id="payment-number">0775096290</strong>
+
+        <div class="payment-recipient">
+          Registered recipient: <strong>Ruth Mbabazi</strong>
+        </div>
+
+        <button class="payment-copy" id="copy-number" type="button">
+          Copy payment number
+        </button>
+
+      </div>
+
+      <h3>Payment instructions</h3>
+
+      <ol class="payment-instructions">
+        <li>Open MTN Mobile Money on your phone.</li>
+        <li>Select the option to send money.</li>
+        <li>Enter the fixed ChemVibe payment number shown above.</li>
+        <li>Confirm that the recipient name is Ruth Mbabazi.</li>
+        <li>Enter the exact subscription amount.</li>
+        <li>Complete the transaction and keep your transaction ID.</li>
+      </ol>
+
+      <div class="payment-field">
+        <label for="transaction-reference">
+          MTN transaction ID / reference
+        </label>
+
+        <input
+          type="text"
+          id="transaction-reference"
+          placeholder="Enter your transaction reference"
+          maxlength="80"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="payment-field">
+        <label for="student-phone">
+          Your MTN phone number
+        </label>
+
+        <input
+          type="tel"
+          id="student-phone"
+          placeholder="e.g. 077XXXXXXXX"
+          maxlength="15"
+          autocomplete="tel"
+        >
+      </div>
+
+      <div class="payment-status" id="payment-status" role="status"></div>
+
+      <p style="font-size:12px;">
+        Submitting a transaction reference does not automatically
+        activate Premium access. ChemVibe administration must first
+        verify that the payment was received.
+      </p>
+
+      <div class="payment-actions">
+
+        <button
+          class="payment-close"
+          type="button"
+          id="close-payment"
+        >
+          Close
+        </button>
+
+        <button
+          type="button"
+          id="submit-payment"
+          style="background:#159fc5;color:#fff;"
+        >
+          Submit reference
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
 
   <footer class="footer">
 
@@ -481,6 +759,105 @@
     </div>
 
   </footer>
+
+  <script>
+    const subscriptionPlans = {
+      weekly: {
+        name: "Weekly Premium",
+        duration: "7 days",
+        amount: 5000
+      },
+      monthly: {
+        name: "Monthly Premium",
+        duration: "30 days",
+        amount: 20000
+      },
+      semester: {
+        name: "Semester Premium",
+        duration: "6 months",
+        amount: 90000
+      }
+    };
+
+    const paymentOverlay = document.getElementById("payment-overlay");
+    const paymentStatus = document.getElementById("payment-status");
+
+    let selectedPlanKey = "";
+
+    document.querySelectorAll("[data-plan]").forEach(button => {
+      button.addEventListener("click", () => {
+        selectedPlanKey = button.dataset.plan;
+
+        const plan = subscriptionPlans[selectedPlanKey];
+
+        if (!plan) return;
+
+        document.getElementById("selected-plan").textContent = plan.name;
+        document.getElementById("selected-duration").textContent = plan.duration;
+        document.getElementById("selected-amount").textContent =
+          "UGX " + plan.amount.toLocaleString("en-UG");
+
+        document.getElementById("transaction-reference").value = "";
+        document.getElementById("student-phone").value = "";
+
+        paymentStatus.style.display = "none";
+        paymentOverlay.classList.add("active");
+
+        document.body.style.overflow = "hidden";
+      });
+    });
+
+    function closePaymentDialog() {
+      paymentOverlay.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    document.getElementById("close-payment").addEventListener("click", closePaymentDialog);
+
+    paymentOverlay.addEventListener("click", event => {
+      if (event.target === paymentOverlay) {
+        closePaymentDialog();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && paymentOverlay.classList.contains("active")) {
+        closePaymentDialog();
+      }
+    });
+
+    document.getElementById("copy-number").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("0775096290");
+
+        document.getElementById("copy-number").textContent = "Number copied!";
+      } catch {
+        paymentStatus.style.display = "block";
+        paymentStatus.textContent =
+          "Please copy the payment number manually: 0775096290";
+      }
+    });
+
+    document.getElementById("submit-payment").addEventListener("click", () => {
+      const reference = document.getElementById("transaction-reference").value.trim();
+      const phone = document.getElementById("student-phone").value.trim();
+
+      if (!selectedPlanKey || !subscriptionPlans[selectedPlanKey]) {
+        return;
+      }
+
+      if (!reference || !phone) {
+        paymentStatus.style.display = "block";
+        paymentStatus.textContent =
+          "Please enter both your transaction reference and your MTN phone number.";
+        return;
+      }
+
+      paymentStatus.style.display = "block";
+      paymentStatus.textContent =
+        "Your details have not yet been submitted to ChemVibe. Payment-reference submission will be connected to the secure Firebase verification system in the next step. Please do not assume your Premium subscription is active.";
+    });
+  </script>
 
   <script type="module" src="app.js"></script>
   <script type="module" src="./auth-guard.js"></script>
