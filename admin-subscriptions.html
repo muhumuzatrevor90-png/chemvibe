@@ -147,7 +147,8 @@
     }
 
     .status-rejected,
-    .status-expired {
+    .status-expired,
+    .status-revoked {
       background: #ffebeb;
       color: #a12c2c;
     }
@@ -177,12 +178,21 @@
       color: #a12626;
     }
 
+    .admin-sub-revoke {
+      background: #a12626;
+      color: #fff;
+    }
+
     .admin-sub-approve:hover {
       background: #087a49;
     }
 
     .admin-sub-reject:hover {
       background: #ffdddd;
+    }
+
+    .admin-sub-revoke:hover {
+      background: #7f1d1d;
     }
 
     .admin-sub-actions button:disabled {
@@ -268,6 +278,13 @@
       line-height: 1.7;
     }
 
+    .admin-sub-revocation-note {
+      margin-top: 7px;
+      color: #a12626;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
     @media(max-width: 700px) {
       .admin-sub-stats {
         grid-template-columns: 1fr;
@@ -323,8 +340,8 @@
     <span class="eyebrow">CHEMVIBE ADMINISTRATION</span>
     <h1>Subscription Management</h1>
     <p>
-      Verify MTN Mobile Money payments, approve subscriptions
-      and monitor students' Premium access.
+      Verify MTN Mobile Money payments, approve subscriptions,
+      revoke Premium access and monitor student memberships.
     </p>
   </section>
 
@@ -397,7 +414,8 @@
     <h2>Student Premium Subscriptions</h2>
 
     <p class="admin-sub-panel-intro">
-      Review activated subscriptions and their expiry dates.
+      Review activated subscriptions, expiry dates and revoke
+      Premium access when necessary.
     </p>
 
     <div class="admin-sub-table-wrap">
@@ -411,12 +429,13 @@
             <th>Started</th>
             <th>Expires</th>
             <th>Status</th>
+            <th>Action</th>
           </tr>
         </thead>
 
         <tbody id="active-subscriptions-body">
           <tr>
-            <td colspan="7" class="admin-sub-empty">
+            <td colspan="8" class="admin-sub-empty">
               Loading subscriptions...
             </td>
           </tr>
@@ -431,8 +450,14 @@
     A submitted transaction reference is not proof of payment.
     Always confirm the transaction, recipient and amount in your
     actual MTN Mobile Money records before approving a request.
-    Approval activates Premium access for the student account
-    associated with that payment request.
+
+    <br><br>
+
+    <strong>Access revocation:</strong>
+    Revoking a subscription immediately changes its status to
+    revoked. The student loses access to Premium resources but
+    retains access to Free resources. The payment record is
+    preserved for administrative reference.
   </div>
 
 </main>
@@ -466,7 +491,6 @@
   import {
     collection,
     doc,
-    getDoc,
     getDocs,
     query,
     orderBy,
@@ -535,6 +559,7 @@
     if (safeStatus === "active") return "status-active";
     if (safeStatus === "rejected") return "status-rejected";
     if (safeStatus === "expired") return "status-expired";
+    if (safeStatus === "revoked") return "status-revoked";
 
     return "status-pending";
   }
@@ -551,8 +576,6 @@
     return result;
   }
 
-  // Add calendar months without allowing dates such as
-  // 31 August + 6 months to roll into the following month.
   function addCalendarMonths(date, months) {
     const result = new Date(date);
     const originalDay = result.getDate();
@@ -661,7 +684,6 @@
       const subscriptionSnapshot = await transaction.get(subscriptionRef);
 
       const now = new Date();
-
       let subscriptionStart = now;
 
       if (subscriptionSnapshot.exists()) {
@@ -732,6 +754,33 @@
     });
   }
 
+  // REVOKE PREMIUM ACCESS
+  async function revokeSubscription(studentUid, reason) {
+    const subscriptionRef = doc(db, "subscriptions", studentUid);
+
+    await runTransaction(db, async transaction => {
+      const subscriptionSnapshot = await transaction.get(subscriptionRef);
+
+      if (!subscriptionSnapshot.exists()) {
+        throw new Error("This subscription no longer exists.");
+      }
+
+      const subscription = subscriptionSnapshot.data();
+
+      if (subscription.status !== "active") {
+        throw new Error("This subscription is no longer active.");
+      }
+
+      transaction.update(subscriptionRef, {
+        status: "revoked",
+        revokedAt: serverTimestamp(),
+        revokedBy: adminUser.email,
+        revokeReason: reason,
+        updatedAt: serverTimestamp()
+      });
+    });
+  }
+
   function renderPaymentRequests() {
     const tbody = byId("payment-requests-body");
 
@@ -782,9 +831,7 @@
 
           <td><strong>${formatMoney(data.amount)}</strong></td>
 
-          <td>
-            <strong>${escapeHtml(data.transactionReference)}</strong>
-          </td>
+          <td><strong>${escapeHtml(data.transactionReference)}</strong></td>
 
           <td>${escapeHtml(data.studentPhone)}</td>
 
@@ -808,7 +855,7 @@
     if (!subscriptions.length) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="7" class="admin-sub-empty">
+          <td colspan="8" class="admin-sub-empty">
             No Premium subscriptions have been activated yet.
           </td>
         </tr>
@@ -835,6 +882,29 @@
           ? "expired"
           : data.status || "unknown";
 
+      const action = active
+        ? `
+          <div class="admin-sub-actions">
+            <button
+              class="admin-sub-revoke"
+              data-subscription-action="revoke"
+              data-student-uid="${escapeHtml(item.id)}"
+              data-student-name="${escapeHtml(data.studentName)}"
+            >Revoke Access</button>
+          </div>
+        `
+        : `<span class="admin-sub-muted">No action</span>`;
+
+      const revocationDetails = data.status === "revoked"
+        ? `
+          <span class="admin-sub-revocation-note">
+            Revoked by: ${escapeHtml(data.revokedBy || "Admin")}<br>
+            Date: ${formatDate(data.revokedAt)}<br>
+            Reason: ${escapeHtml(data.revokeReason || "Not provided")}
+          </span>
+        `
+        : "";
+
       return `
         <tr>
           <td>
@@ -856,7 +926,10 @@
             <span class="admin-sub-status ${statusClass(displayedStatus)}">
               ${escapeHtml(displayedStatus)}
             </span>
+            ${revocationDetails}
           </td>
+
+          <td>${action}</td>
         </tr>
       `;
     }).join("");
@@ -920,6 +993,7 @@
     }
   }
 
+  // PAYMENT APPROVAL AND REJECTION
   byId("payment-requests-body").addEventListener("click", async event => {
     const button = event.target.closest("[data-payment-action]");
 
@@ -1007,9 +1081,71 @@
     }
   });
 
+  // SUBSCRIPTION REVOCATION
+  byId("active-subscriptions-body").addEventListener("click", async event => {
+    const button = event.target.closest("[data-subscription-action]");
+
+    if (!button) return;
+
+    if (button.dataset.subscriptionAction !== "revoke") return;
+
+    const studentUid = button.dataset.studentUid;
+    const studentName = button.dataset.studentName;
+
+    if (!studentUid) return;
+
+    const confirmed = window.confirm(
+      "Are you sure you want to revoke Premium access for " +
+      studentName + "?\n\n" +
+      "The student will immediately lose access to Premium resources. " +
+      "Their Free access will remain available."
+    );
+
+    if (!confirmed) return;
+
+    const reason = window.prompt(
+      "Enter the reason for revoking this subscription:"
+    );
+
+    if (reason === null) return;
+
+    if (!reason.trim()) {
+      showMessage(
+        "Please enter a reason before revoking access.",
+        "error"
+      );
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Revoking...";
+
+    try {
+      await revokeSubscription(studentUid, reason.trim());
+
+      showMessage(
+        "Premium access has been revoked for " + studentName + ".",
+        "success"
+      );
+
+      await loadRecords();
+
+    } catch (error) {
+      console.error("Subscription revocation error:", error);
+
+      showMessage(
+        error.message || "Could not revoke this subscription.",
+        "error"
+      );
+
+      button.disabled = false;
+      button.textContent = "Revoke Access";
+    }
+  });
+
   byId("refresh-subscriptions").addEventListener("click", loadRecords);
 
-  // Authenticate and protect this page.
+  // AUTHENTICATION AND ADMIN PROTECTION
   const authReady = new Promise(resolve => {
     let unsubscribe = null;
 
