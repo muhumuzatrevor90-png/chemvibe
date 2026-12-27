@@ -4,7 +4,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#101a2c">
 
@@ -14,12 +13,6 @@
   <link rel="icon" type="image/png" href="chemvibe-logo.png">
 
   <style>
-    /* =====================================================
-       CHEMVIBE ADMIN — RESPONSIVE DASHBOARD
-    ===================================================== */
-
-    /* BRAND LOGO */
-
     .brand-logo {
       display: block;
       width: 190px;
@@ -27,25 +20,17 @@
       object-fit: contain;
     }
 
-    /* ADMIN NAVIGATION */
-
     .admin-nav-dropdown {
       position: relative;
       display: inline-block;
     }
 
     .admin-nav-dropdown summary {
-      display: flex;
-      align-items: center;
-      min-height: 42px;
       list-style: none;
       cursor: pointer;
-      padding: 9px 13px;
-      border-radius: 9px;
-      color: #d9e5f2;
-      font-size: .91rem;
-      font-weight: 700;
-      transition: background .2s, color .2s;
+      padding: 10px 12px;
+      font-weight: 600;
+      color: inherit;
     }
 
     .admin-nav-dropdown summary::-webkit-details-marker {
@@ -57,24 +42,17 @@
       font-size: 12px;
     }
 
-    .admin-nav-dropdown summary:hover,
-    .admin-nav-dropdown[open] summary {
-      color: #fff;
-      background: rgba(53,196,232,.18);
-    }
-
     .admin-nav-menu {
       position: absolute;
-      top: calc(100% + 8px);
+      top: 100%;
       right: 0;
-      z-index: 2000;
-      width: 260px;
-      max-width: min(90vw, 300px);
-      padding: 9px;
+      z-index: 1000;
+      min-width: 230px;
+      padding: 8px;
       background: #fff;
       border: 1px solid #e1e8f0;
-      border-radius: 13px;
-      box-shadow: 0 12px 30px rgba(16,26,44,.2);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(16, 26, 44, .16);
     }
 
     .admin-nav-menu a {
@@ -82,19 +60,14 @@
       padding: 11px 13px;
       border-radius: 8px;
       color: #172b4d;
-      font-size: .92rem;
-      line-height: 1.4;
       text-decoration: none;
-      white-space: normal;
-      overflow-wrap: anywhere;
+      white-space: nowrap;
     }
 
     .admin-nav-menu a:hover {
       background: #eef8fb;
       color: #087e91;
     }
-
-    /* WELCOME SECTION */
 
     .admin-welcome {
       margin-bottom: 28px;
@@ -130,7 +103,7 @@
 
     .admin-stat-card .stat-number {
       display: block;
-      font-size: clamp(2rem, 4vw, 2.6rem);
+      font-size: 2.6rem;
       line-height: 1.2;
       font-weight: 800;
       color: #55d6bc;
@@ -149,8 +122,6 @@
       color: #c5d8e5;
     }
 
-    /* ADMIN OVERVIEW CARDS */
-
     .admin-overview {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -167,12 +138,6 @@
       border: 1px solid var(--line, #e3e8f0);
       background: #fff;
       box-shadow: 0 8px 25px rgba(16, 26, 44, .045);
-      transition: transform .2s, box-shadow .2s;
-    }
-
-    .admin-option:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 13px 30px rgba(16,26,44,.09);
     }
 
     .admin-option .tag {
@@ -196,8 +161,6 @@
       margin-top: 12px;
     }
 
-    /* ADMIN ACCESS INFORMATION */
-
     .admin-access-note {
       margin-top: 25px;
       padding: 20px;
@@ -208,31 +171,9 @@
 
     .admin-access-note p {
       margin-bottom: 0;
-      overflow-wrap: anywhere;
     }
 
-    /* GENERAL ADMIN SIZING */
-
-    .admin-page .page-hero {
-      width: 100%;
-      min-width: 0;
-    }
-
-    .admin-page .section {
-      min-width: 0;
-    }
-
-    .admin-page .section-heading {
-      min-width: 0;
-    }
-
-    .admin-page .section-heading h2 {
-      overflow-wrap: anywhere;
-    }
-
-    /* TABLET */
-
-    @media (max-width: 1050px) {
+    @media(max-width: 900px) {
       .admin-overview {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -242,87 +183,15 @@
       }
     }
 
-    /* MOBILE NAVIGATION */
-
-    @media (max-width: 820px) {
-
-      .site-header {
-        gap: 10px;
-      }
-
+    @media(max-width: 600px) {
       .brand-logo {
-        width: 145px;
-        height: 48px;
-      }
-
-      .nav {
-        max-height: calc(100vh - 68px);
-        max-height: calc(100dvh - 68px);
-        overflow-y: auto;
-        overflow-x: hidden;
-        padding: 12px 16px 20px;
-      }
-
-      .nav > a {
-        width: 100%;
-        min-height: 43px;
-        display: flex;
-        align-items: center;
-      }
-
-      .admin-nav-dropdown {
-        display: block;
-        width: 100%;
-      }
-
-      .admin-nav-dropdown summary {
-        width: 100%;
-        min-height: 44px;
-        box-sizing: border-box;
-        color: #d9e5f2;
-        font-size: .95rem;
-        padding: 11px 13px;
-      }
-
-      .admin-nav-dropdown summary:hover,
-      .admin-nav-dropdown[open] summary {
-        color: #fff;
-        background: rgba(53,196,232,.18);
-      }
-
-      .admin-nav-menu {
-        position: static;
-        width: 100%;
-        max-width: 100%;
-        margin-top: 6px;
-        padding: 7px;
-        box-sizing: border-box;
-        box-shadow: none;
-        border-radius: 11px;
-        background: #fff;
-      }
-
-      .admin-nav-menu a {
-        min-height: 42px;
-        display: flex;
-        align-items: center;
-        padding: 10px 12px;
-        font-size: .9rem;
-      }
-    }
-
-    /* SMALL TABLETS AND PHONES */
-
-    @media (max-width: 600px) {
-
-      .brand-logo {
-        width: 140px;
-        height: 46px;
+        width: 155px;
+        height: 54px;
       }
 
       .admin-overview,
       .admin-stats {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: 1fr;
       }
 
       .admin-option {
@@ -333,58 +202,20 @@
         padding: 22px;
       }
 
-      .admin-welcome {
-        margin-bottom: 20px;
-      }
-
-      .admin-page .page-hero {
-        padding: 25px 20px;
-      }
-
-      .admin-access-note {
-        padding: 17px;
-      }
-
-      .admin-option .button {
+      .admin-nav-dropdown {
+        display: block;
         width: 100%;
-        align-self: stretch;
+      }
+
+      .admin-nav-menu {
+        position: static;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        box-shadow: none;
+        margin-top: 5px;
       }
     }
-
-    /* VERY SMALL PHONES */
-
-    @media (max-width: 360px) {
-
-      .brand-logo {
-        width: 125px;
-        height: 42px;
-      }
-
-      .admin-option {
-        padding: 16px;
-      }
-
-      .admin-stat-card {
-        padding: 18px;
-      }
-
-      .admin-page .page-hero {
-        padding: 21px 16px;
-      }
-    }
-
-    /* ACCESSIBILITY */
-
-    @media (prefers-reduced-motion: reduce) {
-      .admin-option {
-        transition: none;
-      }
-
-      .admin-option:hover {
-        transform: none;
-      }
-    }
-
   </style>
 </head>
 
@@ -405,7 +236,6 @@
     id="menu-toggle"
     aria-label="Toggle menu"
     aria-expanded="false"
-    aria-controls="main-nav"
   >☰</button>
 
   <nav class="nav" id="main-nav">
@@ -420,16 +250,11 @@
     <a href="about.html">About</a>
     <a href="dashboard.html">Dashboard</a>
     <a href="forum.html">Discussion Forum</a>
-    <a href="subscription.html">Subscriptions</a>
-
-    <!-- ADMIN MENU: VISIBLE TO AUTHORISED ADMIN ONLY -->
 
     <details class="admin-nav-dropdown" id="admin-nav-dropdown" hidden>
-
       <summary>Admin</summary>
 
       <div class="admin-nav-menu">
-
         <a href="admin.html">Admin Home</a>
         <a href="admin-students.html">Student Accounts</a>
         <a href="admin-post.html">Post &amp; Upload</a>
@@ -438,9 +263,8 @@
         <a href="student-performance.html">Student Performance</a>
         <a href="admin-messages.html">Student Messages</a>
         <a href="admin-forum.html">Forum Management</a>
-
+        <a href="admin-subscriptions.html">Subscription Management</a>
       </div>
-
     </details>
 
     <a class="nav-button" id="nav-auth-link" href="signin.html">
@@ -448,22 +272,16 @@
     </a>
 
   </nav>
-
 </header>
 
 
 <main class="container">
 
-  <!-- ADMIN WELCOME -->
-
   <section class="page-hero compact admin-welcome">
 
     <span class="eyebrow">ADMINISTRATION CENTRE</span>
 
-    <h1>
-      Welcome to your<br>
-      <span>control centre.</span>
-    </h1>
+    <h1>Welcome to your<br><span>control centre.</span></h1>
 
     <p>
       Manage ChemVibe's learning resources, publish educational content,
@@ -515,7 +333,6 @@
     <div class="section-heading">
 
       <div>
-
         <span class="tag">PLATFORM STATISTICS</span>
 
         <h2>ChemVibe at a glance</h2>
@@ -523,7 +340,6 @@
         <p>
           Monitor the number of registered student accounts on your platform.
         </p>
-
       </div>
 
     </div>
@@ -533,13 +349,9 @@
 
       <article class="admin-stat-card">
 
-        <span class="stat-label">
-          TOTAL REGISTERED STUDENTS
-        </span>
+        <span class="stat-label">TOTAL REGISTERED STUDENTS</span>
 
-        <strong class="stat-number" id="total-students">
-          —
-        </strong>
+        <strong class="stat-number" id="total-students">—</strong>
 
         <span class="stat-description">
           Student accounts registered on ChemVibe
@@ -559,7 +371,6 @@
     <div class="section-heading">
 
       <div>
-
         <span class="tag">ADMIN TOOLS</span>
 
         <h2>Manage your platform</h2>
@@ -568,15 +379,12 @@
           Choose a section below to carry out an administrative task.
           Each section has its own dedicated workspace.
         </p>
-
       </div>
 
     </div>
 
 
     <div class="admin-overview">
-
-      <!-- STUDENT MANAGEMENT -->
 
       <article class="admin-option">
 
@@ -596,8 +404,6 @@
       </article>
 
 
-      <!-- PUBLISHING -->
-
       <article class="admin-option">
 
         <span class="tag">PUBLISHING</span>
@@ -615,8 +421,6 @@
 
       </article>
 
-
-      <!-- CONTENT MANAGEMENT -->
 
       <article class="admin-option">
 
@@ -636,8 +440,6 @@
       </article>
 
 
-      <!-- QUIZ MANAGEMENT -->
-
       <article class="admin-option">
 
         <span class="tag">QUIZ MANAGEMENT</span>
@@ -655,8 +457,6 @@
 
       </article>
 
-
-      <!-- STUDENT PERFORMANCE -->
 
       <article class="admin-option">
 
@@ -676,8 +476,6 @@
       </article>
 
 
-      <!-- STUDENT MESSAGES -->
-
       <article class="admin-option">
 
         <span class="tag">COMMUNICATION</span>
@@ -696,8 +494,6 @@
       </article>
 
 
-      <!-- FORUM MANAGEMENT -->
-
       <article class="admin-option">
 
         <span class="tag">COMMUNITY MODERATION</span>
@@ -711,6 +507,27 @@
 
         <a class="button primary" href="admin-forum.html">
           Manage forum
+        </a>
+
+      </article>
+
+
+      <!-- SUBSCRIPTION MANAGEMENT -->
+
+      <article class="admin-option">
+
+        <span class="tag">PAYMENTS &amp; MEMBERSHIPS</span>
+
+        <h2>Subscription Management</h2>
+
+        <p>
+          Review student MTN Mobile Money payment references,
+          verify submitted transactions, approve or reject subscription
+          requests and monitor active Premium subscriptions and expiry dates.
+        </p>
+
+        <a class="button primary" href="admin-subscriptions.html">
+          Manage subscriptions
         </a>
 
       </article>
@@ -739,12 +556,8 @@
 </main>
 
 
-<!-- FOOTER -->
-
 <footer class="footer">
-
   ChemVibe admin portal — authorized access only.
-
 </footer>
 
 
@@ -776,8 +589,6 @@ const studentCountStatus = document.getElementById("student-count-status");
 let unsubscribeStudents = null;
 
 
-/* STOP STUDENT COUNTER */
-
 function stopStudentCounter() {
 
   if (unsubscribeStudents) {
@@ -787,8 +598,6 @@ function stopStudentCounter() {
 
 }
 
-
-/* START STUDENT COUNTER */
 
 function startStudentCounter() {
 
@@ -845,7 +654,7 @@ function startStudentCounter() {
 }
 
 
-/* CHECK ADMIN AUTHENTICATION */
+// CHECK ADMIN AUTHENTICATION
 
 if (!configured || !db) {
 
@@ -900,12 +709,7 @@ if (!configured || !db) {
 </script>
 
 
-<!-- MAIN WEBSITE SCRIPT -->
-
 <script type="module" src="app.js"></script>
-
-<!-- AUTHENTICATION GUARD -->
-
 <script type="module" src="./auth-guard.js"></script>
 
 </body>
