@@ -1763,12 +1763,13 @@ function initSubscriptionPage() {
       }
       return;
     }
+const paymentOverlay = byId("payment-overlay");
+const referenceElement = byId("transaction-reference");
+const phoneElement = byId("student-phone");
 
-    const selectedPlanElement = byId("selected-plan");
-    const referenceElement = byId("transaction-reference");
-    const phoneElement = byId("student-phone");
-
-    const planKey = selectedPlanElement?.value?.trim().toLowerCase();
+const planKey = (
+  paymentOverlay?.dataset.selectedPlan || ""
+).trim().toLowerCase();
     const plan = CHEMVIBE_PLANS[planKey];
 
     const reference = referenceElement?.value.trim();
