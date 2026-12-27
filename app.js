@@ -309,7 +309,6 @@ async function loadFirestoreResources(listEl) {
       card.dataset.search = [
         item.title || "",
         item.type || "Resource",
-        item.price || "",
         accessLevel
       ].join(" ").toLowerCase();
 
@@ -324,13 +323,7 @@ async function loadFirestoreResources(listEl) {
       accessTag.className = "tag";
       accessTag.textContent = isPremium ? "🔒 PREMIUM" : "✓ FREE";
 
-      const price = document.createElement("span");
-      price.className = "price";
-      price.textContent = isPremium
-        ? (item.price || "Premium access")
-        : (item.price || "Free");
-
-      meta.append(typeTag, accessTag, price);
+      meta.append(typeTag, accessTag);
 
       const heading = document.createElement("h3");
       heading.textContent = item.title || "Untitled resource";
@@ -346,6 +339,7 @@ async function loadFirestoreResources(listEl) {
       if (isPremium) {
         action.href = "subscription.html";
         action.textContent = "Subscribe to unlock";
+
         action.setAttribute(
           "aria-label",
           `Subscribe to access ${item.title || "this premium resource"}`
@@ -357,6 +351,7 @@ async function loadFirestoreResources(listEl) {
           "This material is reserved for ChemVibe Premium subscribers.";
 
         card.append(meta, heading, description, notice, action);
+
       } else {
         action.textContent = "View resource";
 
@@ -366,6 +361,7 @@ async function loadFirestoreResources(listEl) {
           action.rel = "noopener noreferrer";
         } else {
           action.href = "#library";
+
           action.addEventListener("click", (event) => {
             event.preventDefault();
             alert("This resource does not have a download link yet.");
@@ -379,10 +375,12 @@ async function loadFirestoreResources(listEl) {
     });
 
     if (count) {
-      count.textContent = `${snapshot.size} resource${snapshot.size === 1 ? "" : "s"}`;
+      count.textContent =
+        `${snapshot.size} resource${snapshot.size === 1 ? "" : "s"}`;
     }
 
     return true;
+
   } catch (error) {
     console.error("Could not load Firestore resources:", error);
 
@@ -395,8 +393,7 @@ async function loadFirestoreResources(listEl) {
 
     return false;
   }
-}
-/* =========================================
+}/* =========================================
    INITIALISE LIBRARY
    SEARCH AND RESOURCE TYPE FILTERS
 ========================================= */
