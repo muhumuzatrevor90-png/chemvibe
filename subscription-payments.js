@@ -8,186 +8,285 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import {
+  configured,
   db,
   observeAuth
 } from "./firebase.js";
 
+
+const byId = (id) => document.getElementById(id);
+
 const plans = {
-  "Weekly Premium": {
-    planKey: "weekly",
-    planName: "Weekly Premium",
+  weekly: {
+    name: "Weekly Premium",
     amount: 5000,
     durationDays: 7,
     durationMonths: 0
   },
 
-  "Monthly Premium": {
-    planKey: "monthly",
-    planName: "Monthly Premium",
+  monthly: {
+    name: "Monthly Premium",
     amount: 20000,
     durationDays: 30,
     durationMonths: 0
   },
 
-  "Semester Premium": {
-    planKey: "semester",
-    planName: "Semester Premium",
+  semester: {
+    name: "Semester Premium",
     amount: 90000,
     durationDays: 0,
     durationMonths: 6
   }
 };
 
-const byId = id => document.getElementById(id);
 
-function getCurrentUser() {
-  return new Promise((resolve, reject) => {
-    let unsubscribe = null;
+let currentUser = null;
+let submitting = false;
 
-    unsubscribe = observeAuth(user => {
-      if (unsubscribe) unsubscribe();
-      resolve(user);
-    });
 
-    setTimeout(() => {
-      if (unsubscribe) unsubscribe();
-      reject(new Error("Unable to verify your sign-in status. Please try again."));
-    }, 15000);
-  });
-}
-
-function showStatus(message, type = "pending") {
+function showStatus(message, type = "info") {
   const status = byId("payment-status");
 
-  status.style.display = "block";
+  if (!status) return;
+
   status.textContent = message;
+  status.style.display = "block";
 
-  if (type === "success") {
-    status.style.background = "#e8f8ef";
-    status.style.color = "#176b3a";
-  } else if (type === "error") {
-    status.style.background = "#fff0f0";
-    status.style.color = "#a12626";
-  } else {
-    status.style.background = "#fff7e6";
-    status.style.color = "#8a5a00";
-  }
+  status.style.color =
+    type === "success" ? "#087a45" :
+    type === "error" ? "#c62828" :
+    "#174b68";
 }
 
-function normaliseUgandanPhone(phone) {
-  return phone.replace(/[\s-]/g, "");
-}
 
-function validUgandanPhone(phone) {
-  return /^(0(7[0-9]{8}|3[0-9]{8})|\+256(7[0-9]{8}|3[0-9]{8})|256(7[0-9]{8}|3[0-9]{8}))$/.test(phone);
-}
-
-async function submitPaymentRequest() {
-  const button = byId("submit-payment");
-
-  if (button.disabled) return;
-
-  const reference = byId("transaction-reference").value.trim();
-  const phone = normaliseUgandanPhone(
-    byId("student-phone").value.trim()
-  );
-
-  const selectedPlanName = byId("selected-plan").textContent.trim();
-  const plan = plans[selectedPlanName];
-
-  if (!plan) {
-    showStatus("Please select a valid subscription plan.", "error");
-    return;
-  }
-
-  if (!reference || reference.length < 4) {
-    showStatus("Please enter a valid MTN transaction reference.", "error");
-    return;
-  }
-
-  if (!validUgandanPhone(phone)) {
-    showStatus(
-      "Please enter a valid Ugandan phone number, for example 077XXXXXXXX or +25677XXXXXXXX.",
-      "error"
-    );
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Submitting...";
-
-  try {
-    const user = await getCurrentUser();
-
-    if (!user) {
-      throw new Error("Please sign in before submitting your payment reference.");
-    }
-
-    if (!user.email) {
-      throw new Error("Your account email could not be verified. Please sign in again.");
-    }
-
-    let studentName = user.displayName || "ChemVibe Student";
-
-    const profileRef = doc(db, "users", user.uid);
-    const profileSnapshot = await getDoc(profileRef);
-
-    if (profileSnapshot.exists()) {
-      const profile = profileSnapshot.data();
-
-      if (profile.name) {
-        studentName = profile.name;
-      }
-    }
-
-    const paymentRequest = {
-      studentUid: user.uid,
-      studentName,
-      studentEmail: user.email,
-
-      planKey: plan.planKey,
-      planName: plan.planName,
-      amount: plan.amount,
-      durationDays: plan.durationDays,
-      durationMonths: plan.durationMonths,
-
-      paymentMethod: "MTN_MOBILE_MONEY",
-      transactionReference: reference,
-      studentPhone: phone,
-
-      status: "pending",
-      submittedAt: serverTimestamp()
-    };
-
-    await addDoc(collection(db, "paymentRequests"), paymentRequest);
-
-    byId("transaction-reference").value = "";
-    byId("student-phone").value = "";
-
-    showStatus(
-      "Your payment reference has been submitted successfully. Your request is now PENDING verification. Premium access will only be activated after the ChemVibe administrator confirms your payment.",
-      "success"
-    );
-
-    button.textContent = "Reference submitted";
-
-  } catch (error) {
-    console.error("Subscription payment submission error:", error);
-
-    showStatus(
-      error.message || "Something went wrong. Please try again.",
-      "error"
-    );
-
-    button.disabled = false;
-    button.textContent = "Submit reference";
-  }
-}
-
-document.addEventListener("DOMContentLoaded", () => {
+function setSubmitButtonLoading(loading) {
   const button = byId("submit-payment");
 
   if (!button) return;
 
-  button.addEventListener("click", submitPaymentRequest);
-});
+  button.disabled = loading;
+
+  button.textContent = loading
+    ? "Submitting payment reference..."
+    : "Submit payment reference";
+}
+
+
+function getAuthenticatedUser() {
+  return new Promise((resolve) => {
+
+    const unsubscribe = observeAuth((user) => {
+      unsubscribe();
+      resolve(user);
+    });
+
+  });
+}
+
+
+async function getStudentDetails(user) {
+
+  let studentName =
+    user.displayName ||
+    user.email?.split("@")[0] ||
+    "ChemVibe Student";
+
+  let studentEmail = user.email || "";
+
+  try {
+
+    const profileRef = doc(db, "users", user.uid);
+    const profileSnap = await getDoc(profileRef);
+
+    if (profileSnap.exists()) {
+
+      const profile = profileSnap.data();
+
+      studentName =
+        profile.name ||
+        studentName;
+
+      studentEmail =
+        profile.email ||
+        studentEmail;
+
+    }
+
+  } catch (error) {
+
+    console.warn("Could not load student profile:", error);
+
+  }
+
+  return {
+    studentName,
+    studentEmail
+  };
+}
+
+
+async function submitPaymentReference() {
+
+  if (submitting) return;
+
+  if (!configured || !db) {
+    showStatus(
+      "ChemVibe payment services are currently unavailable. Please try again later.",
+      "error"
+    );
+    return;
+  }
+
+  const reference = byId("transaction-reference")?.value.trim() || "";
+  const phone = byId("student-phone")?.value.trim() || "";
+
+  const overlay = byId("payment-overlay");
+
+  const planKey = overlay?.dataset.selectedPlan || "";
+
+  const plan = plans[planKey];
+
+
+  if (!plan) {
+    showStatus(
+      "Please select a valid subscription plan before submitting.",
+      "error"
+    );
+    return;
+  }
+
+  if (reference.length < 3 || reference.length > 80) {
+    showStatus(
+      "Enter a valid MTN transaction reference.",
+      "error"
+    );
+    return;
+  }
+
+  if (!/^[0-9+ ]{9,15}$/.test(phone)) {
+    showStatus(
+      "Enter a valid phone number used for the payment.",
+      "error"
+    );
+    return;
+  }
+
+
+  submitting = true;
+  setSubmitButtonLoading(true);
+
+  try {
+
+    const user = currentUser || await getAuthenticatedUser();
+
+    if (!user) {
+      throw new Error(
+        "Please sign in to your ChemVibe account before submitting your payment reference."
+      );
+    }
+
+    const {
+      studentName,
+      studentEmail
+    } = await getStudentDetails(user);
+
+
+    const paymentRequest = {
+
+      studentUid: user.uid,
+
+      studentName,
+      studentEmail,
+
+      planKey,
+      planName: plan.name,
+
+      amount: plan.amount,
+
+      durationDays: plan.durationDays,
+      durationMonths: plan.durationMonths,
+
+      paymentMethod: "MTN_MOBILE_MONEY",
+
+      transactionReference: reference,
+      studentPhone: phone,
+
+      status: "pending",
+
+      submittedAt: serverTimestamp()
+
+    };
+
+
+    // Save the request for administrator verification.
+    const requestRef = await addDoc(
+      collection(db, "paymentRequests"),
+      paymentRequest
+    );
+
+
+    showStatus(
+      "Your payment reference has been successfully submitted to ChemVibe. Your request is now PENDING verification. The administrator will verify the MTN transaction before activating your Premium subscription. Keep your transaction confirmation message.",
+      "success"
+    );
+
+
+    // Prevent accidental repeat submission.
+    const submitButton = byId("submit-payment");
+
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Reference submitted";
+    }
+
+    console.log(
+      "ChemVibe payment request submitted:",
+      requestRef.id
+    );
+
+
+  } catch (error) {
+
+    console.error("Payment submission error:", error);
+
+    showStatus(
+      error.code === "permission-denied"
+        ? "Firebase rejected this payment request. Check that your Firestore security rules allow valid student payment submissions."
+        : error.message || "Payment submission failed. Please try again.",
+      "error"
+    );
+
+    submitting = false;
+    setSubmitButtonLoading(false);
+
+    return;
+
+  }
+
+  submitting = false;
+
+}
+
+
+// INITIALISE PAYMENT PAGE
+
+async function initSubscriptionPayments() {
+
+  const submitButton = byId("submit-payment");
+
+  if (!submitButton) return;
+
+  currentUser = await getAuthenticatedUser();
+
+  submitButton.addEventListener("click", (event) => {
+
+    event.preventDefault();
+
+    submitPaymentReference();
+
+  });
+
+}
+
+
+initSubscriptionPayments();
