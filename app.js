@@ -248,6 +248,7 @@ function initStudentTracking() {
    FREE AND PREMIUM RESOURCE DISPLAY
 ========================================= */
 
+
 async function loadFirestoreResources(listEl) {
   if (!listEl) return false;
 
@@ -275,25 +276,41 @@ async function loadFirestoreResources(listEl) {
   }
 
   try {
-    const resourcesQuery = query(
-      collection(db, "resources"),
-      orderBy("createdAt", "desc")
-    );
+    const user = await new Promise((resolve) => {
+      let unsubscribe = null;
 
-    const snapshot = await getDocs(resourcesQuery);
+      unsubscribe = observeAuth((authUser) => {
+        if (unsubscribe) unsubscribe();
+        resolve(authUser || null);
+      });
+    });
 
-    if (snapshot.empty) {
+    if (!user) {
+      if (count) count.textContent = "Sign in required";
+
+      if (empty) {
+        empty.textContent = "Please sign in to access the resource library.";
+        empty.hidden = false;
+      }
+
+      return false;
+    }
+
+    const { resources, isPremiumActive } =
+      await getAccessibleResources(user);
+
+    if (resources.length === 0) {
       if (count) count.textContent = "0 resources";
 
       if (empty) {
-        empty.textContent = "No resources have been published yet.";
+        empty.textContent = "No accessible resources have been published yet.";
         empty.hidden = false;
       }
 
       return true;
     }
 
-    snapshot.forEach((resourceDoc) => {
+    resources.forEach((resourceDoc) => {
       const item = resourceDoc.data();
 
       const accessLevel =
@@ -321,7 +338,7 @@ async function loadFirestoreResources(listEl) {
 
       const accessTag = document.createElement("span");
       accessTag.className = "tag";
-      accessTag.textContent = isPremium ? "🔒 PREMIUM" : "✓ FREE";
+      accessTag.textContent = isPremium ? "★ PREMIUM" : "✓ FREE";
 
       meta.append(typeTag, accessTag);
 
@@ -336,19 +353,14 @@ async function loadFirestoreResources(listEl) {
       action.className = "button secondary";
       action.style.marginTop = "auto";
 
-      if (isPremium) {
+      if (isPremium && !isPremiumActive && !isAdmin(user)) {
         action.href = "subscription.html";
         action.textContent = "Subscribe to unlock";
-
-        action.setAttribute(
-          "aria-label",
-          `Subscribe to access ${item.title || "this premium resource"}`
-        );
 
         const notice = document.createElement("p");
         notice.className = "muted";
         notice.textContent =
-          "This material is reserved for ChemVibe Premium subscribers.";
+          "This resource is available to active Premium subscribers.";
 
         card.append(meta, heading, description, notice, action);
 
@@ -376,7 +388,7 @@ async function loadFirestoreResources(listEl) {
 
     if (count) {
       count.textContent =
-        `${snapshot.size} resource${snapshot.size === 1 ? "" : "s"}`;
+        `${resources.length} accessible resource${resources.length === 1 ? "" : "s"}`;
     }
 
     return true;
@@ -387,12 +399,15 @@ async function loadFirestoreResources(listEl) {
     if (count) count.textContent = "Resources unavailable";
 
     if (empty) {
-      empty.textContent = "Could not load resources. Please refresh the page.";
+      empty.textContent =
+        "Could not load resources. Please refresh the page.";
       empty.hidden = false;
     }
 
     return false;
   }
+}
+
 }/* =========================================
    INITIALISE LIBRARY
    SEARCH AND RESOURCE TYPE FILTERS
@@ -1679,6 +1694,254 @@ function registerChemVibeServiceWorker() {
     });
 }
 
+/* =========================================
+   CHEMVIBE SUBSCRIPTIONS
+   STUDENT PAYMENT REFERENCE SUBMISSION
+========================================= */
+
+const CHEMVIBE_PLANS = {
+  weekly: {
+    planKey: "weekly",
+    planName: "Weekly",
+    amount: 5000,
+    durationDays: 7,
+    durationMonths: 0
+  },
+  monthly: {
+    planKey: "monthly",
+    planName: "Monthly",
+    amount: 20000,
+    durationDays: 30,
+    durationMonths: 0
+  },
+  semester: {
+    planKey: "semester",
+    planName: "Semester",
+    amount: 90000,
+    durationDays: 0,
+    durationMonths: 6
+  }
+};
+
+function initSubscriptionPage() {
+  const submitButton = byId("submit-payment");
+  const statusElement = byId("payment-status");
+
+  if (!submitButton) return;
+
+  let currentUser = null;
+  let submitting = false;
+
+  observeAuth((user) => {
+    currentUser = user || null;
+  });
+
+  submitButton.addEventListener("click", async (event) => {
+    event.preventDefault();
+
+    if (submitting) return;
+
+    if (!configured || !db) {
+      if (statusElement) {
+        statusElement.textContent =
+          "Payment submission is temporarily unavailable.";
+      }
+      return;
+    }
+
+    if (!currentUser) {
+      if (statusElement) {
+        statusElement.textContent =
+          "Please sign in before submitting your payment.";
+      }
+      return;
+    }
+
+    if (isAdmin(currentUser)) {
+      if (statusElement) {
+        statusElement.textContent =
+          "Admin accounts do not need student subscriptions.";
+      }
+      return;
+    }
+
+    const selectedPlanElement = byId("selected-plan");
+    const referenceElement = byId("transaction-reference");
+    const phoneElement = byId("student-phone");
+
+    const planKey = selectedPlanElement?.value?.trim().toLowerCase();
+    const plan = CHEMVIBE_PLANS[planKey];
+
+    const reference = referenceElement?.value.trim();
+    const phone = phoneElement?.value.trim();
+
+    if (!plan) {
+      if (statusElement) {
+        statusElement.textContent =
+          "Please select a valid subscription plan.";
+      }
+      return;
+    }
+
+    if (!reference || reference.length < 5) {
+      if (statusElement) {
+        statusElement.textContent =
+          "Enter your valid Mobile Money transaction reference.";
+      }
+      referenceElement?.focus();
+      return;
+    }
+
+    if (!phone || !/^[+0-9\s-]{9,15}$/.test(phone)) {
+      if (statusElement) {
+        statusElement.textContent =
+          "Enter the phone number used to make the payment.";
+      }
+      phoneElement?.focus();
+      return;
+    }
+
+    submitting = true;
+    submitButton.disabled = true;
+    if (statusElement) {
+      statusElement.textContent = "Submitting your payment reference...";
+    }
+
+    try {
+      const profileSnapshot = await getDoc(
+        doc(db, "users", currentUser.uid)
+      );
+
+      const profile = profileSnapshot.exists()
+        ? profileSnapshot.data()
+        : {};
+
+      const studentName =
+        profile.name ||
+        currentUser.displayName ||
+        "ChemVibe student";
+
+      await addDoc(collection(db, "paymentRequests"), {
+        studentUid: currentUser.uid,
+        studentName,
+        studentEmail: currentUser.email || "",
+        planKey: plan.planKey,
+        planName: plan.planName,
+        amount: plan.amount,
+        durationDays: plan.durationDays,
+        durationMonths: plan.durationMonths,
+        paymentMethod: "MTN_MOBILE_MONEY",
+        transactionReference: reference,
+        studentPhone: phone,
+        status: "pending",
+        submittedAt: serverTimestamp()
+      });
+
+      if (referenceElement) referenceElement.value = "";
+      if (phoneElement) phoneElement.value = "";
+
+      if (statusElement) {
+        statusElement.textContent =
+          "Your payment reference has been submitted successfully. " +
+          "Your request is pending admin verification. Premium access " +
+          "will activate after your payment has been confirmed.";
+      }
+
+    } catch (error) {
+      console.error("Payment reference submission failed:", error);
+
+      if (statusElement) {
+        statusElement.textContent =
+          "We could not submit your payment reference. Please try again.";
+      }
+
+    } finally {
+      submitting = false;
+      submitButton.disabled = false;
+    }
+  });
+}
+
+
+/* =========================================
+   CHECK STUDENT PREMIUM SUBSCRIPTION
+========================================= */
+
+async function hasActivePremiumSubscription(user) {
+  if (!configured || !db || !user || isAdmin(user)) {
+    return false;
+  }
+
+  try {
+    const subscriptionSnapshot = await getDoc(
+      doc(db, "subscriptions", user.uid)
+    );
+
+    if (!subscriptionSnapshot.exists()) return false;
+
+    const subscription = subscriptionSnapshot.data();
+
+    if (subscription.status !== "active") return false;
+    if (!subscription.expiresAt?.toDate) return false;
+
+    return subscription.expiresAt.toDate() > new Date();
+
+  } catch (error) {
+    console.error("Could not check subscription:", error);
+    return false;
+  }
+}
+
+
+/* =========================================
+   LOAD ACCESSIBLE RESOURCES
+   FIRESTORE SECURITY RULES REQUIRE
+   SEPARATE FREE AND PREMIUM QUERIES
+========================================= */
+
+async function getAccessibleResources(user) {
+  const resourcesRef = collection(db, "resources");
+
+  const freeQuery = query(
+    resourcesRef,
+    where("accessLevel", "==", "free")
+  );
+
+  const freeSnapshot = await getDocs(freeQuery);
+
+  const isPremiumActive =
+    user && !isAdmin(user)
+      ? await hasActivePremiumSubscription(user)
+      : false;
+
+  const premiumQuery = query(
+    resourcesRef,
+    where("accessLevel", "==", "premium")
+  );
+
+  let premiumSnapshot = null;
+
+  if (isAdmin(user) || isPremiumActive) {
+    premiumSnapshot = await getDocs(premiumQuery);
+  }
+
+  const resources = [
+    ...freeSnapshot.docs,
+    ...(premiumSnapshot ? premiumSnapshot.docs : [])
+  ];
+
+  resources.sort((a, b) => {
+    const aTime = a.data().createdAt?.toMillis?.() || 0;
+    const bTime = b.data().createdAt?.toMillis?.() || 0;
+    return bTime - aTime;
+  });
+
+  return {
+    resources,
+    isPremiumActive
+  };
+}
+
 
 /* =========================================
    START WEBSITE FEATURES
@@ -1697,5 +1960,5 @@ initProfile();
 initStudentMessaging();
 initDashboard();
 initPasswordVisibility();
-
+initSubscriptionPage();
 registerChemVibeServiceWorker();
