@@ -1,0 +1,1055 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a2c">
+  <meta name="description" content="ChemVibe administrator subscription and payment verification.">
+
+  <title>Subscription Management — ChemVibe Admin</title>
+
+  <link rel="icon" type="image/png" href="chemvibe-logo.png">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .admin-sub-page {
+      padding: 40px 0 65px;
+      min-height: 65vh;
+    }
+
+    .admin-sub-heading {
+      margin-bottom: 28px;
+    }
+
+    .admin-sub-heading h1 {
+      color: var(--navy, #101a2c);
+      margin-bottom: 8px;
+    }
+
+    .admin-sub-heading p {
+      color: #64748b;
+      line-height: 1.7;
+    }
+
+    .admin-sub-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+
+    .admin-sub-stat {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 15px;
+      padding: 22px;
+      box-shadow: 0 7px 22px rgba(16,26,44,.05);
+    }
+
+    .admin-sub-stat span {
+      display: block;
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .admin-sub-stat strong {
+      display: block;
+      color: #101a2c;
+      font-size: 30px;
+      margin-top: 9px;
+    }
+
+    .admin-sub-panel {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 7px 22px rgba(16,26,44,.045);
+    }
+
+    .admin-sub-panel h2 {
+      color: #101a2c;
+      font-size: 21px;
+      margin: 0 0 8px;
+    }
+
+    .admin-sub-panel-intro {
+      color: #718096;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .admin-sub-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .admin-sub-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 850px;
+      text-align: left;
+    }
+
+    .admin-sub-table th {
+      padding: 14px 12px;
+      background: #f1f6fa;
+      color: #40536b;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      white-space: nowrap;
+    }
+
+    .admin-sub-table td {
+      padding: 15px 12px;
+      border-bottom: 1px solid #edf1f5;
+      color: #40536b;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    .admin-sub-table td strong {
+      color: #101a2c;
+    }
+
+    .admin-sub-muted {
+      color: #8794a5;
+      font-size: 12px;
+      display: block;
+      margin-top: 5px;
+      overflow-wrap: anywhere;
+    }
+
+    .admin-sub-status {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .status-pending {
+      background: #fff4d9;
+      color: #936000;
+    }
+
+    .status-approved,
+    .status-active {
+      background: #e4f8ec;
+      color: #16713c;
+    }
+
+    .status-rejected,
+    .status-expired {
+      background: #ffebeb;
+      color: #a12c2c;
+    }
+
+    .admin-sub-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-sub-actions button {
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .admin-sub-approve {
+      background: #159b61;
+      color: #fff;
+    }
+
+    .admin-sub-reject {
+      background: #fff0f0;
+      color: #a12626;
+    }
+
+    .admin-sub-approve:hover {
+      background: #087a49;
+    }
+
+    .admin-sub-reject:hover {
+      background: #ffdddd;
+    }
+
+    .admin-sub-actions button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .admin-sub-message {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 22px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .admin-sub-message.error {
+      display: block;
+      background: #fff0f0;
+      color: #a12626;
+    }
+
+    .admin-sub-message.success {
+      display: block;
+      background: #e8f8ef;
+      color: #176b3a;
+    }
+
+    .admin-sub-message.info {
+      display: block;
+      background: #eaf7fb;
+      color: #087c9d;
+    }
+
+    .admin-sub-empty {
+      text-align: center;
+      padding: 35px 15px;
+      color: #8794a5;
+      font-size: 14px;
+    }
+
+    .admin-sub-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .admin-sub-refresh {
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 16px;
+      background: #101a2c;
+      color: #fff;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .admin-sub-refresh:hover {
+      background: #159fc5;
+    }
+
+    .admin-sub-back {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #087c9d;
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .admin-sub-back:hover {
+      text-decoration: underline;
+    }
+
+    .admin-sub-security-note {
+      padding: 17px;
+      background: #f1f6fa;
+      border-radius: 11px;
+      color: #506176;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    @media(max-width: 700px) {
+      .admin-sub-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .admin-sub-panel {
+        padding: 18px 14px;
+      }
+
+      .admin-sub-heading h1 {
+        font-size: 27px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="ChemVibe Home">
+    <img class="brand-logo" src="chemvibe-logo.png" alt="ChemVibe">
+  </a>
+
+  <button
+    class="menu-toggle"
+    id="menu-toggle"
+    aria-label="Toggle menu"
+    aria-expanded="false"
+  >☰</button>
+
+  <nav class="nav" id="main-nav">
+    <a href="index.html">Library</a>
+    <a href="blog.html">Blog</a>
+    <a href="classes.html">Live classes</a>
+    <a href="quiz.html">Quizzes</a>
+    <a href="videos.html">Video Learning</a>
+    <a href="subscription.html">Subscriptions</a>
+    <a href="profile.html">Profile</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="forum.html">Discussion Forum</a>
+    <a href="admin.html">Admin</a>
+    <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
+  </nav>
+</header>
+
+<main class="container admin-sub-page">
+
+  <a class="admin-sub-back" href="admin.html">
+    ← Back to Admin Dashboard
+  </a>
+
+  <section class="admin-sub-heading">
+    <span class="eyebrow">CHEMVIBE ADMINISTRATION</span>
+    <h1>Subscription Management</h1>
+    <p>
+      Verify MTN Mobile Money payments, approve subscriptions
+      and monitor students' Premium access.
+    </p>
+  </section>
+
+  <div id="admin-sub-message" class="admin-sub-message" role="status"></div>
+
+  <section class="admin-sub-stats">
+
+    <article class="admin-sub-stat">
+      <span>Pending payment requests</span>
+      <strong id="pending-count">—</strong>
+    </article>
+
+    <article class="admin-sub-stat">
+      <span>Active Premium subscriptions</span>
+      <strong id="active-count">—</strong>
+    </article>
+
+    <article class="admin-sub-stat">
+      <span>Total payment requests</span>
+      <strong id="total-count">—</strong>
+    </article>
+
+  </section>
+
+  <section class="admin-sub-panel">
+
+    <div class="admin-sub-toolbar">
+      <div>
+        <h2>Payment Verification</h2>
+        <p class="admin-sub-panel-intro">
+          Check the transaction in your MTN Mobile Money records
+          before approving a student's request.
+        </p>
+      </div>
+
+      <button class="admin-sub-refresh" id="refresh-subscriptions">
+        Refresh records
+      </button>
+    </div>
+
+    <div class="admin-sub-table-wrap">
+      <table class="admin-sub-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Plan</th>
+            <th>Amount</th>
+            <th>MTN Reference</th>
+            <th>Phone</th>
+            <th>Submitted</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="payment-requests-body">
+          <tr>
+            <td colspan="8" class="admin-sub-empty">
+              Loading payment requests...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+  <section class="admin-sub-panel">
+
+    <h2>Student Premium Subscriptions</h2>
+
+    <p class="admin-sub-panel-intro">
+      Review activated subscriptions and their expiry dates.
+    </p>
+
+    <div class="admin-sub-table-wrap">
+      <table class="admin-sub-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Email</th>
+            <th>Plan</th>
+            <th>Amount</th>
+            <th>Started</th>
+            <th>Expires</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody id="active-subscriptions-body">
+          <tr>
+            <td colspan="7" class="admin-sub-empty">
+              Loading subscriptions...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+  <div class="admin-sub-security-note">
+    <strong>Payment security:</strong>
+    A submitted transaction reference is not proof of payment.
+    Always confirm the transaction, recipient and amount in your
+    actual MTN Mobile Money records before approving a request.
+    Approval activates Premium access for the student account
+    associated with that payment request.
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-links">
+      <h3>Quick Links</h3>
+      <nav>
+        <a href="index.html">Library</a>
+        <a href="subscription.html">Subscriptions</a>
+        <a href="admin.html">Admin Dashboard</a>
+      </nav>
+    </div>
+
+    <div class="footer-credits">
+      <p>
+        <strong>Website Creator &amp; Founder:</strong><br>
+        Muhumuza Trevor Mbabazi
+      </p>
+      <p>
+        <strong>Content Creator:</strong><br>
+        Dr. Ruth Mbabazi
+      </p>
+      <p>© 2026 ChemVibe. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+  import {
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    query,
+    orderBy,
+    runTransaction,
+    serverTimestamp,
+    Timestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  import {
+    db,
+    observeAuth,
+    isAdmin
+  } from "./firebase.js";
+
+  const byId = id => document.getElementById(id);
+
+  let adminUser = null;
+  let paymentRequests = [];
+  let subscriptions = [];
+
+  function showMessage(message, type = "info") {
+    const element = byId("admin-sub-message");
+    element.textContent = message;
+    element.className = "admin-sub-message " + type;
+  }
+
+  function clearMessage() {
+    const element = byId("admin-sub-message");
+    element.textContent = "";
+    element.className = "admin-sub-message";
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function formatMoney(amount) {
+    return "UGX " + Number(amount || 0).toLocaleString("en-UG");
+  }
+
+  function formatDate(value) {
+    if (!value) return "—";
+
+    const date = value.toDate
+      ? value.toDate()
+      : new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "—";
+
+    return date.toLocaleString("en-UG", {
+      dateStyle: "medium",
+      timeStyle: "short"
+    });
+  }
+
+  function statusClass(status) {
+    const safeStatus = String(status || "").toLowerCase();
+
+    if (safeStatus === "approved") return "status-approved";
+    if (safeStatus === "active") return "status-active";
+    if (safeStatus === "rejected") return "status-rejected";
+    if (safeStatus === "expired") return "status-expired";
+
+    return "status-pending";
+  }
+
+  function planDuration(request) {
+    if (request.durationMonths === 6) return "6 months";
+    if (request.durationDays) return request.durationDays + " days";
+    return "—";
+  }
+
+  function addDays(date, days) {
+    const result = new Date(date);
+    result.setDate(result.getDate() + days);
+    return result;
+  }
+
+  // Add calendar months without allowing dates such as
+  // 31 August + 6 months to roll into the following month.
+  function addCalendarMonths(date, months) {
+    const result = new Date(date);
+    const originalDay = result.getDate();
+
+    result.setDate(1);
+    result.setMonth(result.getMonth() + months);
+
+    const lastDay = new Date(
+      result.getFullYear(),
+      result.getMonth() + 1,
+      0
+    ).getDate();
+
+    result.setDate(Math.min(originalDay, lastDay));
+
+    return result;
+  }
+
+  function calculateExpiry(startDate, request) {
+    if (request.planKey === "weekly") {
+      return addDays(startDate, 7);
+    }
+
+    if (request.planKey === "monthly") {
+      return addDays(startDate, 30);
+    }
+
+    if (request.planKey === "semester") {
+      return addCalendarMonths(startDate, 6);
+    }
+
+    throw new Error("Unrecognised subscription plan.");
+  }
+
+  function validatePaymentRequest(request) {
+    const plans = {
+      weekly: {
+        planName: "Weekly Premium",
+        amount: 5000,
+        durationDays: 7,
+        durationMonths: 0
+      },
+      monthly: {
+        planName: "Monthly Premium",
+        amount: 20000,
+        durationDays: 30,
+        durationMonths: 0
+      },
+      semester: {
+        planName: "Semester Premium",
+        amount: 90000,
+        durationDays: 0,
+        durationMonths: 6
+      }
+    };
+
+    const plan = plans[request.planKey];
+
+    if (!plan) {
+      throw new Error("The payment request has an invalid plan.");
+    }
+
+    if (
+      request.planName !== plan.planName ||
+      request.amount !== plan.amount ||
+      request.durationDays !== plan.durationDays ||
+      request.durationMonths !== plan.durationMonths
+    ) {
+      throw new Error("The payment request contains inconsistent plan details.");
+    }
+
+    if (
+      !request.studentUid ||
+      !request.studentEmail ||
+      !request.transactionReference ||
+      request.paymentMethod !== "MTN_MOBILE_MONEY"
+    ) {
+      throw new Error("The payment request is missing required information.");
+    }
+  }
+
+  async function approvePayment(requestId) {
+    const requestRef = doc(db, "paymentRequests", requestId);
+
+    await runTransaction(db, async transaction => {
+      const requestSnapshot = await transaction.get(requestRef);
+
+      if (!requestSnapshot.exists()) {
+        throw new Error("This payment request no longer exists.");
+      }
+
+      const payment = requestSnapshot.data();
+
+      if (payment.status !== "pending") {
+        throw new Error("This payment request has already been reviewed.");
+      }
+
+      validatePaymentRequest(payment);
+
+      const subscriptionRef = doc(
+        db,
+        "subscriptions",
+        payment.studentUid
+      );
+
+      const subscriptionSnapshot = await transaction.get(subscriptionRef);
+
+      const now = new Date();
+
+      let subscriptionStart = now;
+
+      if (subscriptionSnapshot.exists()) {
+        const existing = subscriptionSnapshot.data();
+
+        if (
+          existing.status === "active" &&
+          existing.expiresAt &&
+          existing.expiresAt.toDate() > now
+        ) {
+          subscriptionStart = existing.expiresAt.toDate();
+        }
+      }
+
+      const expiryDate = calculateExpiry(subscriptionStart, payment);
+
+      const subscriptionData = {
+        studentUid: payment.studentUid,
+        studentName: payment.studentName,
+        studentEmail: payment.studentEmail,
+
+        planKey: payment.planKey,
+        planName: payment.planName,
+        amount: payment.amount,
+
+        status: "active",
+        startedAt: Timestamp.fromDate(subscriptionStart),
+        expiresAt: Timestamp.fromDate(expiryDate),
+
+        paymentRequestId: requestId,
+        transactionReference: payment.transactionReference,
+        paymentMethod: payment.paymentMethod,
+
+        updatedAt: serverTimestamp()
+      };
+
+      transaction.update(requestRef, {
+        status: "approved",
+        reviewedAt: serverTimestamp(),
+        reviewedBy: adminUser.email,
+        adminNote: "Payment verified and Premium access activated."
+      });
+
+      transaction.set(subscriptionRef, subscriptionData);
+    });
+  }
+
+  async function rejectPayment(requestId) {
+    const requestRef = doc(db, "paymentRequests", requestId);
+
+    await runTransaction(db, async transaction => {
+      const requestSnapshot = await transaction.get(requestRef);
+
+      if (!requestSnapshot.exists()) {
+        throw new Error("This payment request no longer exists.");
+      }
+
+      if (requestSnapshot.data().status !== "pending") {
+        throw new Error("This payment request has already been reviewed.");
+      }
+
+      transaction.update(requestRef, {
+        status: "rejected",
+        reviewedAt: serverTimestamp(),
+        reviewedBy: adminUser.email,
+        adminNote: "Payment could not be verified."
+      });
+    });
+  }
+
+  function renderPaymentRequests() {
+    const tbody = byId("payment-requests-body");
+
+    if (!paymentRequests.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="8" class="admin-sub-empty">
+            No payment requests have been submitted yet.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = paymentRequests.map(item => {
+      const data = item.data;
+      const status = String(data.status || "pending").toLowerCase();
+
+      const actions = status === "pending"
+        ? `
+          <div class="admin-sub-actions">
+            <button
+              class="admin-sub-approve"
+              data-payment-action="approve"
+              data-request-id="${escapeHtml(item.id)}"
+            >Approve</button>
+
+            <button
+              class="admin-sub-reject"
+              data-payment-action="reject"
+              data-request-id="${escapeHtml(item.id)}"
+            >Reject</button>
+          </div>
+        `
+        : `<span class="admin-sub-muted">Reviewed</span>`;
+
+      return `
+        <tr>
+          <td>
+            <strong>${escapeHtml(data.studentName)}</strong>
+            <span class="admin-sub-muted">${escapeHtml(data.studentEmail)}</span>
+          </td>
+
+          <td>
+            <strong>${escapeHtml(data.planName)}</strong>
+            <span class="admin-sub-muted">${planDuration(data)}</span>
+          </td>
+
+          <td><strong>${formatMoney(data.amount)}</strong></td>
+
+          <td>
+            <strong>${escapeHtml(data.transactionReference)}</strong>
+          </td>
+
+          <td>${escapeHtml(data.studentPhone)}</td>
+
+          <td>${formatDate(data.submittedAt)}</td>
+
+          <td>
+            <span class="admin-sub-status ${statusClass(status)}">
+              ${escapeHtml(status)}
+            </span>
+          </td>
+
+          <td>${actions}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderSubscriptions() {
+    const tbody = byId("active-subscriptions-body");
+
+    if (!subscriptions.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" class="admin-sub-empty">
+            No Premium subscriptions have been activated yet.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    const now = new Date();
+
+    tbody.innerHTML = subscriptions.map(item => {
+      const data = item.data;
+
+      const expiry = data.expiresAt?.toDate
+        ? data.expiresAt.toDate()
+        : null;
+
+      const active = data.status === "active" &&
+        expiry &&
+        expiry > now;
+
+      const displayedStatus = active
+        ? "active"
+        : data.status === "active"
+          ? "expired"
+          : data.status || "unknown";
+
+      return `
+        <tr>
+          <td>
+            <strong>${escapeHtml(data.studentName)}</strong>
+            <span class="admin-sub-muted">${escapeHtml(data.studentUid)}</span>
+          </td>
+
+          <td>${escapeHtml(data.studentEmail)}</td>
+
+          <td>${escapeHtml(data.planName)}</td>
+
+          <td>${formatMoney(data.amount)}</td>
+
+          <td>${formatDate(data.startedAt)}</td>
+
+          <td>${formatDate(data.expiresAt)}</td>
+
+          <td>
+            <span class="admin-sub-status ${statusClass(displayedStatus)}">
+              ${escapeHtml(displayedStatus)}
+            </span>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  async function loadRecords() {
+    clearMessage();
+
+    byId("refresh-subscriptions").disabled = true;
+    byId("refresh-subscriptions").textContent = "Loading...";
+
+    try {
+      const [requestSnapshot, subscriptionSnapshot] = await Promise.all([
+        getDocs(query(
+          collection(db, "paymentRequests"),
+          orderBy("submittedAt", "desc")
+        )),
+
+        getDocs(collection(db, "subscriptions"))
+      ]);
+
+      paymentRequests = requestSnapshot.docs.map(snapshot => ({
+        id: snapshot.id,
+        data: snapshot.data()
+      }));
+
+      subscriptions = subscriptionSnapshot.docs.map(snapshot => ({
+        id: snapshot.id,
+        data: snapshot.data()
+      }));
+
+      const pending = paymentRequests.filter(
+        item => item.data.status === "pending"
+      ).length;
+
+      const active = subscriptions.filter(item => {
+        const data = item.data;
+
+        return data.status === "active" &&
+          data.expiresAt &&
+          data.expiresAt.toDate() > new Date();
+      }).length;
+
+      byId("pending-count").textContent = pending;
+      byId("active-count").textContent = active;
+      byId("total-count").textContent = paymentRequests.length;
+
+      renderPaymentRequests();
+      renderSubscriptions();
+
+    } catch (error) {
+      console.error("Subscription records error:", error);
+
+      showMessage(
+        "Unable to load subscription records. Check your Firestore rules and internet connection.",
+        "error"
+      );
+    } finally {
+      byId("refresh-subscriptions").disabled = false;
+      byId("refresh-subscriptions").textContent = "Refresh records";
+    }
+  }
+
+  byId("payment-requests-body").addEventListener("click", async event => {
+    const button = event.target.closest("[data-payment-action]");
+
+    if (!button) return;
+
+    const action = button.dataset.paymentAction;
+    const requestId = button.dataset.requestId;
+
+    if (!requestId) return;
+
+    const request = paymentRequests.find(item => item.id === requestId);
+
+    if (!request) {
+      showMessage("Payment request not found. Refresh and try again.", "error");
+      return;
+    }
+
+    if (action === "approve") {
+      const payment = request.data;
+
+      const confirmed = window.confirm(
+        "Have you personally verified this MTN payment?\n\n" +
+        "Student: " + payment.studentName + "\n" +
+        "Plan: " + payment.planName + "\n" +
+        "Amount: " + formatMoney(payment.amount) + "\n" +
+        "Transaction reference: " + payment.transactionReference + "\n\n" +
+        "Only approve if the money was actually received."
+      );
+
+      if (!confirmed) return;
+
+      button.disabled = true;
+
+      try {
+        await approvePayment(requestId);
+
+        showMessage(
+          "Payment approved. Premium access has been activated or extended for " +
+          payment.studentName + ".",
+          "success"
+        );
+
+        await loadRecords();
+
+      } catch (error) {
+        console.error("Payment approval error:", error);
+
+        showMessage(
+          error.message || "Could not approve this payment.",
+          "error"
+        );
+
+        button.disabled = false;
+      }
+
+      return;
+    }
+
+    if (action === "reject") {
+      const confirmed = window.confirm(
+        "Are you sure you want to reject this payment request?"
+      );
+
+      if (!confirmed) return;
+
+      button.disabled = true;
+
+      try {
+        await rejectPayment(requestId);
+
+        showMessage("Payment request rejected.", "success");
+
+        await loadRecords();
+
+      } catch (error) {
+        console.error("Payment rejection error:", error);
+
+        showMessage(
+          error.message || "Could not reject this payment.",
+          "error"
+        );
+
+        button.disabled = false;
+      }
+    }
+  });
+
+  byId("refresh-subscriptions").addEventListener("click", loadRecords);
+
+  // Authenticate and protect this page.
+  const authReady = new Promise(resolve => {
+    let unsubscribe = null;
+
+    unsubscribe = observeAuth(user => {
+      if (unsubscribe) unsubscribe();
+
+      if (!user) {
+        window.location.replace("signin.html");
+        resolve(false);
+        return;
+      }
+
+      if (!isAdmin(user)) {
+        window.location.replace("index.html");
+        resolve(false);
+        return;
+      }
+
+      adminUser = user;
+      resolve(true);
+    });
+  });
+
+  if (await authReady) {
+    await loadRecords();
+  }
+</script>
+
+<script>
+  // Mobile navigation.
+  const menuToggle = document.getElementById("menu-toggle");
+  const mainNav = document.getElementById("main-nav");
+
+  if (menuToggle && mainNav) {
+    menuToggle.addEventListener("click", () => {
+      const open = mainNav.classList.toggle("active");
+      menuToggle.setAttribute("aria-expanded", String(open));
+    });
+  }
+</script>
+
+</body>
+</html>
