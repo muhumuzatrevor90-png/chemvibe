@@ -407,8 +407,6 @@ async function loadFirestoreResources(listEl) {
     return false;
   }
 }
-
-}
 /* =========================================
    INITIALISE LIBRARY
    SEARCH AND RESOURCE TYPE FILTERS
