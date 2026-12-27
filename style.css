@@ -1688,3 +1688,223 @@ button.password-toggle:focus-visible {
     font-size: 18px;
   }
 }
+
+/* =========================================
+   CHEMVIBE SIGN-IN PAGE — LAYOUT REPAIR
+   Matches the actual signin.html class names
+========================================= */
+
+.auth-page {
+  min-height: 100vh;
+  background: var(--navy);
+}
+
+.auth-page .site-header {
+  position: relative;
+  top: auto;
+  min-height: 78px;
+}
+
+.auth-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - 78px);
+  width: 100%;
+}
+
+/* LEFT INTRODUCTION PANEL */
+
+.auth-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 65px;
+  background:
+    radial-gradient(
+      circle at 85% 20%,
+      rgba(85,214,188,.22),
+      transparent 30%
+    ),
+    linear-gradient(140deg, var(--navy), #204d68);
+  color: var(--white);
+}
+
+/* Hide duplicate logo inside introduction.
+   The header already displays the ChemVibe logo. */
+
+.auth-intro > .brand {
+  display: none;
+}
+
+.auth-intro .eyebrow {
+  display: inline-block;
+  margin-bottom: 18px;
+  color: var(--cyan);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.auth-intro h1 {
+  max-width: 600px;
+  margin: 0 0 20px;
+  color: var(--white);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1.2;
+}
+
+.auth-intro h1 span {
+  color: var(--cyan);
+}
+
+.auth-intro p {
+  max-width: 520px;
+  color: #d7e4ef;
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+.auth-intro small {
+  margin-top: 35px;
+  color: #aebfd0;
+}
+
+/* RIGHT SIGN-IN PANEL */
+
+.auth-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 45px;
+  background: #17253a;
+  color: var(--white);
+}
+
+.auth-side .auth-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 35px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 19px;
+  background: #202f45;
+  box-shadow: var(--shadow-lg);
+}
+
+.auth-side .auth-card h2 {
+  margin-top: 0;
+  color: var(--white);
+}
+
+.auth-side .auth-card p {
+  color: #c2cfdd;
+}
+
+.auth-side .auth-card label {
+  display: block;
+  margin-bottom: 12px;
+  color: #e8eff7;
+}
+
+.auth-side .auth-card input {
+  margin-top: 5px;
+  background: #f5f7fb;
+  color: var(--ink);
+}
+
+.auth-side .auth-card .button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.auth-side .auth-card a {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.auth-side .auth-card a:hover {
+  color: var(--teal);
+}
+
+/* PASSWORD FIELD AND EYE BUTTON */
+
+.password-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrap .field {
+  width: 100%;
+  padding-right: 58px;
+}
+
+.auth-side .password-wrap button.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  min-width: 42px;
+  height: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 7px;
+  border: 0 !important;
+  border-radius: 50%;
+  background: var(--cyan) !important;
+  color: var(--navy) !important;
+  transform: translateY(-50%);
+}
+
+.auth-side .password-wrap button.password-toggle:hover {
+  background: var(--teal) !important;
+  transform: translateY(-50%);
+}
+
+.auth-side .password-wrap button.password-toggle svg {
+  width: 20px;
+  height: 20px;
+  color: var(--navy);
+}
+
+/* TABLET */
+
+@media(max-width: 900px) {
+  .auth-intro {
+    padding: 40px;
+  }
+
+  .auth-side {
+    padding: 30px;
+  }
+}
+
+/* MOBILE */
+
+@media(max-width: 700px) {
+  .auth-layout {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .auth-intro {
+    min-height: 260px;
+    padding: 35px 25px;
+  }
+
+  .auth-intro small {
+    margin-top: 20px;
+  }
+
+  .auth-side {
+    padding: 30px 18px 45px;
+  }
+
+  .auth-side .auth-card {
+    max-width: 480px;
+    padding: 26px 22px;
+  }
+}
