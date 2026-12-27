@@ -787,7 +787,8 @@
     document.querySelectorAll("[data-plan]").forEach(button => {
       button.addEventListener("click", () => {
         selectedPlanKey = button.dataset.plan;
-
+document.getElementById("payment-overlay").dataset.selectedPlan =
+  selectedPlanKey;
         const plan = subscriptionPlans[selectedPlanKey];
 
         if (!plan) return;
