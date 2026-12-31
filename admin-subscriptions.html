@@ -18,9 +18,7 @@
       min-height: 65vh;
     }
 
-    .admin-sub-heading {
-      margin-bottom: 28px;
-    }
+    .admin-sub-heading { margin-bottom: 28px; }
 
     .admin-sub-heading h1 {
       color: var(--navy, #101a2c);
@@ -91,7 +89,7 @@
     .admin-sub-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 850px;
+      min-width: 1050px;
       text-align: left;
     }
 
@@ -113,9 +111,7 @@
       vertical-align: middle;
     }
 
-    .admin-sub-table td strong {
-      color: #101a2c;
-    }
+    .admin-sub-table td strong { color: #101a2c; }
 
     .admin-sub-muted {
       color: #8794a5;
@@ -141,14 +137,16 @@
     }
 
     .status-approved,
-    .status-active {
+    .status-active,
+    .status-passed {
       background: #e4f8ec;
       color: #16713c;
     }
 
     .status-rejected,
     .status-expired,
-    .status-revoked {
+    .status-revoked,
+    .status-failed {
       background: #ffebeb;
       color: #a12c2c;
     }
@@ -183,17 +181,9 @@
       color: #fff;
     }
 
-    .admin-sub-approve:hover {
-      background: #087a49;
-    }
-
-    .admin-sub-reject:hover {
-      background: #ffdddd;
-    }
-
-    .admin-sub-revoke:hover {
-      background: #7f1d1d;
-    }
+    .admin-sub-approve:hover { background: #087a49; }
+    .admin-sub-reject:hover { background: #ffdddd; }
+    .admin-sub-revoke:hover { background: #7f1d1d; }
 
     .admin-sub-actions button:disabled {
       opacity: .5;
@@ -253,9 +243,7 @@
       cursor: pointer;
     }
 
-    .admin-sub-refresh:hover {
-      background: #159fc5;
-    }
+    .admin-sub-refresh:hover { background: #159fc5; }
 
     .admin-sub-back {
       display: inline-block;
@@ -265,9 +253,7 @@
       text-decoration: none;
     }
 
-    .admin-sub-back:hover {
-      text-decoration: underline;
-    }
+    .admin-sub-back:hover { text-decoration: underline; }
 
     .admin-sub-security-note {
       padding: 17px;
@@ -285,18 +271,58 @@
       line-height: 1.5;
     }
 
+    .ocr-details {
+      max-width: 230px;
+      font-size: 12px;
+    }
+
+    .ocr-details summary {
+      cursor: pointer;
+      color: #087c9d;
+      font-weight: 750;
+    }
+
+    .ocr-details pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 180px;
+      overflow-y: auto;
+      background: #f1f6fa;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+
+    .ocr-checks {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 150px;
+    }
+
+    .ocr-check {
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .ocr-check.pass { color: #16713c; }
+    .ocr-check.fail { color: #a12626; }
+
+    .admin-sub-warning {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: #fff7e6;
+      color: #805600;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
     @media(max-width: 700px) {
-      .admin-sub-stats {
-        grid-template-columns: 1fr;
-      }
-
-      .admin-sub-panel {
-        padding: 18px 14px;
-      }
-
-      .admin-sub-heading h1 {
-        font-size: 27px;
-      }
+      .admin-sub-stats { grid-template-columns: 1fr; }
+      .admin-sub-panel { padding: 18px 14px; }
+      .admin-sub-heading h1 { font-size: 27px; }
     }
   </style>
 </head>
@@ -340,15 +366,14 @@
     <span class="eyebrow">CHEMVIBE ADMINISTRATION</span>
     <h1>Subscription Management</h1>
     <p>
-      Verify MTN Mobile Money payments, approve subscriptions,
-      revoke Premium access and monitor student memberships.
+      Review payment submissions, inspect OCR screening results,
+      approve subscriptions and manage student Premium access.
     </p>
   </section>
 
   <div id="admin-sub-message" class="admin-sub-message" role="status"></div>
 
   <section class="admin-sub-stats">
-
     <article class="admin-sub-stat">
       <span>Pending payment requests</span>
       <strong id="pending-count">—</strong>
@@ -363,17 +388,15 @@
       <span>Total payment requests</span>
       <strong id="total-count">—</strong>
     </article>
-
   </section>
 
   <section class="admin-sub-panel">
-
     <div class="admin-sub-toolbar">
       <div>
         <h2>Payment Verification</h2>
         <p class="admin-sub-panel-intro">
-          Check the transaction in your MTN Mobile Money records
-          before approving a student's request.
+          Review the student's selected plan, payment method,
+          transaction reference and available OCR screening information.
         </p>
       </div>
 
@@ -389,8 +412,10 @@
             <th>Student</th>
             <th>Plan</th>
             <th>Amount</th>
-            <th>MTN Reference</th>
+            <th>Payment method</th>
+            <th>Transaction reference</th>
             <th>Phone</th>
+            <th>OCR screening</th>
             <th>Submitted</th>
             <th>Status</th>
             <th>Action</th>
@@ -399,7 +424,7 @@
 
         <tbody id="payment-requests-body">
           <tr>
-            <td colspan="8" class="admin-sub-empty">
+            <td colspan="10" class="admin-sub-empty">
               Loading payment requests...
             </td>
           </tr>
@@ -407,10 +432,14 @@
       </table>
     </div>
 
+    <div class="admin-sub-warning">
+      OCR screening is an automated text check. It cannot independently
+      establish that a transaction is genuine or that money was received.
+      Confirm the transaction in the relevant payment account before approval.
+    </div>
   </section>
 
   <section class="admin-sub-panel">
-
     <h2>Student Premium Subscriptions</h2>
 
     <p class="admin-sub-panel-intro">
@@ -426,6 +455,7 @@
             <th>Email</th>
             <th>Plan</th>
             <th>Amount</th>
+            <th>Payment method</th>
             <th>Started</th>
             <th>Expires</th>
             <th>Status</th>
@@ -435,29 +465,31 @@
 
         <tbody id="active-subscriptions-body">
           <tr>
-            <td colspan="8" class="admin-sub-empty">
+            <td colspan="9" class="admin-sub-empty">
               Loading subscriptions...
             </td>
           </tr>
         </tbody>
       </table>
     </div>
-
   </section>
 
   <div class="admin-sub-security-note">
     <strong>Payment security:</strong>
-    A submitted transaction reference is not proof of payment.
-    Always confirm the transaction, recipient and amount in your
-    actual MTN Mobile Money records before approving a request.
+    A transaction reference or OCR result is not proof of payment.
+    Always confirm the actual transaction before approving a request.
 
     <br><br>
 
-    <strong>Access revocation:</strong>
-    Revoking a subscription immediately changes its status to
-    revoked. The student loses access to Premium resources but
-    retains access to Free resources. The payment record is
-    preserved for administrative reference.
+    <strong>Subscription revocation:</strong>
+    Revoking a subscription changes its status to revoked.
+    The student loses Premium access while retaining Free access.
+    The original payment request is preserved for administrative reference.
+
+    <br><br>
+
+    <strong>Subscription prices:</strong>
+    Weekly: UGX 7,000 · Monthly: UGX 25,000 · Semester: UGX 120,000.
   </div>
 
 </main>
@@ -511,6 +543,27 @@
   let paymentRequests = [];
   let subscriptions = [];
 
+  const PLANS = {
+    weekly: {
+      planName: "Weekly Premium",
+      amount: 7000,
+      durationDays: 7,
+      durationMonths: 0
+    },
+    monthly: {
+      planName: "Monthly Premium",
+      amount: 25000,
+      durationDays: 30,
+      durationMonths: 0
+    },
+    semester: {
+      planName: "Semester Premium",
+      amount: 120000,
+      durationDays: 0,
+      durationMonths: 6
+    }
+  };
+
   function showMessage(message, type = "info") {
     const element = byId("admin-sub-message");
     element.textContent = message;
@@ -537,14 +590,35 @@
     return "UGX " + Number(amount || 0).toLocaleString("en-UG");
   }
 
+  function toDate(value) {
+    if (!value) return null;
+
+    if (value instanceof Date) {
+      return Number.isNaN(value.getTime()) ? null : value;
+    }
+
+    if (typeof value.toDate === "function") {
+      const date = value.toDate();
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    if (typeof value === "number") {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    if (typeof value === "string") {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    return null;
+  }
+
   function formatDate(value) {
-    if (!value) return "—";
+    const date = toDate(value);
 
-    const date = value.toDate
-      ? value.toDate()
-      : new Date(value);
-
-    if (Number.isNaN(date.getTime())) return "—";
+    if (!date) return "—";
 
     return date.toLocaleString("en-UG", {
       dateStyle: "medium",
@@ -560,13 +634,15 @@
     if (safeStatus === "rejected") return "status-rejected";
     if (safeStatus === "expired") return "status-expired";
     if (safeStatus === "revoked") return "status-revoked";
+    if (safeStatus === "ocr_checks_passed") return "status-passed";
+    if (safeStatus === "manual_review_required") return "status-failed";
 
     return "status-pending";
   }
 
   function planDuration(request) {
-    if (request.durationMonths === 6) return "6 months";
-    if (request.durationDays) return request.durationDays + " days";
+    if (Number(request.durationMonths) === 6) return "6 months";
+    if (Number(request.durationDays)) return request.durationDays + " days";
     return "—";
   }
 
@@ -610,29 +686,24 @@
     throw new Error("Unrecognised subscription plan.");
   }
 
-  function validatePaymentRequest(request) {
-    const plans = {
-      weekly: {
-        planName: "Weekly Premium",
-        amount: 5000,
-        durationDays: 7,
-        durationMonths: 0
-      },
-      monthly: {
-        planName: "Monthly Premium",
-        amount: 20000,
-        durationDays: 30,
-        durationMonths: 0
-      },
-      semester: {
-        planName: "Semester Premium",
-        amount: 90000,
-        durationDays: 0,
-        durationMonths: 6
-      }
+  function getPaymentMethodLabel(payment) {
+    const method = String(
+      payment.paymentMethod || payment.paymentProvider || "Unknown"
+    );
+
+    const labels = {
+      mtn_mobile_money: "MTN Mobile Money",
+      MTN_MOBILE_MONEY: "MTN Mobile Money",
+      airtel_money: "Airtel Money",
+      card: "Bank / Card",
+      bank_transfer: "Bank transfer"
     };
 
-    const plan = plans[request.planKey];
+    return labels[method] || method.replaceAll("_", " ");
+  }
+
+  function validatePaymentRequest(request) {
+    const plan = PLANS[request.planKey];
 
     if (!plan) {
       throw new Error("The payment request has an invalid plan.");
@@ -640,21 +711,96 @@
 
     if (
       request.planName !== plan.planName ||
-      request.amount !== plan.amount ||
-      request.durationDays !== plan.durationDays ||
-      request.durationMonths !== plan.durationMonths
+      Number(request.amount) !== plan.amount ||
+      Number(request.durationDays || 0) !== plan.durationDays ||
+      Number(request.durationMonths || 0) !== plan.durationMonths
     ) {
-      throw new Error("The payment request contains inconsistent plan details.");
+      throw new Error(
+        "The payment request does not match the current subscription prices or duration."
+      );
     }
 
     if (
       !request.studentUid ||
       !request.studentEmail ||
       !request.transactionReference ||
-      request.paymentMethod !== "MTN_MOBILE_MONEY"
+      !request.paymentMethod
     ) {
       throw new Error("The payment request is missing required information.");
     }
+
+    const supportedMethods = [
+      "mtn_mobile_money",
+      "MTN_MOBILE_MONEY",
+      "airtel_money",
+      "card",
+      "bank_transfer"
+    ];
+
+    if (!supportedMethods.includes(request.paymentMethod)) {
+      throw new Error("This payment method is not recognised.");
+    }
+  }
+
+  function validateOcrForDisplay(checks) {
+    if (!checks || typeof checks !== "object") {
+      return '<span class="admin-sub-muted">No OCR checks recorded</span>';
+    }
+
+    const checkLabels = {
+      recipientNameFound: "Recipient name",
+      recipientNumberFound: "Recipient number",
+      amountFound: "Amount",
+      referenceFound: "Transaction reference",
+      successWordingFound: "Payment success wording"
+    };
+
+    return `
+      <div class="ocr-checks">
+        ${Object.entries(checkLabels).map(([key, label]) => {
+          const passed = checks[key] === true;
+
+          return `
+            <span class="ocr-check ${passed ? "pass" : "fail"}">
+              ${passed ? "✓" : "✗"} ${label}
+            </span>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  function renderOcrInformation(data) {
+    const result = data.ocrResult || data.verificationStatus || "";
+
+    const resultLabel = result
+      ? `
+        <span class="admin-sub-status ${statusClass(result)}">
+          ${escapeHtml(String(result).replaceAll("_", " "))}
+        </span>
+      `
+      : '<span class="admin-sub-muted">Not available</span>';
+
+    const checks = renderOcrForDisplay(data.ocrChecks);
+
+    const extractedText = data.ocrText
+      ? `
+        <details class="ocr-details">
+          <summary>View extracted OCR text</summary>
+          <pre>${escapeHtml(data.ocrText)}</pre>
+        </details>
+      `
+      : "";
+
+    return `
+      ${resultLabel}
+      ${checks}
+      ${extractedText}
+    `;
+  }
+
+  function renderOcrForDisplay(checks) {
+    return validateOcrForDisplay(checks);
   }
 
   async function approvePayment(requestId) {
@@ -688,13 +834,14 @@
 
       if (subscriptionSnapshot.exists()) {
         const existing = subscriptionSnapshot.data();
+        const existingExpiry = toDate(existing.expiresAt);
 
         if (
           existing.status === "active" &&
-          existing.expiresAt &&
-          existing.expiresAt.toDate() > now
+          existingExpiry &&
+          existingExpiry > now
         ) {
-          subscriptionStart = existing.expiresAt.toDate();
+          subscriptionStart = existingExpiry;
         }
       }
 
@@ -702,7 +849,7 @@
 
       const subscriptionData = {
         studentUid: payment.studentUid,
-        studentName: payment.studentName,
+        studentName: payment.studentName || "",
         studentEmail: payment.studentEmail,
 
         planKey: payment.planKey,
@@ -719,6 +866,14 @@
 
         updatedAt: serverTimestamp()
       };
+
+      if (payment.paymentProvider) {
+        subscriptionData.paymentProvider = payment.paymentProvider;
+      }
+
+      if (payment.currency) {
+        subscriptionData.currency = payment.currency;
+      }
 
       transaction.update(requestRef, {
         status: "approved",
@@ -754,7 +909,6 @@
     });
   }
 
-  // REVOKE PREMIUM ACCESS
   async function revokeSubscription(studentUid, reason) {
     const subscriptionRef = doc(db, "subscriptions", studentUid);
 
@@ -787,7 +941,7 @@
     if (!paymentRequests.length) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="8" class="admin-sub-empty">
+          <td colspan="10" class="admin-sub-empty">
             No payment requests have been submitted yet.
           </td>
         </tr>
@@ -815,13 +969,20 @@
             >Reject</button>
           </div>
         `
-        : `<span class="admin-sub-muted">Reviewed</span>`;
+        : `
+          <span class="admin-sub-muted">
+            ${escapeHtml(data.reviewedBy ? "Reviewed by admin" : "Reviewed")}
+          </span>
+        `;
 
       return `
         <tr>
           <td>
-            <strong>${escapeHtml(data.studentName)}</strong>
+            <strong>${escapeHtml(data.studentName || "Student")}</strong>
             <span class="admin-sub-muted">${escapeHtml(data.studentEmail)}</span>
+            <span class="admin-sub-muted">
+              ${escapeHtml(data.studentUsername || "")}
+            </span>
           </td>
 
           <td>
@@ -831,9 +992,26 @@
 
           <td><strong>${formatMoney(data.amount)}</strong></td>
 
-          <td><strong>${escapeHtml(data.transactionReference)}</strong></td>
+          <td>
+            <strong>${escapeHtml(getPaymentMethodLabel(data))}</strong>
+            <span class="admin-sub-muted">
+              ${escapeHtml(data.paymentProvider || "")}
+            </span>
+          </td>
 
-          <td>${escapeHtml(data.studentPhone)}</td>
+          <td>
+            <strong>${escapeHtml(data.transactionReference)}</strong>
+            <span class="admin-sub-muted">
+              Recipient: ${escapeHtml(data.recipientName || "Not supplied")}
+            </span>
+            <span class="admin-sub-muted">
+              ${escapeHtml(data.recipientNumber || "")}
+            </span>
+          </td>
+
+          <td>${escapeHtml(data.studentPhone || "—")}</td>
+
+          <td>${renderOcrInformation(data)}</td>
 
           <td>${formatDate(data.submittedAt)}</td>
 
@@ -855,7 +1033,7 @@
     if (!subscriptions.length) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="8" class="admin-sub-empty">
+          <td colspan="9" class="admin-sub-empty">
             No Premium subscriptions have been activated yet.
           </td>
         </tr>
@@ -867,10 +1045,7 @@
 
     tbody.innerHTML = subscriptions.map(item => {
       const data = item.data;
-
-      const expiry = data.expiresAt?.toDate
-        ? data.expiresAt.toDate()
-        : null;
+      const expiry = toDate(data.expiresAt);
 
       const active = data.status === "active" &&
         expiry &&
@@ -889,11 +1064,11 @@
               class="admin-sub-revoke"
               data-subscription-action="revoke"
               data-student-uid="${escapeHtml(item.id)}"
-              data-student-name="${escapeHtml(data.studentName)}"
+              data-student-name="${escapeHtml(data.studentName || "Student")}"
             >Revoke Access</button>
           </div>
         `
-        : `<span class="admin-sub-muted">No action</span>`;
+        : '<span class="admin-sub-muted">No action</span>';
 
       const revocationDetails = data.status === "revoked"
         ? `
@@ -908,15 +1083,17 @@
       return `
         <tr>
           <td>
-            <strong>${escapeHtml(data.studentName)}</strong>
-            <span class="admin-sub-muted">${escapeHtml(data.studentUid)}</span>
+            <strong>${escapeHtml(data.studentName || "Student")}</strong>
+            <span class="admin-sub-muted">${escapeHtml(data.studentUid || item.id)}</span>
           </td>
 
-          <td>${escapeHtml(data.studentEmail)}</td>
+          <td>${escapeHtml(data.studentEmail || "—")}</td>
 
-          <td>${escapeHtml(data.planName)}</td>
+          <td>${escapeHtml(data.planName || "—")}</td>
 
           <td>${formatMoney(data.amount)}</td>
+
+          <td>${escapeHtml(getPaymentMethodLabel(data))}</td>
 
           <td>${formatDate(data.startedAt)}</td>
 
@@ -938,8 +1115,9 @@
   async function loadRecords() {
     clearMessage();
 
-    byId("refresh-subscriptions").disabled = true;
-    byId("refresh-subscriptions").textContent = "Loading...";
+    const refreshButton = byId("refresh-subscriptions");
+    refreshButton.disabled = true;
+    refreshButton.textContent = "Loading...";
 
     try {
       const [requestSnapshot, subscriptionSnapshot] = await Promise.all([
@@ -967,10 +1145,11 @@
 
       const active = subscriptions.filter(item => {
         const data = item.data;
+        const expiry = toDate(data.expiresAt);
 
         return data.status === "active" &&
-          data.expiresAt &&
-          data.expiresAt.toDate() > new Date();
+          expiry &&
+          expiry > new Date();
       }).length;
 
       byId("pending-count").textContent = pending;
@@ -984,12 +1163,13 @@
       console.error("Subscription records error:", error);
 
       showMessage(
-        "Unable to load subscription records. Check your Firestore rules and internet connection.",
+        "Unable to load subscription records. Check your Firestore rules, database connection and internet connection. Details: " +
+        (error.message || "Unknown error"),
         "error"
       );
     } finally {
-      byId("refresh-subscriptions").disabled = false;
-      byId("refresh-subscriptions").textContent = "Refresh records";
+      refreshButton.disabled = false;
+      refreshButton.textContent = "Refresh records";
     }
   }
 
@@ -1011,28 +1191,31 @@
       return;
     }
 
-    if (action === "approve") {
-      const payment = request.data;
+    const payment = request.data;
 
+    if (action === "approve") {
       const confirmed = window.confirm(
-        "Have you personally verified this MTN payment?\n\n" +
-        "Student: " + payment.studentName + "\n" +
+        "Have you personally verified this payment in your actual payment records?\n\n" +
+        "Student: " + (payment.studentName || "Student") + "\n" +
         "Plan: " + payment.planName + "\n" +
         "Amount: " + formatMoney(payment.amount) + "\n" +
+        "Payment method: " + getPaymentMethodLabel(payment) + "\n" +
         "Transaction reference: " + payment.transactionReference + "\n\n" +
+        "OCR results alone are not proof of payment.\n\n" +
         "Only approve if the money was actually received."
       );
 
       if (!confirmed) return;
 
       button.disabled = true;
+      button.textContent = "Approving...";
 
       try {
         await approvePayment(requestId);
 
         showMessage(
           "Payment approved. Premium access has been activated or extended for " +
-          payment.studentName + ".",
+          (payment.studentName || "the student") + ".",
           "success"
         );
 
@@ -1047,6 +1230,7 @@
         );
 
         button.disabled = false;
+        button.textContent = "Approve";
       }
 
       return;
@@ -1060,6 +1244,7 @@
       if (!confirmed) return;
 
       button.disabled = true;
+      button.textContent = "Rejecting...";
 
       try {
         await rejectPayment(requestId);
@@ -1077,6 +1262,7 @@
         );
 
         button.disabled = false;
+        button.textContent = "Reject";
       }
     }
   });
@@ -1086,7 +1272,6 @@
     const button = event.target.closest("[data-subscription-action]");
 
     if (!button) return;
-
     if (button.dataset.subscriptionAction !== "revoke") return;
 
     const studentUid = button.dataset.studentUid;
@@ -1150,7 +1335,10 @@
     let unsubscribe = null;
 
     unsubscribe = observeAuth(user => {
-      if (unsubscribe) unsubscribe();
+      if (unsubscribe) {
+        unsubscribe();
+        unsubscribe = null;
+      }
 
       if (!user) {
         window.location.replace("signin.html");
