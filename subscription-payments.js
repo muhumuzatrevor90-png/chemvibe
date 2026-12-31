@@ -13,8 +13,9 @@ import {
   observeAuth
 } from "./firebase.js";
 
-import { createWorker } from
-  "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js";
+import {
+  createWorker
+} from "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js";
 
 const byId = (id) => document.getElementById(id);
 
@@ -90,20 +91,28 @@ async function getStudentDetails(user) {
     "ChemVibe Student";
 
   let studentEmail = user.email || "";
+  let profileUsername = "";
 
-  try {
-    const profileSnap = await getDoc(doc(db, "users", user.uid));
+  const profileSnap = await getDoc(doc(db, "users", user.uid));
 
-    if (profileSnap.exists()) {
-      const profile = profileSnap.data();
-      studentName = profile.name || studentName;
-      studentEmail = profile.email || studentEmail;
-    }
-  } catch (error) {
-    console.warn("Could not load student profile:", error);
+  if (profileSnap.exists()) {
+    const profile = profileSnap.data();
+
+    studentName = profile.name || studentName;
+    studentEmail = profile.email || studentEmail;
+
+    profileUsername =
+      profile.username ||
+      profile.userName ||
+      profile.chemvibeUsername ||
+      "";
   }
 
-  return { studentName, studentEmail };
+  return {
+    studentName,
+    studentEmail,
+    profileUsername
+  };
 }
 
 function normalizeDigits(value) {
@@ -118,29 +127,40 @@ function normalizeReference(value) {
 
 function checkPaymentScreenshot(ocrText, reference, amount) {
   const text = String(ocrText || "").toLowerCase();
+
   const digits = normalizeDigits(text);
 
   const recipientNameFound =
-    /ruth\s+mbabazi/i.test(text);
+    /ruth[\s\S]{0,20}mbabazi/i.test(text);
 
   const recipientNumber = normalizeDigits(
     PAYMENT_CONFIG.recipientNumber
   );
 
+  const internationalNumber = "256" + recipientNumber.slice(1);
+
   const recipientNumberFound =
     digits.includes(recipientNumber) ||
-    digits.includes("256" + recipientNumber.slice(1));
+    digits.includes(internationalNumber);
 
-  const amountFound =
-    normalizeDigits(text).includes(String(amount));
+  // Match the amount as a separate numeric value rather than
+  // accepting an arbitrary occurrence inside a longer number.
+  const amountText = String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+  const amountPattern = new RegExp(
+    `(?:^|[^0-9])${amountText.replace(/,/g, "[,\\s.]?")}(?:$|[^0-9])`
+  );
+
+  const amountFound = amountPattern.test(text);
 
   const submittedReference = normalizeReference(reference);
+
   const referenceFound =
     submittedReference.length > 0 &&
     normalizeReference(text).includes(submittedReference);
 
   const successWordingFound =
-    /\bsuccessful\b|\bsuccess\b|\bcompleted\b|\bsent\b|\btransferred\b|\btransaction\s+complete\b/i
+    /\bsuccessful\b|\bsuccess\b|\bcompleted\b|\bsent\b|\btransferred\b|\btransaction\s+complete\b|\byou\s+have\s+sent\b/i
       .test(text);
 
   const checks = {
@@ -155,7 +175,9 @@ function checkPaymentScreenshot(ocrText, reference, amount) {
 
   return {
     checks,
-    result: passed ? "ocr_checks_passed" : "manual_review_required"
+    result: passed
+      ? "ocr_checks_passed"
+      : "manual_review_required"
   };
 }
 
@@ -164,7 +186,7 @@ async function readPaymentScreenshot(file) {
 
   try {
     showStatus(
-      "Reading your payment screenshot. Please keep this page open...",
+      "Preparing screenshot recognition...",
       "info"
     );
 
@@ -173,6 +195,7 @@ async function readPaymentScreenshot(file) {
     const result = await worker.recognize(file);
 
     return String(result?.data?.text || "").trim();
+
   } finally {
     if (worker) {
       await worker.terminate();
@@ -181,17 +204,29 @@ async function readPaymentScreenshot(file) {
 }
 
 function validateForm() {
-  const username = byId("student-username")?.value.trim() || "";
-  const reference = byId("transaction-reference")?.value.trim() || "";
-  const phone = byId("student-phone")?.value.trim() || "";
-  const proof = byId("payment-proof")?.files?.[0];
+  const username =
+    byId("student-username")?.value.trim() || "";
+
+  const reference =
+    byId("transaction-reference")?.value.trim() || "";
+
+  const phone =
+    byId("student-phone")?.value.trim() || "";
+
+  const proof =
+    byId("payment-proof")?.files?.[0];
 
   const overlay = byId("payment-overlay");
-  const planKey = overlay?.dataset.selectedPlan || "";
+
+  const planKey =
+    overlay?.dataset.selectedPlan || "";
+
   const plan = plans[planKey];
 
   if (!plan) {
-    throw new Error("Please select a valid subscription plan.");
+    throw new Error(
+      "Please select a valid subscription plan."
+    );
   }
 
   if (!/^[a-zA-Z0-9._-]{2,60}$/.test(username)) {
@@ -201,23 +236,33 @@ function validateForm() {
   }
 
   if (reference.length < 5 || reference.length > 80) {
-    throw new Error("Enter a valid transaction reference.");
+    throw new Error(
+      "Enter a valid transaction reference."
+    );
   }
 
   if (!/^[0-9+\s()-]{9,15}$/.test(phone)) {
-    throw new Error("Enter a valid phone number used to make the payment.");
+    throw new Error(
+      "Enter a valid phone number used to make the payment."
+    );
   }
 
   if (!proof) {
-    throw new Error("Please select your payment confirmation screenshot.");
+    throw new Error(
+      "Please select your payment confirmation screenshot."
+    );
   }
 
   if (!["image/jpeg", "image/png", "image/webp"].includes(proof.type)) {
-    throw new Error("Please upload a JPG, PNG or WebP screenshot.");
+    throw new Error(
+      "Please upload a JPG, PNG or WebP screenshot."
+    );
   }
 
   if (proof.size > PAYMENT_CONFIG.maximumScreenshotSize) {
-    throw new Error("Your screenshot must not exceed 5 MB.");
+    throw new Error(
+      "Your screenshot must not exceed 5 MB."
+    );
   }
 
   return {
@@ -234,7 +279,10 @@ async function submitPaymentRequest() {
   if (submitting) return;
 
   if (!configured || !db) {
-    showStatus("ChemVibe payment services are unavailable. Please try again later.", "error");
+    showStatus(
+      "ChemVibe payment services are unavailable. Please try again later.",
+      "error"
+    );
     return;
   }
 
@@ -259,8 +307,27 @@ async function submitPaymentRequest() {
       );
     }
 
-    const { studentName, studentEmail } =
-      await getStudentDetails(user);
+    const {
+      studentName,
+      studentEmail,
+      profileUsername
+    } = await getStudentDetails(user);
+
+    // If the profile already has a username, check that the
+    // submitted username matches it.
+    if (
+      profileUsername &&
+      profileUsername.toLowerCase() !== form.username.toLowerCase()
+    ) {
+      throw new Error(
+        "The username you entered does not match the username on your ChemVibe account. Please correct it."
+      );
+    }
+
+    showStatus(
+      "Reading your payment screenshot. This may take a moment...",
+      "info"
+    );
 
     const ocrText = await readPaymentScreenshot(form.proof);
 
@@ -276,7 +343,10 @@ async function submitPaymentRequest() {
       form.plan.amount
     );
 
-    setSubmitButtonLoading(true, "Submitting payment request...");
+    setSubmitButtonLoading(
+      true,
+      "Submitting payment request..."
+    );
 
     const paymentRequest = {
       studentUid: user.uid,
@@ -322,24 +392,29 @@ async function submitPaymentRequest() {
     );
 
     const button = byId("submit-payment");
+
     if (button) {
       button.disabled = true;
       button.textContent = "Payment request submitted";
     }
 
-    console.log("ChemVibe payment request:", requestRef.id);
+    console.log(
+      "ChemVibe payment request submitted:",
+      requestRef.id
+    );
 
   } catch (error) {
     console.error("Payment submission error:", error);
 
     showStatus(
       error.code === "permission-denied"
-        ? "Firebase rejected this request. The Firestore payment rules must be updated to accept the new payment fields."
+        ? "Firebase rejected this request. Check that your published Firestore rules accept the payment fields being submitted."
         : error.message || "Payment submission failed. Please try again.",
       "error"
     );
 
     setSubmitButtonLoading(false);
+
   } finally {
     submitting = false;
   }
@@ -347,6 +422,7 @@ async function submitPaymentRequest() {
 
 async function initSubscriptionPayments() {
   const submitButton = byId("submit-payment");
+
   if (!submitButton) return;
 
   currentUser = await getAuthenticatedUser();
