@@ -77,8 +77,6 @@
       max-width: 720px;
     }
 
-    /* ADMIN STATISTICS */
-
     .admin-stats {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -92,6 +90,7 @@
       background: linear-gradient(135deg, #101a2c, #193c55);
       color: #fff;
       box-shadow: 0 8px 25px rgba(16, 26, 44, .10);
+      min-width: 0;
     }
 
     .admin-stat-card .stat-label {
@@ -116,7 +115,8 @@
       color: #c5d8e5;
     }
 
-    #student-count-status {
+    #student-count-status,
+    .stat-status {
       margin-top: 12px;
       font-size: .85rem;
       color: #c5d8e5;
@@ -173,6 +173,10 @@
       margin-bottom: 0;
     }
 
+    .admin-stat-heading {
+      margin-top: 35px;
+    }
+
     @media(max-width: 900px) {
       .admin-overview {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -222,13 +226,8 @@
 <body class="admin-page">
 
 <header class="site-header">
-
   <a class="brand" href="index.html" aria-label="ChemVibe Home">
-    <img
-      src="chemvibe-logo.png"
-      alt="ChemVibe"
-      class="brand-logo"
-    >
+    <img src="chemvibe-logo.png" alt="ChemVibe" class="brand-logo">
   </a>
 
   <button
@@ -239,7 +238,6 @@
   >☰</button>
 
   <nav class="nav" id="main-nav">
-
     <a href="index.html">Library</a>
     <a href="blog.html">Blog</a>
     <a href="classes.html">Live classes</a>
@@ -253,7 +251,6 @@
 
     <details class="admin-nav-dropdown" id="admin-nav-dropdown" hidden>
       <summary>Admin</summary>
-
       <div class="admin-nav-menu">
         <a href="admin.html">Admin Home</a>
         <a href="admin-students.html">Student Accounts</a>
@@ -270,15 +267,12 @@
     <a class="nav-button" id="nav-auth-link" href="signin.html">
       Sign in
     </a>
-
   </nav>
 </header>
-
 
 <main class="container">
 
   <section class="page-hero compact admin-welcome">
-
     <span class="eyebrow">ADMINISTRATION CENTRE</span>
 
     <h1>Welcome to your<br><span>control centre.</span></h1>
@@ -288,18 +282,11 @@
       organise quizzes, monitor student progress and communicate with
       your students from one central place.
     </p>
-
   </section>
 
-
-  <!-- ACCESS DENIED -->
-
   <section class="section" id="admin-denied" hidden>
-
     <div class="panel form-panel">
-
       <span class="tag">RESTRICTED ACCESS</span>
-
       <h2 style="margin-top:14px">Access restricted</h2>
 
       <p class="muted" id="admin-denied-reason">
@@ -308,263 +295,198 @@
       </p>
 
       <div class="button-row" style="margin-top:18px">
-
-        <a class="button primary" href="signin.html">
-          Sign in
-        </a>
-
-        <a class="button secondary" href="index.html">
-          Back to library
-        </a>
-
+        <a class="button primary" href="signin.html">Sign in</a>
+        <a class="button secondary" href="index.html">Back to library</a>
       </div>
-
     </div>
-
   </section>
-
-
-  <!-- ADMIN DASHBOARD -->
 
   <section class="section" id="admin-controls" hidden>
 
-    <!-- PLATFORM STATISTICS -->
-
     <div class="section-heading">
-
       <div>
         <span class="tag">PLATFORM STATISTICS</span>
-
         <h2>ChemVibe at a glance</h2>
-
-        <p>
-          Monitor the number of registered student accounts on your platform.
-        </p>
+        <p>Monitor student accounts and subscription activity.</p>
       </div>
-
     </div>
-
 
     <div class="admin-stats">
 
       <article class="admin-stat-card">
-
-        <span class="stat-label">TOTAL REGISTERED STUDENTS</span>
-
+        <span class="stat-label">REGISTERED STUDENTS</span>
         <strong class="stat-number" id="total-students">—</strong>
-
         <span class="stat-description">
           Student accounts registered on ChemVibe
         </span>
-
         <p id="student-count-status" aria-live="polite">
           Loading student accounts...
         </p>
+      </article>
 
+      <article class="admin-stat-card">
+        <span class="stat-label">PENDING PAYMENTS</span>
+        <strong class="stat-number" id="pending-payments">—</strong>
+        <span class="stat-description">
+          Payment requests awaiting administrator review
+        </span>
+        <p class="stat-status" id="pending-payments-status" aria-live="polite">
+          Loading payment requests...
+        </p>
+      </article>
+
+      <article class="admin-stat-card">
+        <span class="stat-label">APPROVED PAYMENTS</span>
+        <strong class="stat-number" id="approved-payments">—</strong>
+        <span class="stat-description">
+          Payment requests approved by the administrator
+        </span>
+        <p class="stat-status" id="approved-payments-status" aria-live="polite">
+          Loading approved payments...
+        </p>
+      </article>
+
+      <article class="admin-stat-card">
+        <span class="stat-label">ACTIVE PREMIUM STUDENTS</span>
+        <strong class="stat-number" id="active-subscriptions">—</strong>
+        <span class="stat-description">
+          Subscriptions that are currently active
+        </span>
+        <p class="stat-status" id="active-subscriptions-status" aria-live="polite">
+          Checking subscription records...
+        </p>
+      </article>
+
+      <article class="admin-stat-card">
+        <span class="stat-label">EXPIRED SUBSCRIPTIONS</span>
+        <strong class="stat-number" id="expired-subscriptions">—</strong>
+        <span class="stat-description">
+          Previously active subscriptions past their expiry date
+        </span>
+        <p class="stat-status" id="expired-subscriptions-status" aria-live="polite">
+          Checking expiry dates...
+        </p>
       </article>
 
     </div>
 
-
-    <!-- ADMIN TOOLS -->
-
-    <div class="section-heading">
-
+    <div class="section-heading admin-stat-heading">
       <div>
         <span class="tag">ADMIN TOOLS</span>
-
         <h2>Manage your platform</h2>
-
         <p>
           Choose a section below to carry out an administrative task.
           Each section has its own dedicated workspace.
         </p>
       </div>
-
     </div>
-
 
     <div class="admin-overview">
 
       <article class="admin-option">
-
         <span class="tag">STUDENT MANAGEMENT</span>
-
         <h2>Student Accounts</h2>
-
         <p>
           View registered student accounts, search student names and email
           addresses, and monitor registration records.
         </p>
-
-        <a class="button primary" href="admin-students.html">
-          View students
-        </a>
-
+        <a class="button primary" href="admin-students.html">View students</a>
       </article>
 
-
       <article class="admin-option">
-
         <span class="tag">PUBLISHING</span>
-
         <h2>Post &amp; Upload</h2>
-
         <p>
           Upload study resources, schedule live classes, publish blog
           articles, create student notifications and add YouTube lessons.
         </p>
-
-        <a class="button primary" href="admin-post.html">
-          Open publishing
-        </a>
-
+        <a class="button primary" href="admin-post.html">Open publishing</a>
       </article>
 
-
       <article class="admin-option">
-
         <span class="tag">CONTENT CONTROL</span>
-
         <h2>Manage Published Work</h2>
-
         <p>
           Review, edit and delete resources, live classes, blog posts,
           notifications and learning videos already published on ChemVibe.
         </p>
-
-        <a class="button primary" href="admin-manage.html">
-          Manage content
-        </a>
-
+        <a class="button primary" href="admin-manage.html">Manage content</a>
       </article>
 
-
       <article class="admin-option">
-
         <span class="tag">QUIZ MANAGEMENT</span>
-
         <h2>Add Quiz Questions</h2>
-
         <p>
           Prepare chemistry questions, organise quiz content and add
           new questions to the ChemVibe question bank.
         </p>
-
-        <a class="button primary" href="add-questions.html">
-          Open question manager
-        </a>
-
+        <a class="button primary" href="add-questions.html">Open question manager</a>
       </article>
 
-
       <article class="admin-option">
-
         <span class="tag">ACADEMIC MONITORING</span>
-
         <h2>Student Performance</h2>
-
         <p>
           View student quiz attempts, monitor scores, compare performance
           and review individual student learning progress.
         </p>
-
-        <a class="button primary" href="student-performance.html">
-          View performance
-        </a>
-
+        <a class="button primary" href="student-performance.html">View performance</a>
       </article>
 
-
       <article class="admin-option">
-
         <span class="tag">COMMUNICATION</span>
-
         <h2>Student Messages</h2>
-
         <p>
           Read student messages, reply to individual conversations,
           send direct messages and broadcast announcements.
         </p>
-
-        <a class="button primary" href="admin-messages.html">
-          Open messages
-        </a>
-
+        <a class="button primary" href="admin-messages.html">Open messages</a>
       </article>
 
-
       <article class="admin-option">
-
         <span class="tag">COMMUNITY MODERATION</span>
-
         <h2>Forum Management</h2>
-
         <p>
           Review student discussions and replies, and moderate
           inappropriate or unwanted forum content.
         </p>
-
-        <a class="button primary" href="admin-forum.html">
-          Manage forum
-        </a>
-
+        <a class="button primary" href="admin-forum.html">Manage forum</a>
       </article>
 
-
-      <!-- SUBSCRIPTION MANAGEMENT -->
-
       <article class="admin-option">
-
         <span class="tag">PAYMENTS &amp; MEMBERSHIPS</span>
-
         <h2>Subscription Management</h2>
-
         <p>
-          Review student MTN Mobile Money payment references,
-          verify submitted transactions, approve or reject subscription
-          requests and monitor active Premium subscriptions and expiry dates.
+          Review student payment requests, inspect verification information,
+          approve or reject requests, manage active Premium subscriptions
+          and revoke access when necessary.
         </p>
-
         <a class="button primary" href="admin-subscriptions.html">
           Manage subscriptions
         </a>
-
       </article>
 
     </div>
 
-
-    <!-- ADMIN ACCOUNT INFORMATION -->
-
     <div class="admin-access-note">
-
       <span class="tag">ADMINISTRATOR ACCOUNT</span>
-
       <h3>Authorised access only</h3>
-
       <p>
         This control centre is restricted to
         <strong>muhumuzatrevormbabazi@gmail.com</strong>.
         Keep your administrator login details secure.
       </p>
-
     </div>
 
   </section>
 
 </main>
 
-
 <footer class="footer">
   ChemVibe admin portal — authorized access only.
 </footer>
 
-
-<!-- FIREBASE ADMIN SCRIPT -->
-
 <script type="module">
-
 import {
   collection,
   onSnapshot
@@ -577,137 +499,212 @@ import {
   isAdmin
 } from "./firebase.js";
 
-
 const controls = document.getElementById("admin-controls");
 const denied = document.getElementById("admin-denied");
 const deniedReason = document.getElementById("admin-denied-reason");
 const adminDropdown = document.getElementById("admin-nav-dropdown");
 
-const totalStudents = document.getElementById("total-students");
-const studentCountStatus = document.getElementById("student-count-status");
+const studentElements = {
+  number: document.getElementById("total-students"),
+  status: document.getElementById("student-count-status")
+};
 
-let unsubscribeStudents = null;
-
-
-function stopStudentCounter() {
-
-  if (unsubscribeStudents) {
-    unsubscribeStudents();
-    unsubscribeStudents = null;
+const statElements = {
+  pending: {
+    number: document.getElementById("pending-payments"),
+    status: document.getElementById("pending-payments-status")
+  },
+  approved: {
+    number: document.getElementById("approved-payments"),
+    status: document.getElementById("approved-payments-status")
+  },
+  active: {
+    number: document.getElementById("active-subscriptions"),
+    status: document.getElementById("active-subscriptions-status")
+  },
+  expired: {
+    number: document.getElementById("expired-subscriptions"),
+    status: document.getElementById("expired-subscriptions-status")
   }
+};
 
+const ADMIN_EMAIL = "muhumuzatrevormbabazi@gmail.com";
+const unsubscribers = [];
+
+function formatNumber(value) {
+  return Number(value || 0).toLocaleString();
 }
 
+function setStat(key, value, message) {
+  statElements[key].number.textContent = formatNumber(value);
+  statElements[key].status.textContent = message;
+}
+
+function stopListeners() {
+  while (unsubscribers.length) {
+    const unsubscribe = unsubscribers.pop();
+    if (typeof unsubscribe === "function") unsubscribe();
+  }
+}
+
+function resetStatistics() {
+  studentElements.number.textContent = "—";
+  studentElements.status.textContent = "Waiting for administrator access.";
+
+  setStat("pending", "—", "Not currently loaded.");
+  setStat("approved", "—", "Not currently loaded.");
+  setStat("active", "—", "Not currently loaded.");
+  setStat("expired", "—", "Not currently loaded.");
+}
 
 function startStudentCounter() {
-
-  stopStudentCounter();
-
-  totalStudents.textContent = "…";
-
-  studentCountStatus.textContent =
-    "Loading student accounts...";
-
-
-  unsubscribeStudents = onSnapshot(
-
+  const unsubscribe = onSnapshot(
     collection(db, "users"),
-
     (snapshot) => {
-
-      // Exclude administrator accounts.
       const students = snapshot.docs.filter((studentDoc) => {
-
         const student = studentDoc.data();
-
-        return student.role !== "admin"
-          && (student.email || "").toLowerCase()
-            !== "muhumuzatrevormbabazi@gmail.com";
-
+        return student.role !== "admin" &&
+          (student.email || "").trim().toLowerCase() !== ADMIN_EMAIL;
       });
 
-
-      // UPDATE TOTAL STUDENT COUNT
-
-      totalStudents.textContent =
-        students.length.toLocaleString();
-
-      studentCountStatus.textContent =
+      studentElements.number.textContent = formatNumber(students.length);
+      studentElements.status.textContent =
         "Student account records successfully loaded.";
-
     },
-
-
     (error) => {
-
       console.error("Student counter error:", error);
-
-      totalStudents.textContent = "—";
-
-      studentCountStatus.textContent =
+      studentElements.number.textContent = "—";
+      studentElements.status.textContent =
         "Unable to load student accounts. Check Firestore permissions.";
-
     }
-
   );
 
+  unsubscribers.push(unsubscribe);
 }
 
+function startPaymentStatistics() {
+  const unsubscribe = onSnapshot(
+    collection(db, "paymentRequests"),
+    (snapshot) => {
+      let pending = 0;
+      let approved = 0;
 
-// CHECK ADMIN AUTHENTICATION
+      snapshot.forEach((paymentDoc) => {
+        const payment = paymentDoc.data();
+        const status = String(payment.status || "").toLowerCase();
+
+        if (status === "pending") pending++;
+        if (status === "approved") approved++;
+      });
+
+      setStat("pending", pending, "Pending requests in the payment queue.");
+      setStat("approved", approved, "Approved payment requests recorded.");
+    },
+    (error) => {
+      console.error("Payment statistics error:", error);
+      setStat("pending", "—", "Unable to load payment requests. Check rules.");
+      setStat("approved", "—", "Unable to load payment requests. Check rules.");
+    }
+  );
+
+  unsubscribers.push(unsubscribe);
+}
+
+function getExpiryDate(value) {
+  if (!value) return null;
+
+  if (typeof value.toDate === "function") {
+    return value.toDate();
+  }
+
+  if (value instanceof Date) {
+    return value;
+  }
+
+  if (typeof value === "number") {
+    return new Date(value);
+  }
+
+  return null;
+}
+
+function startSubscriptionStatistics() {
+  const unsubscribe = onSnapshot(
+    collection(db, "subscriptions"),
+    (snapshot) => {
+      const now = new Date();
+
+      let active = 0;
+      let expired = 0;
+
+      snapshot.forEach((subscriptionDoc) => {
+        const subscription = subscriptionDoc.data();
+        const status = String(subscription.status || "").toLowerCase();
+        const expiry = getExpiryDate(subscription.expiresAt);
+
+        if (status === "active" && expiry && expiry > now) {
+          active++;
+        }
+
+        if (status === "active" && expiry && expiry <= now) {
+          expired++;
+        }
+      });
+
+      setStat("active", active, "Currently active, unexpired subscriptions.");
+      setStat("expired", expired, "Active records with expiry dates in the past.");
+    },
+    (error) => {
+      console.error("Subscription statistics error:", error);
+      setStat("active", "—", "Unable to load subscriptions. Check rules.");
+      setStat("expired", "—", "Unable to load subscriptions. Check rules.");
+    }
+  );
+
+  unsubscribers.push(unsubscribe);
+}
+
+function startDashboardStatistics() {
+  stopListeners();
+  resetStatistics();
+
+  startStudentCounter();
+  startPaymentStatistics();
+  startSubscriptionStatistics();
+}
 
 if (!configured || !db) {
-
   controls.hidden = true;
   denied.hidden = false;
   adminDropdown.hidden = true;
 
   deniedReason.textContent =
     "Firebase is not configured. Please check your Firebase configuration.";
-
 } else {
-
   observeAuth((user) => {
-
-    const authorized =
-      Boolean(user && isAdmin(user));
-
+    const authorized = Boolean(user && isAdmin(user));
 
     controls.hidden = !authorized;
     denied.hidden = authorized;
     adminDropdown.hidden = !authorized;
 
-
     if (authorized) {
-
-      startStudentCounter();
-
+      startDashboardStatistics();
     } else {
-
-      stopStudentCounter();
-
-      totalStudents.textContent = "—";
+      stopListeners();
+      resetStatistics();
 
       if (user) {
-
         deniedReason.textContent =
           `You are signed in as ${user.email}. Only the authorised administrator can access this area.`;
-
       } else {
-
         deniedReason.textContent =
           "Please sign in with the authorised administrator account to access the admin control centre.";
-
       }
-
     }
-
   });
-
 }
-
 </script>
-
 
 <script type="module" src="app.js"></script>
 <script type="module" src="./auth-guard.js"></script>
