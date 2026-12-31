@@ -13,40 +13,46 @@ import {
   observeAuth
 } from "./firebase.js";
 
+import { createWorker } from
+  "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js";
 
 const byId = (id) => document.getElementById(id);
+
+const PAYMENT_CONFIG = {
+  method: "mtn_mobile_money",
+  provider: "mtn",
+  currency: "UGX",
+  recipientName: "Ruth Mbabazi",
+  recipientNumber: "0775096290",
+  maximumScreenshotSize: 5 * 1024 * 1024
+};
 
 const plans = {
   weekly: {
     name: "Weekly Premium",
-    amount: 5000,
+    amount: 7000,
     durationDays: 7,
     durationMonths: 0
   },
-
   monthly: {
     name: "Monthly Premium",
-    amount: 20000,
+    amount: 25000,
     durationDays: 30,
     durationMonths: 0
   },
-
   semester: {
     name: "Semester Premium",
-    amount: 90000,
+    amount: 120000,
     durationDays: 0,
     durationMonths: 6
   }
 };
 
-
 let currentUser = null;
 let submitting = false;
 
-
 function showStatus(message, type = "info") {
   const status = byId("payment-status");
-
   if (!status) return;
 
   status.textContent = message;
@@ -58,34 +64,26 @@ function showStatus(message, type = "info") {
     "#174b68";
 }
 
-
-function setSubmitButtonLoading(loading) {
+function setSubmitButtonLoading(loading, label = "") {
   const button = byId("submit-payment");
-
   if (!button) return;
 
   button.disabled = loading;
-
   button.textContent = loading
-    ? "Submitting payment reference..."
-    : "Submit payment reference";
+    ? label || "Processing payment..."
+    : "Submit payment details";
 }
-
 
 function getAuthenticatedUser() {
   return new Promise((resolve) => {
-
     const unsubscribe = observeAuth((user) => {
       unsubscribe();
       resolve(user);
     });
-
   });
 }
 
-
 async function getStudentDetails(user) {
-
   let studentName =
     user.displayName ||
     user.email?.split("@")[0] ||
@@ -94,199 +92,269 @@ async function getStudentDetails(user) {
   let studentEmail = user.email || "";
 
   try {
-
-    const profileRef = doc(db, "users", user.uid);
-    const profileSnap = await getDoc(profileRef);
+    const profileSnap = await getDoc(doc(db, "users", user.uid));
 
     if (profileSnap.exists()) {
-
       const profile = profileSnap.data();
-
-      studentName =
-        profile.name ||
-        studentName;
-
-      studentEmail =
-        profile.email ||
-        studentEmail;
-
+      studentName = profile.name || studentName;
+      studentEmail = profile.email || studentEmail;
     }
-
   } catch (error) {
-
     console.warn("Could not load student profile:", error);
-
   }
 
+  return { studentName, studentEmail };
+}
+
+function normalizeDigits(value) {
+  return String(value || "").replace(/\D/g, "");
+}
+
+function normalizeReference(value) {
+  return String(value || "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+}
+
+function checkPaymentScreenshot(ocrText, reference, amount) {
+  const text = String(ocrText || "").toLowerCase();
+  const digits = normalizeDigits(text);
+
+  const recipientNameFound =
+    /ruth\s+mbabazi/i.test(text);
+
+  const recipientNumber = normalizeDigits(
+    PAYMENT_CONFIG.recipientNumber
+  );
+
+  const recipientNumberFound =
+    digits.includes(recipientNumber) ||
+    digits.includes("256" + recipientNumber.slice(1));
+
+  const amountFound =
+    normalizeDigits(text).includes(String(amount));
+
+  const submittedReference = normalizeReference(reference);
+  const referenceFound =
+    submittedReference.length > 0 &&
+    normalizeReference(text).includes(submittedReference);
+
+  const successWordingFound =
+    /\bsuccessful\b|\bsuccess\b|\bcompleted\b|\bsent\b|\btransferred\b|\btransaction\s+complete\b/i
+      .test(text);
+
+  const checks = {
+    recipientNameFound,
+    recipientNumberFound,
+    amountFound,
+    referenceFound,
+    successWordingFound
+  };
+
+  const passed = Object.values(checks).every(Boolean);
+
   return {
-    studentName,
-    studentEmail
+    checks,
+    result: passed ? "ocr_checks_passed" : "manual_review_required"
   };
 }
 
+async function readPaymentScreenshot(file) {
+  let worker;
 
-async function submitPaymentReference() {
+  try {
+    showStatus(
+      "Reading your payment screenshot. Please keep this page open...",
+      "info"
+    );
 
+    worker = await createWorker("eng");
+
+    const result = await worker.recognize(file);
+
+    return String(result?.data?.text || "").trim();
+  } finally {
+    if (worker) {
+      await worker.terminate();
+    }
+  }
+}
+
+function validateForm() {
+  const username = byId("student-username")?.value.trim() || "";
+  const reference = byId("transaction-reference")?.value.trim() || "";
+  const phone = byId("student-phone")?.value.trim() || "";
+  const proof = byId("payment-proof")?.files?.[0];
+
+  const overlay = byId("payment-overlay");
+  const planKey = overlay?.dataset.selectedPlan || "";
+  const plan = plans[planKey];
+
+  if (!plan) {
+    throw new Error("Please select a valid subscription plan.");
+  }
+
+  if (!/^[a-zA-Z0-9._-]{2,60}$/.test(username)) {
+    throw new Error(
+      "Enter your ChemVibe username using letters, numbers, dots, underscores or hyphens."
+    );
+  }
+
+  if (reference.length < 5 || reference.length > 80) {
+    throw new Error("Enter a valid transaction reference.");
+  }
+
+  if (!/^[0-9+\s()-]{9,15}$/.test(phone)) {
+    throw new Error("Enter a valid phone number used to make the payment.");
+  }
+
+  if (!proof) {
+    throw new Error("Please select your payment confirmation screenshot.");
+  }
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(proof.type)) {
+    throw new Error("Please upload a JPG, PNG or WebP screenshot.");
+  }
+
+  if (proof.size > PAYMENT_CONFIG.maximumScreenshotSize) {
+    throw new Error("Your screenshot must not exceed 5 MB.");
+  }
+
+  return {
+    username,
+    reference,
+    phone,
+    proof,
+    planKey,
+    plan
+  };
+}
+
+async function submitPaymentRequest() {
   if (submitting) return;
 
   if (!configured || !db) {
-    showStatus(
-      "ChemVibe payment services are currently unavailable. Please try again later.",
-      "error"
-    );
+    showStatus("ChemVibe payment services are unavailable. Please try again later.", "error");
     return;
   }
 
-  const reference = byId("transaction-reference")?.value.trim() || "";
-  const phone = byId("student-phone")?.value.trim() || "";
-
-  const overlay = byId("payment-overlay");
-
-  const planKey = overlay?.dataset.selectedPlan || "";
-
-  const plan = plans[planKey];
-
-
-  if (!plan) {
-    showStatus(
-      "Please select a valid subscription plan before submitting.",
-      "error"
-    );
-    return;
-  }
-
-  if (reference.length < 3 || reference.length > 80) {
-    showStatus(
-      "Enter a valid MTN transaction reference.",
-      "error"
-    );
-    return;
-  }
-
-  if (!/^[0-9+ ]{9,15}$/.test(phone)) {
-    showStatus(
-      "Enter a valid phone number used for the payment.",
-      "error"
-    );
-    return;
-  }
-
-
-  submitting = true;
-  setSubmitButtonLoading(true);
+  let form;
 
   try {
+    form = validateForm();
+  } catch (error) {
+    showStatus(error.message, "error");
+    return;
+  }
 
+  submitting = true;
+  setSubmitButtonLoading(true, "Checking screenshot...");
+
+  try {
     const user = currentUser || await getAuthenticatedUser();
 
     if (!user) {
       throw new Error(
-        "Please sign in to your ChemVibe account before submitting your payment reference."
+        "Please sign in to your ChemVibe account before submitting payment."
       );
     }
 
-    const {
-      studentName,
-      studentEmail
-    } = await getStudentDetails(user);
+    const { studentName, studentEmail } =
+      await getStudentDetails(user);
 
+    const ocrText = await readPaymentScreenshot(form.proof);
+
+    if (!ocrText || ocrText.length < 10) {
+      throw new Error(
+        "We could not read enough text from your screenshot. Please upload a clearer, original payment confirmation."
+      );
+    }
+
+    const ocrResult = checkPaymentScreenshot(
+      ocrText,
+      form.reference,
+      form.plan.amount
+    );
+
+    setSubmitButtonLoading(true, "Submitting payment request...");
 
     const paymentRequest = {
-
       studentUid: user.uid,
-
       studentName,
       studentEmail,
+      studentUsername: form.username,
 
-      planKey,
-      planName: plan.name,
+      planKey: form.planKey,
+      planName: form.plan.name,
+      amount: form.plan.amount,
+      currency: PAYMENT_CONFIG.currency,
+      durationDays: form.plan.durationDays,
+      durationMonths: form.plan.durationMonths,
 
-      amount: plan.amount,
+      paymentMethod: PAYMENT_CONFIG.method,
+      paymentProvider: PAYMENT_CONFIG.provider,
+      recipientName: PAYMENT_CONFIG.recipientName,
+      recipientNumber: PAYMENT_CONFIG.recipientNumber,
 
-      durationDays: plan.durationDays,
-      durationMonths: plan.durationMonths,
+      transactionReference: form.reference,
+      studentPhone: form.phone,
 
-      paymentMethod: "MTN_MOBILE_MONEY",
-
-      transactionReference: reference,
-      studentPhone: phone,
+      ocrText: ocrText.slice(0, 8000),
+      ocrChecks: ocrResult.checks,
+      ocrResult: ocrResult.result,
 
       status: "pending",
+      verificationStatus: "awaiting_admin_review",
 
       submittedAt: serverTimestamp()
-
     };
 
-
-    // Save the request for administrator verification.
     const requestRef = await addDoc(
       collection(db, "paymentRequests"),
       paymentRequest
     );
 
-
     showStatus(
-      "Your payment reference has been successfully submitted to ChemVibe. Your request is now PENDING verification. The administrator will verify the MTN transaction before activating your Premium subscription. Keep your transaction confirmation message.",
+      ocrResult.result === "ocr_checks_passed"
+        ? "Your screenshot passed the initial text checks. Your payment request has been submitted and is awaiting administrator verification. Premium access has NOT yet been activated."
+        : "Your payment request has been submitted. Some screenshot details could not be confirmed automatically, so an administrator must review it. Premium access has NOT yet been activated.",
       "success"
     );
 
-
-    // Prevent accidental repeat submission.
-    const submitButton = byId("submit-payment");
-
-    if (submitButton) {
-      submitButton.disabled = true;
-      submitButton.textContent = "Reference submitted";
+    const button = byId("submit-payment");
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Payment request submitted";
     }
 
-    console.log(
-      "ChemVibe payment request submitted:",
-      requestRef.id
-    );
-
+    console.log("ChemVibe payment request:", requestRef.id);
 
   } catch (error) {
-
     console.error("Payment submission error:", error);
 
     showStatus(
       error.code === "permission-denied"
-        ? "Firebase rejected this payment request. Check that your Firestore security rules allow valid student payment submissions."
+        ? "Firebase rejected this request. The Firestore payment rules must be updated to accept the new payment fields."
         : error.message || "Payment submission failed. Please try again.",
       "error"
     );
 
-    submitting = false;
     setSubmitButtonLoading(false);
-
-    return;
-
+  } finally {
+    submitting = false;
   }
-
-  submitting = false;
-
 }
 
-
-// INITIALISE PAYMENT PAGE
-
 async function initSubscriptionPayments() {
-
   const submitButton = byId("submit-payment");
-
   if (!submitButton) return;
 
   currentUser = await getAuthenticatedUser();
 
   submitButton.addEventListener("click", (event) => {
-
     event.preventDefault();
-
-    submitPaymentReference();
-
+    submitPaymentRequest();
   });
-
 }
-
 
 initSubscriptionPayments();
