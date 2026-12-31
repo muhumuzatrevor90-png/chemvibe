@@ -17,22 +17,18 @@
     .subscription-intro { text-align:center; margin-bottom:35px; }
 
     .payment-warning {
-      margin: 15px auto 35px;
-      padding: 23px;
-      border: 2px solid #dc2626;
-      border-left: 7px solid #dc2626;
-      border-radius: 13px;
-      background: #fff1f2;
-      color: #7f1d1d;
-      line-height: 1.75;
+      margin:15px auto 35px;
+      padding:23px;
+      border:2px solid #dc2626;
+      border-left:7px solid #dc2626;
+      border-radius:13px;
+      background:#fff1f2;
+      color:#7f1d1d;
+      line-height:1.75;
     }
-    .payment-warning h2 {
-      margin: 0 0 10px;
-      color: #b91c1c;
-      font-size: 19px;
-    }
-    .payment-warning ul { margin: 10px 0 0; padding-left: 22px; }
-    .payment-warning strong { color: #991b1b; }
+    .payment-warning h2 { margin:0 0 10px; color:#b91c1c; font-size:19px; }
+    .payment-warning ul { margin:10px 0 0; padding-left:22px; }
+    .payment-warning strong { color:#991b1b; }
 
     .subscription-grid {
       display:grid;
@@ -209,6 +205,7 @@
       font-weight:750;
       cursor:pointer;
     }
+    .payment-actions button:disabled { opacity:.6; cursor:not-allowed; }
     .payment-close { background:#e9eef4; color:#334155; }
     .payment-copy {
       margin-top:10px;
@@ -229,7 +226,9 @@
       color:#8a5a00;
       font-size:13px;
       line-height:1.6;
+      overflow-wrap:anywhere;
     }
+
     @media(max-width:850px) {
       .subscription-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .subscription-card.featured { transform:none; }
@@ -246,11 +245,14 @@
 </head>
 
 <body>
+
 <header class="site-header">
   <a class="brand" href="index.html" aria-label="ChemVibe Home">
     <img class="brand-logo" src="chemvibe-logo.png" alt="ChemVibe">
   </a>
+
   <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+
   <nav class="nav" id="main-nav">
     <a href="index.html">Library</a>
     <a href="blog.html">Blog</a>
@@ -269,15 +271,16 @@
 </header>
 
 <main class="container">
+
   <section class="subscription-hero">
     <span class="eyebrow">CHEMVIBE MEMBERSHIP</span>
     <h1>Invest in Your Chemistry Success</h1>
     <p>Unlock more learning opportunities with ChemVibe Premium. Choose a subscription that fits your study schedule and budget.</p>
   </section>
 
-  <!-- IMPORTANT PAYMENT WARNING: SHOWN BEFORE THE PLANS -->
   <section class="payment-warning" aria-labelledby="payment-warning-title">
     <h2 id="payment-warning-title">IMPORTANT: READ BEFORE MAKING PAYMENT</h2>
+
     <strong>You MUST include your ChemVibe username in the payment reason/message field when sending money.</strong>
     This helps the ChemVibe team identify which student made the payment. Do not use another student's username.
 
@@ -289,6 +292,7 @@
       <li>Submit your transaction reference and the phone number used to pay.</li>
       <li>Upload a clear screenshot of the MTN confirmation showing the amount, transaction reference, recipient and payment details.</li>
     </ul>
+
     <p><strong>WARNING:</strong> A reference number or screenshot alone does not prove that funds have been received. Your subscription remains pending until ChemVibe administration checks the payment and approves it. Never edit or fabricate payment evidence.</p>
   </section>
 
@@ -300,6 +304,7 @@
     </div>
 
     <div class="subscription-grid">
+
       <article class="subscription-card">
         <span class="subscription-label">Short-term access</span>
         <h2>Weekly Premium</h2>
@@ -314,7 +319,7 @@
           <li>Premium learning resources</li>
           <li>7 days of uninterrupted access</li>
         </ul>
-        <button class="subscription-button" data-plan="weekly">Subscribe — UGX 7,000</button>
+        <button class="subscription-button" type="button" data-plan="weekly">Subscribe — UGX 7,000</button>
       </article>
 
       <article class="subscription-card">
@@ -331,7 +336,7 @@
           <li>Premium learning resources</li>
           <li>30 days of uninterrupted access</li>
         </ul>
-        <button class="subscription-button" data-plan="monthly">Subscribe — UGX 25,000</button>
+        <button class="subscription-button" type="button" data-plan="monthly">Subscribe — UGX 25,000</button>
       </article>
 
       <article class="subscription-card featured">
@@ -348,52 +353,69 @@
           <li>Premium learning resources</li>
           <li>Six months of uninterrupted access</li>
         </ul>
-        <button class="subscription-button" data-plan="semester">Subscribe — UGX 120,000</button>
+        <button class="subscription-button" type="button" data-plan="semester">Subscribe — UGX 120,000</button>
       </article>
+
     </div>
   </section>
 
   <section class="subscription-notice">
     <strong>MTN Mobile Money payments available</strong>
     <p>Select a subscription plan to view the official payment instructions. Premium access is activated only after the payment has been verified and approved.</p>
-    <p>Airtel Money may be added as another payment option in the future.</p>
+    <p>Other payment options, including Airtel Money and bank/card payments, may be added in the future.</p>
   </section>
 
   <section class="subscription-faq">
     <h2>Frequently Asked Questions</h2>
+
     <div class="subscription-faq-item">
       <h3>Can I use ChemVibe without subscribing?</h3>
       <p>Yes. ChemVibe will continue offering free learning resources to students. Premium subscriptions provide access to additional learning materials.</p>
     </div>
+
     <div class="subscription-faq-item">
       <h3>What is the difference between the plans?</h3>
       <p>All three plans provide the same Premium benefits. They differ only in their subscription duration and price.</p>
     </div>
+
     <div class="subscription-faq-item">
       <h3>Why must I include my ChemVibe username?</h3>
       <p>Your username helps the administrator match your payment to your ChemVibe account. Enter it in the payment reason or message field before confirming the transaction.</p>
     </div>
+
     <div class="subscription-faq-item">
       <h3>Why must I upload a screenshot?</h3>
-      <p>The screenshot provides supporting evidence for the administrator. It must be an original MTN confirmation showing the payment details. The administrator must still verify that the payment was received.</p>
+      <p>The screenshot provides supporting evidence for the administrator. ChemVibe checks the text it can read from the image, but an administrator must still verify that the payment was received.</p>
     </div>
+
     <div class="subscription-faq-item">
       <h3>What happens when my subscription expires?</h3>
       <p>Premium access ends when the subscription period expires. Your account remains available, and you can continue using free ChemVibe resources.</p>
     </div>
   </section>
+
 </main>
 
 <!-- PAYMENT DIALOG -->
 <div class="payment-overlay" id="payment-overlay">
   <div class="payment-dialog" role="dialog" aria-modal="true" aria-labelledby="payment-title">
+
     <h2 id="payment-title">Complete Your Subscription</h2>
     <p>Follow these instructions carefully. Your payment will be checked before Premium access is activated.</p>
 
     <div class="payment-summary">
-      <div class="payment-summary-row"><span>Selected plan</span><strong id="selected-plan">Weekly Premium</strong></div>
-      <div class="payment-summary-row"><span>Subscription duration</span><strong id="selected-duration">7 days</strong></div>
-      <div class="payment-summary-row"><span>Amount to pay</span><strong id="selected-amount">UGX 7,000</strong></div>
+      <div class="payment-summary-row">
+        <span>Selected plan</span>
+        <strong id="selected-plan">Weekly Premium</strong>
+      </div>
+      <div class="payment-summary-row">
+        <span>Subscription duration</span>
+        <strong id="selected-duration">7 days</strong>
+      </div>
+      <div class="payment-summary-row">
+        <span>Amount to pay</span>
+        <strong id="selected-amount">UGX 7,000</strong>
+      </div>
     </div>
 
     <div class="payment-number">
@@ -420,24 +442,50 @@
 
     <div class="payment-field">
       <label for="student-username">Your ChemVibe username *</label>
-      <input type="text" id="student-username" placeholder="Enter your ChemVibe username" maxlength="60" autocomplete="username" required>
+      <input
+        type="text"
+        id="student-username"
+        placeholder="Enter your ChemVibe username"
+        maxlength="60"
+        autocomplete="username"
+        required
+      >
       <small>Enter the same username you included in the MTN payment message.</small>
     </div>
 
     <div class="payment-field">
       <label for="transaction-reference">MTN transaction ID / reference *</label>
-      <input type="text" id="transaction-reference" placeholder="Enter your MTN transaction reference" maxlength="80" autocomplete="off" required>
+      <input
+        type="text"
+        id="transaction-reference"
+        placeholder="Enter your MTN transaction reference"
+        maxlength="80"
+        autocomplete="off"
+        required
+      >
     </div>
 
     <div class="payment-field">
       <label for="student-phone">Phone number used to make the payment *</label>
-      <input type="tel" id="student-phone" placeholder="e.g. 077XXXXXXXX" maxlength="15" autocomplete="tel" required>
+      <input
+        type="tel"
+        id="student-phone"
+        placeholder="e.g. 077XXXXXXXX"
+        maxlength="15"
+        autocomplete="tel"
+        required
+      >
     </div>
 
     <div class="payment-field">
       <label for="payment-proof">MTN payment confirmation screenshot *</label>
-      <input type="file" id="payment-proof" accept="image/jpeg,image/png,image/webp" required>
-      <small>Upload a clear, original screenshot of the MTN confirmation message. Accepted formats: JPG, PNG or WebP. Maximum size: 5 MB.</small>
+      <input
+        type="file"
+        id="payment-proof"
+        accept="image/jpeg,image/png,image/webp"
+        required
+      >
+      <small>Upload a clear, original screenshot of the MTN confirmation message. Accepted formats: JPG, PNG or WebP. Maximum size: 5 MB. The image is read in your browser; it is not stored as an image file in Firebase by this version.</small>
     </div>
 
     <div class="proof-reminder">
@@ -454,11 +502,13 @@
       <button class="payment-close" type="button" id="close-payment">Close</button>
       <button type="button" id="submit-payment" style="background:#159fc5;color:#fff;">Submit payment details</button>
     </div>
+
   </div>
 </div>
 
 <footer class="footer">
   <div class="footer-content">
+
     <div class="footer-links">
       <h3>Quick Links</h3>
       <nav>
@@ -474,43 +524,67 @@
         <a href="dashboard.html">Dashboard</a>
       </nav>
     </div>
+
     <div class="footer-credits">
       <p><strong>Website Creator &amp; Founder:</strong><br>Muhumuza Trevor Mbabazi</p>
       <p><strong>Content Creator:</strong><br>Dr. Ruth Mbabazi</p>
       <p>© 2026 ChemVibe. All rights reserved.</p>
     </div>
+
   </div>
 </footer>
 
 <script>
   const subscriptionPlans = {
-    weekly: { name:"Weekly Premium", duration:"7 days", amount:7000 },
-    monthly: { name:"Monthly Premium", duration:"30 days", amount:25000 },
-    semester: { name:"Semester Premium", duration:"6 months", amount:120000 }
+    weekly: {
+      name: "Weekly Premium",
+      duration: "7 days",
+      amount: 7000
+    },
+    monthly: {
+      name: "Monthly Premium",
+      duration: "30 days",
+      amount: 25000
+    },
+    semester: {
+      name: "Semester Premium",
+      duration: "6 months",
+      amount: 120000
+    }
   };
 
   const paymentOverlay = document.getElementById("payment-overlay");
   const paymentStatus = document.getElementById("payment-status");
-  let selectedPlanKey = "";
 
   document.querySelectorAll("[data-plan]").forEach(button => {
     button.addEventListener("click", () => {
-      selectedPlanKey = button.dataset.plan;
+      const selectedPlanKey = button.dataset.plan;
       const plan = subscriptionPlans[selectedPlanKey];
+
       if (!plan) return;
 
       paymentOverlay.dataset.selectedPlan = selectedPlanKey;
+
       document.getElementById("selected-plan").textContent = plan.name;
       document.getElementById("selected-duration").textContent = plan.duration;
-      document.getElementById("selected-amount").textContent = "UGX " + plan.amount.toLocaleString("en-UG");
+      document.getElementById("selected-amount").textContent =
+        "UGX " + plan.amount.toLocaleString("en-UG");
 
       document.getElementById("student-username").value = "";
       document.getElementById("transaction-reference").value = "";
       document.getElementById("student-phone").value = "";
       document.getElementById("payment-proof").value = "";
 
+      const submitButton = document.getElementById("submit-payment");
+      submitButton.disabled = false;
+      submitButton.textContent = "Submit payment details";
+
+      const copyButton = document.getElementById("copy-number");
+      copyButton.textContent = "Copy payment number";
+
       paymentStatus.style.display = "none";
       paymentStatus.textContent = "";
+
       paymentOverlay.classList.add("active");
       document.body.style.overflow = "hidden";
     });
@@ -521,81 +595,40 @@
     document.body.style.overflow = "";
   }
 
-  document.getElementById("close-payment").addEventListener("click", closePaymentDialog);
+  document.getElementById("close-payment")
+    .addEventListener("click", closePaymentDialog);
 
   paymentOverlay.addEventListener("click", event => {
-    if (event.target === paymentOverlay) closePaymentDialog();
-  });
-
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && paymentOverlay.classList.contains("active")) {
+    if (event.target === paymentOverlay) {
       closePaymentDialog();
     }
   });
 
-  document.getElementById("copy-number").addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText("0775096290");
-      document.getElementById("copy-number").textContent = "Number copied!";
-    } catch {
-      paymentStatus.style.display = "block";
-      paymentStatus.textContent = "Please copy the payment number manually: 0775096290";
+  document.addEventListener("keydown", event => {
+    if (
+      event.key === "Escape" &&
+      paymentOverlay.classList.contains("active")
+    ) {
+      closePaymentDialog();
     }
   });
 
-  document.getElementById("submit-payment").addEventListener("click", () => {
-    const username = document.getElementById("student-username").value.trim();
-    const reference = document.getElementById("transaction-reference").value.trim();
-    const phone = document.getElementById("student-phone").value.trim();
-    const proof = document.getElementById("payment-proof").files[0];
-
-    const showStatus = message => {
-      paymentStatus.style.display = "block";
-      paymentStatus.textContent = message;
-    };
-
-    if (!selectedPlanKey || !subscriptionPlans[selectedPlanKey]) {
-      showStatus("Please select a valid subscription plan.");
-      return;
-    }
-
-    if (!username || !reference || !phone || !proof) {
-      showStatus("Please complete all required fields, including your ChemVibe username and payment screenshot.");
-      return;
-    }
-
-    if (!/^[a-zA-Z0-9._-]{2,60}$/.test(username)) {
-      showStatus("Please enter a valid ChemVibe username using letters, numbers, dots, underscores or hyphens.");
-      return;
-    }
-
-    if (!/^[0-9+\s()-]{9,15}$/.test(phone)) {
-      showStatus("Please enter a valid phone number used to make the payment.");
-      return;
-    }
-
-    if (reference.length < 5) {
-      showStatus("Please check your MTN transaction reference.");
-      return;
-    }
-
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-    if (!allowedTypes.includes(proof.type)) {
-      showStatus("Please upload a JPG, PNG or WebP image of your MTN confirmation.");
-      return;
-    }
-
-    if (proof.size > 5 * 1024 * 1024) {
-      showStatus("Your screenshot is too large. Please upload an image no larger than 5 MB.");
-      return;
-    }
-
-    showStatus("Your details have passed the initial form checks. Secure screenshot upload and Firebase payment submission must now be connected in subscription-payments.js. Your payment has NOT yet been submitted or approved.");
-  });
+  document.getElementById("copy-number")
+    .addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("0775096290");
+        document.getElementById("copy-number").textContent = "Number copied!";
+      } catch {
+        paymentStatus.style.display = "block";
+        paymentStatus.textContent =
+          "Please copy the payment number manually: 0775096290";
+      }
+    });
 </script>
 
 <script type="module" src="app.js"></script>
 <script type="module" src="./auth-guard.js"></script>
 <script type="module" src="./subscription-payments.js"></script>
+
 </body>
 </html>
