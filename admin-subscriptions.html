@@ -299,6 +299,7 @@
       flex-direction: column;
       gap: 4px;
       min-width: 150px;
+      margin-top: 8px;
     }
 
     .ocr-check {
@@ -642,7 +643,9 @@
 
   function planDuration(request) {
     if (Number(request.durationMonths) === 6) return "6 months";
-    if (Number(request.durationDays)) return request.durationDays + " days";
+    if (Number(request.durationDays)) {
+      return request.durationDays + " days";
+    }
     return "—";
   }
 
@@ -740,9 +743,20 @@
     if (!supportedMethods.includes(request.paymentMethod)) {
       throw new Error("This payment method is not recognised.");
     }
+
+    /*
+      Current student submission rules are MTN-only.
+      The other methods are recognised here for future expansion,
+      but they are not enabled for student submissions yet.
+    */
+    if (request.paymentMethod !== "mtn_mobile_money") {
+      throw new Error(
+        "This payment method is not enabled for approval yet. The current launch configuration supports MTN Mobile Money."
+      );
+    }
   }
 
-  function validateOcrForDisplay(checks) {
+  function renderOcrChecks(checks) {
     if (!checks || typeof checks !== "object") {
       return '<span class="admin-sub-muted">No OCR checks recorded</span>';
     }
@@ -781,7 +795,7 @@
       `
       : '<span class="admin-sub-muted">Not available</span>';
 
-    const checks = renderOcrForDisplay(data.ocrChecks);
+    const checks = renderOcrChecks(data.ocrChecks);
 
     const extractedText = data.ocrText
       ? `
@@ -799,10 +813,18 @@
     `;
   }
 
-  function renderOcrForDisplay(checks) {
-    return validateOcrForDisplay(checks);
-  }
+  /*
+    APPROVE PAYMENT
 
+    Important renewal behaviour:
+    - If the student has an active subscription, the new period begins
+      at the existing expiry date.
+    - The original startedAt date is preserved.
+    - If the old subscription has expired or been revoked, a new period
+      begins now and startedAt is reset to now.
+    - The payment request update uses only fields allowed by the
+      current validPaymentReview() Firestore rule.
+  */
   async function approvePayment(requestId) {
     const requestRef = doc(db, "paymentRequests", requestId);
 
@@ -830,18 +852,26 @@
       const subscriptionSnapshot = await transaction.get(subscriptionRef);
 
       const now = new Date();
+
       let subscriptionStart = now;
+      let originalStartedAt = now;
 
       if (subscriptionSnapshot.exists()) {
         const existing = subscriptionSnapshot.data();
         const existingExpiry = toDate(existing.expiresAt);
+        const existingStartedAt = toDate(existing.startedAt);
 
-        if (
+        const existingIsActive =
           existing.status === "active" &&
           existingExpiry &&
-          existingExpiry > now
-        ) {
+          existingExpiry > now;
+
+        if (existingIsActive) {
+          // Continue the current subscription from its existing expiry.
           subscriptionStart = existingExpiry;
+
+          // Preserve the original subscription start date.
+          originalStartedAt = existingStartedAt || now;
         }
       }
 
@@ -857,7 +887,11 @@
         amount: payment.amount,
 
         status: "active",
-        startedAt: Timestamp.fromDate(subscriptionStart),
+
+        // This remains the original start date during renewals.
+        startedAt: Timestamp.fromDate(originalStartedAt),
+
+        // This is extended when the student renews early.
         expiresAt: Timestamp.fromDate(expiryDate),
 
         paymentRequestId: requestId,
@@ -1143,13 +1177,15 @@
         item => item.data.status === "pending"
       ).length;
 
+      const now = new Date();
+
       const active = subscriptions.filter(item => {
         const data = item.data;
         const expiry = toDate(data.expiresAt);
 
         return data.status === "active" &&
           expiry &&
-          expiry > new Date();
+          expiry > now;
       }).length;
 
       byId("pending-count").textContent = pending;
@@ -1174,6 +1210,7 @@
   }
 
   // PAYMENT APPROVAL AND REJECTION
+
   byId("payment-requests-body").addEventListener("click", async event => {
     const button = event.target.closest("[data-payment-action]");
 
@@ -1268,6 +1305,7 @@
   });
 
   // SUBSCRIPTION REVOCATION
+
   byId("active-subscriptions-body").addEventListener("click", async event => {
     const button = event.target.closest("[data-subscription-action]");
 
@@ -1331,29 +1369,38 @@
   byId("refresh-subscriptions").addEventListener("click", loadRecords);
 
   // AUTHENTICATION AND ADMIN PROTECTION
+
   const authReady = new Promise(resolve => {
     let unsubscribe = null;
+    let authResolved = false;
 
-    unsubscribe = observeAuth(user => {
-      if (unsubscribe) {
+    const finishAuth = result => {
+      if (authResolved) return;
+      authResolved = true;
+
+      if (typeof unsubscribe === "function") {
         unsubscribe();
         unsubscribe = null;
       }
 
+      resolve(result);
+    };
+
+    unsubscribe = observeAuth(user => {
       if (!user) {
         window.location.replace("signin.html");
-        resolve(false);
+        finishAuth(false);
         return;
       }
 
       if (!isAdmin(user)) {
         window.location.replace("index.html");
-        resolve(false);
+        finishAuth(false);
         return;
       }
 
       adminUser = user;
-      resolve(true);
+      finishAuth(true);
     });
   });
 
