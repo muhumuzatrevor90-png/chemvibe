@@ -11,8 +11,8 @@
 
   <title>Live Classes — ChemVibe</title>
 
-  <link rel="icon" type="image/png" href="chemvibe-logo.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="./chemvibe-logo.png">
+  <link rel="stylesheet" href="./style.css">
 
   <style>
     .brand {
@@ -29,59 +29,98 @@
       object-fit: contain;
     }
 
-    .chemvibe-marquee {
+    /* LIVE CLASSES IMAGE BANNER */
+    .classes-visual-hero {
+      position: relative;
+      isolation: isolate;
+      min-height: 390px;
+      margin: 28px 0 38px;
+      padding: 55px;
       display: flex;
       align-items: center;
-      width: 100%;
-      height: 46px;
       overflow: hidden;
-      background: #102b46;
+      border-radius: 20px;
       color: #fff;
-      border-bottom: 2px solid #1b9aaa;
+      background-color: #101a2c;
+      background-image:
+        linear-gradient(
+          90deg,
+          rgba(16,26,44,.95) 0%,
+          rgba(16,26,44,.78) 52%,
+          rgba(16,26,44,.28) 100%
+        ),
+        url("./image%204.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border: 1px solid rgba(53,196,232,.25);
+      box-shadow: 0 14px 35px rgba(16,26,44,.12);
     }
 
-    .marquee-label {
-      flex-shrink: 0;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      padding: 0 16px;
-      background: #1b9aaa;
-      color: #fff;
+    .classes-hero-content {
+      max-width: 690px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .classes-hero-tag {
+      display: inline-block;
+      padding: 8px 15px;
+      margin-bottom: 17px;
+      border: 1px solid rgba(85,214,188,.55);
+      border-radius: 30px;
+      background: rgba(85,214,188,.12);
+      color: #72e5cf;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 1px;
-      z-index: 2;
+      letter-spacing: 1.5px;
     }
 
-    .marquee-track {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
+    .classes-visual-hero h1 {
+      color: #fff;
+      font-size: clamp(34px, 5vw, 55px);
+      line-height: 1.13;
+      margin: 0 0 17px;
     }
 
-    .marquee-content {
+    .classes-visual-hero h1 span {
+      color: #35c4e8;
+    }
+
+    .classes-visual-hero p {
+      max-width: 570px;
+      color: #e2edf6;
+      font-size: 16px;
+      line-height: 1.8;
+      margin: 0 0 24px;
+    }
+
+    .classes-hero-actions {
       display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .classes-hero-actions a {
+      text-decoration: none;
+    }
+
+    .classes-hero-secondary {
+      display: inline-flex;
       align-items: center;
-      width: max-content;
-      animation: chemvibe-scroll 40s linear infinite;
-    }
-
-    .marquee-content span {
-      flex-shrink: 0;
-      padding: 0 30px;
+      justify-content: center;
+      padding: 11px 18px;
+      border: 1px solid rgba(255,255,255,.45);
+      border-radius: 8px;
+      color: #fff;
+      background: rgba(255,255,255,.1);
       font-size: 13px;
-      font-weight: 500;
-      white-space: nowrap;
+      font-weight: 700;
+      transition: .2s;
     }
 
-    .chemvibe-marquee:hover .marquee-content {
-      animation-play-state: paused;
-    }
-
-    @keyframes chemvibe-scroll {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
+    .classes-hero-secondary:hover {
+      background: rgba(255,255,255,.22);
     }
 
     .classes-intro {
@@ -92,30 +131,43 @@
       min-height: 130px;
     }
 
+    .classes-heading-accent {
+      color: #159fc5;
+    }
+
     @media (max-width: 600px) {
       .brand-logo {
         width: 155px;
         height: 54px;
       }
 
-      .chemvibe-marquee {
-        height: 42px;
+      .classes-visual-hero {
+        min-height: 430px;
+        margin-top: 18px;
+        padding: 35px 23px;
+        border-radius: 14px;
+        background-image:
+          linear-gradient(
+            90deg,
+            rgba(16,26,44,.94),
+            rgba(16,26,44,.76)
+          ),
+          url("./image%204.jpg");
+        background-position: center;
       }
 
-      .marquee-label {
-        padding: 0 10px;
-        font-size: 9px;
+      .classes-visual-hero h1 {
+        font-size: 36px;
       }
 
-      .marquee-content span {
-        padding: 0 18px;
-        font-size: 12px;
+      .classes-visual-hero p {
+        font-size: 14px;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .marquee-content {
-        animation: none;
+      .classes-hero-secondary {
+        transition: none;
       }
     }
   </style>
@@ -129,7 +181,7 @@
     <a class="brand" href="index.html" aria-label="ChemVibe Home">
       <img
         class="brand-logo"
-        src="chemvibe-logo.png"
+        src="./chemvibe-logo.png"
         alt="ChemVibe — Learn Chemistry. Build Confidence."
       >
     </a>
@@ -181,30 +233,59 @@
     </nav>
   </header>
 
+
   <!-- MAIN CONTENT -->
   <main class="container">
 
-    <section class="page-hero compact classes-intro">
+    <!-- LIVE CLASSES IMAGE HERO -->
+    <section class="classes-visual-hero">
 
-      <span class="eyebrow">LEARN TOGETHER</span>
+      <div class="classes-hero-content">
 
-      <h1>Live Chemistry Classes</h1>
+        <span class="classes-hero-tag">
+          LEARN TOGETHER · GROW TOGETHER
+        </span>
 
-      <p>
-        Join interactive chemistry sessions, learn new concepts
-        and study with other students. Explore upcoming classes
-        and take your chemistry knowledge further.
-      </p>
+        <h1>
+          Live Chemistry <span>Classes</span>
+        </h1>
+
+        <p>
+          Go beyond your textbooks. Join interactive chemistry
+          learning sessions, explore difficult concepts and
+          strengthen your understanding alongside other students.
+        </p>
+
+        <div class="classes-hero-actions">
+
+          <a class="button primary" href="#upcoming-classes">
+            Explore upcoming classes
+          </a>
+
+          <a class="classes-hero-secondary" href="quiz.html">
+            Practise chemistry →
+          </a>
+
+        </div>
+
+      </div>
 
     </section>
+    <!-- END LIVE CLASSES IMAGE HERO -->
 
-    <section class="section">
+
+    <!-- UPCOMING CLASSES -->
+    <section class="section" id="upcoming-classes">
 
       <div class="section-heading">
+
         <div>
           <h2>Upcoming Classes</h2>
-          <p>Discover available chemistry learning sessions.</p>
+          <p>
+            Discover available chemistry learning sessions.
+          </p>
         </div>
+
       </div>
 
       <div
@@ -218,6 +299,7 @@
     </section>
 
   </main>
+
 
   <!-- FOOTER -->
   <footer class="footer">
@@ -254,13 +336,14 @@
           Dr. Ruth Mbabazi
         </p>
 
-        <p>© 2026 ChemVibe. All rights reserved.</p>
+        <p>© 2027 ChemVibe. All rights reserved.</p>
 
       </div>
 
     </div>
 
   </footer>
+
 
   <!-- WEBSITE SCRIPTS -->
   <script type="module" src="./app.js"></script>
