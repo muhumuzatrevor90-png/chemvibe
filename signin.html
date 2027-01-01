@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -180,6 +179,52 @@
       background: #d4f1f8;
     }
 
+    /* Password Strength Wire */
+    .wire-panel {
+      margin: -8px 0 18px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #101a2c;
+      border: 1px solid rgba(53,196,232,.22);
+    }
+
+    .wire-canvas {
+      width: 100%;
+      height: 52px;
+      display: block;
+    }
+
+    .wire-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    .wire-label {
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .wire-rules {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      opacity: 0.55;
+    }
+
+    .wire-rules li.met {
+      color: #55d6bc;
+      opacity: 1;
+      font-weight: 700;
+    }
+
     .signin-options {
       display: flex;
       justify-content: space-between;
@@ -217,6 +262,10 @@
     .signin-button:hover {
       background: #159fc5;
       transform: translateY(-2px);
+    }
+
+    .signin-button.is-success {
+      background: #16a34a;
     }
 
     .signin-button:disabled {
@@ -424,6 +473,19 @@
           </div>
         </div>
 
+        <div class="wire-panel" aria-hidden="true">
+          <canvas id="signin-wire" class="wire-canvas" width="600" height="104"></canvas>
+          <div class="wire-meta">
+            <span id="signin-wire-label" class="wire-label">Ready</span>
+            <ul class="wire-rules" id="signin-wire-rules">
+              <li data-rule="len">8+</li>
+              <li data-rule="num">0-9</li>
+              <li data-rule="sym">!@#</li>
+              <li data-rule="cap">A-Z</li>
+            </ul>
+          </div>
+        </div>
+
         <div class="signin-options">
           <a href="forgot-password.html">Forgot password?</a>
         </div>
@@ -496,6 +558,119 @@
   const button = document.getElementById("signin-button");
   const status = document.getElementById("signin-status");
 
+  // Password Strength Wire setup
+  const wireCanvas = document.getElementById("signin-wire");
+  const wireCtx = wireCanvas ? wireCanvas.getContext("2d") : null;
+  const wireLabel = document.getElementById("signin-wire-label");
+  const wireRules = document.querySelectorAll("#signin-wire-rules li");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const WIRE_LEVELS = [
+    { text: "Ready",     color: "#35c4e8", sag: 14, nodes: 5 },
+    { text: "Weak",      color: "#ff5c77", sag: 24, nodes: 7 },
+    { text: "Fair",      color: "#ffb703", sag: 15, nodes: 11 },
+    { text: "Strong",    color: "#55d6bc", sag: 7,  nodes: 15 },
+    { text: "Locked in", color: "#38bdf8", sag: 1,  nodes: 20 }
+  ];
+
+  const WIRE_RULES = {
+    len: v => v.length >= 8,
+    num: v => /\d/.test(v),
+    sym: v => /[^A-Za-z0-9]/.test(v),
+    cap: v => /[A-Z]/.test(v)
+  };
+
+  let currentSag = 14;
+  let pulse = 0;
+  let authOverride = null; // "success" | "error" | null
+
+  function getWireLevel(value) {
+    if (!value) return WIRE_LEVELS[0];
+    let met = 0;
+    wireRules.forEach(li => {
+      const ok = WIRE_RULES[li.dataset.rule](value);
+      li.classList.toggle("met", ok);
+      if (ok) met += 1;
+    });
+    const bonus = value.length >= 12 ? 1 : 0;
+    const idx = Math.min(4, Math.max(1, Math.ceil((met + bonus) * 0.8)));
+    return WIRE_LEVELS[idx];
+  }
+
+  function triggerWirePulse(outcome) {
+    authOverride = outcome;
+    pulse = outcome === "success" ? -24 : 26;
+    button.classList.toggle("is-success", outcome === "success");
+    if (reducedMotion && wireLabel) {
+      wireLabel.textContent = outcome === "success" ? "Signed in" : "Check details";
+      wireLabel.style.color = outcome === "success" ? "#55d6bc" : "#ff5c77";
+    }
+  }
+
+  function renderWire() {
+    if (!wireCtx || !wireCanvas) return;
+
+    const lvl = authOverride === "success"
+      ? { text: "Signed in", color: "#55d6bc", sag: 0, nodes: 20 }
+      : authOverride === "error"
+        ? { text: "Check details", color: "#ff5c77", sag: 26, nodes: 6 }
+        : getWireLevel(passwordInput.value);
+
+    if (wireLabel) {
+      wireLabel.textContent = lvl.text;
+      wireLabel.style.color = lvl.color;
+    }
+
+    currentSag += (lvl.sag - currentSag) * 0.16;
+    pulse *= 0.86;
+
+    const w = wireCanvas.width;
+    const h = wireCanvas.height;
+    const midY = h * 0.54;
+    const count = lvl.nodes;
+
+    wireCtx.clearRect(0, 0, w, h);
+    wireCtx.beginPath();
+    wireCtx.strokeStyle = lvl.color;
+    wireCtx.lineWidth = 3.5;
+    wireCtx.shadowColor = lvl.color;
+    wireCtx.shadowBlur = 10;
+
+    const points = [];
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1);
+      const x = 18 + t * (w - 36);
+      const arch = Math.sin(Math.PI * t);
+      const pluck = reducedMotion ? 0 : arch * pulse;
+      const y = midY + arch * currentSag + pluck;
+      points.push({ x, y });
+      if (i === 0) wireCtx.moveTo(x, y);
+      else wireCtx.lineTo(x, y);
+    }
+    wireCtx.stroke();
+
+    wireCtx.shadowBlur = 0;
+    wireCtx.fillStyle = "#ffffff";
+    for (const pt of points) {
+      wireCtx.beginPath();
+      wireCtx.arc(pt.x, pt.y, 3.8, 0, Math.PI * 2);
+      wireCtx.fill();
+    }
+
+    if (!reducedMotion) {
+      requestAnimationFrame(renderWire);
+    }
+  }
+
+  passwordInput.addEventListener("input", () => {
+    authOverride = null;
+    button.classList.remove("is-success");
+    pulse = (Math.random() > 0.5 ? 1 : -1) * 14;
+    if (reducedMotion) renderWire();
+  });
+
+  renderWire();
+
   function showStatus(message, type = "error") {
     status.textContent = message;
     status.className = "signin-status " + type;
@@ -507,7 +682,6 @@
 
     if (!next) return "";
 
-    // Only permit a local ChemVibe page, not an external URL.
     try {
       const url = new URL(next, window.location.origin);
 
@@ -534,7 +708,6 @@
       if (!allowedPages.includes(page)) return "";
 
       return url.pathname + url.search + url.hash;
-
     } catch {
       return "";
     }
@@ -596,10 +769,13 @@
     const password = passwordInput.value;
 
     if (!email || !password) {
+      triggerWirePulse("error");
       showStatus("Please enter your email address and password.");
       return;
     }
 
+    authOverride = null;
+    button.classList.remove("is-success");
     button.disabled = true;
     button.textContent = "Signing in...";
     status.className = "signin-status";
@@ -612,10 +788,10 @@
         throw new Error("Sign-in was unsuccessful. Please try again.");
       }
 
+      triggerWirePulse("success");
       showStatus("Sign-in successful. Redirecting...", "success");
 
-      redirectAfterSignIn(user);
-
+      setTimeout(() => redirectAfterSignIn(user), 420);
     } catch (error) {
       console.error("ChemVibe sign-in error:", error);
 
@@ -637,6 +813,7 @@
         message = error.message;
       }
 
+      triggerWirePulse("error");
       showStatus(message, "error");
 
       button.disabled = false;
