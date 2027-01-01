@@ -12,8 +12,8 @@
 
   <title>ChemVibe — Chemistry study hub</title>
 
-  <link rel="icon" type="image/png" href="chemvibe-logo.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="./chemvibe-logo.png">
+  <link rel="stylesheet" href="./style.css">
 
   <style>
     .brand {
@@ -52,11 +52,19 @@
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.8s ease, visibility 0.8s ease;
+
       background:
-        linear-gradient(90deg, rgba(16,26,44,.97), rgba(16,26,44,.72), rgba(16,26,44,.25)),
+        linear-gradient(
+          90deg,
+          rgba(16,26,44,.94),
+          rgba(16,26,44,.72),
+          rgba(16,26,44,.28)
+        ),
         var(--slide-background);
+
       background-size: cover;
       background-position: center;
+      background-repeat: no-repeat;
     }
 
     .hero-slide.active {
@@ -193,11 +201,18 @@
 
       .hero-slide {
         padding: 55px 25px 75px;
+
         background:
-          linear-gradient(90deg, rgba(16,26,44,.94), rgba(16,26,44,.75)),
+          linear-gradient(
+            90deg,
+            rgba(16,26,44,.94),
+            rgba(16,26,44,.75)
+          ),
           var(--slide-background);
+
         background-size: cover;
         background-position: center;
+        background-repeat: no-repeat;
       }
 
       .hero-slide h1 {
@@ -233,17 +248,24 @@
 
 <body>
 
+  <!-- HEADER -->
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="ChemVibe Home">
       <img
         class="brand-logo"
-        src="chemvibe-logo.png"
+        src="./chemvibe-logo.png"
         alt="ChemVibe — Learn Chemistry. Build Confidence."
       >
     </a>
 
-    <button class="menu-toggle" id="menu-toggle"
-      aria-label="Toggle menu" aria-expanded="false">☰</button>
+    <button
+      class="menu-toggle"
+      id="menu-toggle"
+      aria-label="Toggle menu"
+      aria-expanded="false"
+      type="button">
+      ☰
+    </button>
 
     <nav class="nav" id="main-nav">
       <a class="active" href="index.html" aria-current="page">Library</a>
@@ -262,17 +284,20 @@
     </nav>
   </header>
 
+
   <main class="container">
 
     <!-- CHEMVIBE HERO IMAGE SLIDER -->
-    <section class="hero-slider"
+    <section
+      class="hero-slider"
       id="heroCarousel"
       aria-label="Featured ChemVibe highlights"
       aria-roledescription="carousel">
 
-      <!-- SLIDE 1 -->
-      <div class="hero-slide active"
-        style="--slide-background: linear-gradient(120deg,#173c5c,#101a2c);"
+      <!-- SLIDE 1: IMAGE 1 -->
+      <div
+        class="hero-slide active"
+        style="--slide-background: url('./image%201.jpg');"
         role="group"
         aria-label="Slide 1 of 3">
 
@@ -302,9 +327,11 @@
         </div>
       </div>
 
-      <!-- SLIDE 2 -->
-      <div class="hero-slide"
-        style="--slide-background: linear-gradient(120deg,#164e63,#101a2c);"
+
+      <!-- SLIDE 2: IMAGE 2 -->
+      <div
+        class="hero-slide"
+        style="--slide-background: url('./image%202.jpg');"
         role="group"
         aria-label="Slide 2 of 3">
 
@@ -326,9 +353,11 @@
         </div>
       </div>
 
-      <!-- SLIDE 3 -->
-      <div class="hero-slide"
-        style="--slide-background: linear-gradient(120deg,#244b55,#101a2c);"
+
+      <!-- SLIDE 3: IMAGE 3 -->
+      <div
+        class="hero-slide"
+        style="--slide-background: url('./image%203.jpg');"
         role="group"
         aria-label="Slide 3 of 3">
 
@@ -354,29 +383,45 @@
         </div>
       </div>
 
-      <!-- PREVIOUS AND NEXT -->
-      <button class="slider-arrow slider-prev"
-        type="button"
-        aria-label="Previous slide">‹</button>
 
-      <button class="slider-arrow slider-next"
+      <!-- PREVIOUS AND NEXT BUTTONS -->
+      <button
+        class="slider-arrow slider-prev"
         type="button"
-        aria-label="Next slide">›</button>
+        aria-label="Previous slide">
+        ‹
+      </button>
+
+      <button
+        class="slider-arrow slider-next"
+        type="button"
+        aria-label="Next slide">
+        ›
+      </button>
+
 
       <!-- SLIDE INDICATORS -->
       <div class="slider-dots" aria-label="Choose a slide">
-        <button class="slider-dot active"
+
+        <button
+          class="slider-dot active"
           type="button"
           aria-label="Go to slide 1"
-          aria-current="true"></button>
+          aria-current="true">
+        </button>
 
-        <button class="slider-dot"
+        <button
+          class="slider-dot"
           type="button"
-          aria-label="Go to slide 2"></button>
+          aria-label="Go to slide 2">
+        </button>
 
-        <button class="slider-dot"
+        <button
+          class="slider-dot"
           type="button"
-          aria-label="Go to slide 3"></button>
+          aria-label="Go to slide 3">
+        </button>
+
       </div>
 
     </section>
@@ -385,8 +430,10 @@
 
     <!-- RESOURCE SEARCH -->
     <section class="search-panel">
+
       <label class="search-box">
         <span aria-hidden="true">⌕</span>
+
         <input
           id="resource-search"
           type="search"
@@ -404,11 +451,13 @@
           <button class="chip" type="button" data-type="Guide">Study guides</button>
         </div>
       </div>
+
     </section>
 
 
     <!-- CHEMISTRY LIBRARY -->
     <section class="section" id="library">
+
       <div class="section-heading">
         <div>
           <h2>Chemistry library</h2>
@@ -427,11 +476,13 @@
       <p class="notice">
         Resources published by the administrator will appear here.
       </p>
+
     </section>
 
 
     <!-- STUDENT FEATURES -->
     <section class="section">
+
       <div class="section-heading">
         <div>
           <h2>Keep your study momentum</h2>
@@ -458,14 +509,20 @@
         <a class="card feature-card" href="quiz.html">
           <span class="feature-icon">🧪</span>
           <h3>Chemistry Quizzes</h3>
-          <p>Test your knowledge, practise questions and discover areas to improve.</p>
+          <p>
+            Test your knowledge, practise questions and discover
+            areas to improve.
+          </p>
           <span class="text-link">Start practising →</span>
         </a>
 
         <a class="card feature-card" href="signin.html">
           <span class="feature-icon">⚡</span>
           <h3>Create your account</h3>
-          <p>Sign in or create an account to start building your ChemVibe profile.</p>
+          <p>
+            Sign in or create an account to start building
+            your ChemVibe profile.
+          </p>
           <span class="text-link">Get started →</span>
         </a>
 
@@ -477,6 +534,7 @@
 
   <!-- FOOTER -->
   <footer class="footer">
+
     <div class="footer-content">
 
       <div class="footer-links">
@@ -496,6 +554,7 @@
       </div>
 
       <div class="footer-credits">
+
         <p>
           <strong>Website Creator &amp; Founder:</strong><br>
           Muhumuza Trevor Mbabazi
@@ -506,16 +565,19 @@
           Dr. Ruth Mbabazi
         </p>
 
-        <p>© 2026 ChemVibe. All rights reserved.</p>
+        <p>© 2027 ChemVibe. All rights reserved.</p>
+
       </div>
 
     </div>
+
   </footer>
 
 
   <!-- EXISTING WEBSITE JAVASCRIPT -->
-  <script type="module" src="app.js"></script>
+  <script type="module" src="./app.js"></script>
   <script type="module" src="./auth-guard.js"></script>
+
 
   <!-- HERO SLIDER JAVASCRIPT -->
   <script>
@@ -526,23 +588,26 @@
 
       const slides = [...carousel.querySelectorAll(".hero-slide")];
       const dots = [...carousel.querySelectorAll(".slider-dot")];
+
       const previous = carousel.querySelector(".slider-prev");
       const next = carousel.querySelector(".slider-next");
 
       let currentIndex = 0;
-      let autoPlay;
+      let autoPlay = null;
 
       function showSlide(index) {
         currentIndex = (index + slides.length) % slides.length;
 
         slides.forEach((slide, i) => {
           const active = i === currentIndex;
+
           slide.classList.toggle("active", active);
           slide.setAttribute("aria-hidden", String(!active));
         });
 
         dots.forEach((dot, i) => {
           const active = i === currentIndex;
+
           dot.classList.toggle("active", active);
 
           if (active) {
@@ -553,20 +618,22 @@
         });
       }
 
-      function startAutoPlay() {
-        stopAutoPlay();
-
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          autoPlay = setInterval(() => {
-            showSlide(currentIndex + 1);
-          }, 2000);
-        }
-      }
-
       function stopAutoPlay() {
         if (autoPlay) {
           clearInterval(autoPlay);
           autoPlay = null;
+        }
+      }
+
+      function startAutoPlay() {
+        stopAutoPlay();
+
+        if (
+          !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          autoPlay = setInterval(() => {
+            showSlide(currentIndex + 1);
+          }, 5000);
         }
       }
 
@@ -589,11 +656,13 @@
 
       carousel.addEventListener("mouseenter", stopAutoPlay);
       carousel.addEventListener("mouseleave", startAutoPlay);
+
       carousel.addEventListener("focusin", stopAutoPlay);
       carousel.addEventListener("focusout", startAutoPlay);
 
       showSlide(0);
       startAutoPlay();
+
     })();
   </script>
 
