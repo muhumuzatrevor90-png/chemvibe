@@ -7,7 +7,6 @@
 
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#101a2c">
-
   <meta name="description" content="Watch chemistry lessons and educational videos on ChemVibe.">
 
   <title>Video Learning Centre — ChemVibe</title>
@@ -16,7 +15,6 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
-
     /* =====================================================
        CHEMVIBE VIDEO LEARNING
     ===================================================== */
@@ -26,27 +24,52 @@
       min-height: 100vh;
     }
 
-    /* VIDEO HERO */
+    /* VIDEO HERO WITH IMAGE 6 */
 
     .videos-hero {
       position: relative;
+      isolation: isolate;
       overflow: hidden;
-      padding: 76px 6% 72px;
+      min-height: 410px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 76px 6% 82px;
       color: #fff;
       text-align: center;
       background:
+        linear-gradient(
+          110deg,
+          rgba(8, 19, 38, .91),
+          rgba(12, 42, 68, .78),
+          rgba(5, 77, 96, .65)
+        ),
+        url("./image%206.jpg") center 45% / cover no-repeat;
+      border-bottom: 4px solid #35c4e8;
+    }
+
+    .videos-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
         radial-gradient(
           circle at 15% 15%,
-          rgba(53,196,232,.12),
+          rgba(53,196,232,.16),
           transparent 35%
         ),
         radial-gradient(
           circle at 85% 85%,
-          rgba(85,214,188,.10),
+          rgba(85,214,188,.13),
           transparent 35%
         ),
-        linear-gradient(120deg, #101a2c, #19344f, #263b59);
-      border-bottom: 4px solid #35c4e8;
+        linear-gradient(
+          0deg,
+          rgba(5,15,30,.25),
+          transparent 65%
+        );
+      pointer-events: none;
     }
 
     .videos-hero-content {
@@ -62,13 +85,14 @@
       justify-content: center;
       margin-bottom: 20px;
       padding: 8px 16px;
-      border: 1px solid rgba(85,214,188,.5);
+      border: 1px solid rgba(85,214,188,.6);
       border-radius: 30px;
-      background: rgba(85,214,188,.08);
-      color: #55d6bc;
+      background: rgba(10,35,55,.45);
+      color: #75ead2;
       font-size: .76rem;
       font-weight: 800;
       letter-spacing: 2px;
+      backdrop-filter: blur(8px);
     }
 
     .videos-hero h1 {
@@ -78,12 +102,12 @@
       line-height: 1.13;
       font-weight: 850;
       letter-spacing: -1.8px;
-      text-shadow: 0 3px 15px rgba(0,0,0,.15);
+      text-shadow: 0 3px 18px rgba(0,0,0,.4);
     }
 
     .videos-hero h1 span {
       display: block;
-      color: #35c4e8 !important;
+      color: #55d6bc !important;
     }
 
     .videos-heading-accent {
@@ -97,9 +121,10 @@
     .videos-hero p {
       max-width: 700px;
       margin: 0 auto;
-      color: #d5e3ef;
+      color: #e5f1fa;
       font-size: 1.05rem;
       line-height: 1.85;
+      text-shadow: 0 2px 8px rgba(0,0,0,.35);
     }
 
     /* VIDEO CONTENT */
@@ -234,7 +259,6 @@
     /* TABLETS */
 
     @media(max-width: 900px) {
-
       .videos-hero {
         padding: 62px 5%;
       }
@@ -242,15 +266,15 @@
       .videos-container {
         width: 94%;
       }
-
     }
 
     /* PHONES */
 
     @media(max-width: 700px) {
-
       .videos-hero {
+        min-height: 350px;
         padding: 52px 6% 48px;
+        background-position: center;
       }
 
       .videos-hero h1 {
@@ -291,14 +315,13 @@
       .video-details {
         padding: 17px;
       }
-
     }
 
     /* VERY SMALL PHONES */
 
     @media(max-width: 380px) {
-
       .videos-hero {
+        min-height: 320px;
         padding: 43px 5%;
       }
 
@@ -313,11 +336,9 @@
       .videos-container {
         width: 94%;
       }
-
     }
 
     @media(prefers-reduced-motion: reduce) {
-
       .video-card {
         transition: none;
       }
@@ -325,9 +346,7 @@
       .video-card:hover {
         transform: none;
       }
-
     }
-
   </style>
 </head>
 
@@ -338,13 +357,11 @@
   <header class="site-header">
 
     <a class="brand" href="index.html" aria-label="ChemVibe Home">
-
       <img
         class="brand-logo"
         src="chemvibe-logo.png"
         alt="ChemVibe — Learn Chemistry. Build Confidence."
       >
-
     </a>
 
     <button
@@ -377,7 +394,6 @@
 
   </header>
 
-
   <main>
 
     <!-- VIDEO LEARNING HERO -->
@@ -407,7 +423,6 @@
 
     </section>
 
-
     <!-- VIDEO LIBRARY -->
 
     <section class="videos-container">
@@ -425,7 +440,6 @@
           id="video-topic-filter"
           aria-label="Filter videos by topic"
         >
-
           <option value="all">All topics</option>
           <option value="General">General Chemistry</option>
           <option value="Organic">Organic Chemistry</option>
@@ -434,7 +448,6 @@
           <option value="Analytical">Analytical Chemistry</option>
           <option value="Biochemistry">Biochemistry</option>
           <option value="Other">Other</option>
-
         </select>
 
       </div>
@@ -449,7 +462,6 @@
 
   </main>
 
-
   <!-- FOOTER -->
 
   <footer class="footer">
@@ -461,7 +473,6 @@
         <h3>Quick Links</h3>
 
         <nav>
-
           <a href="index.html#library">Library</a>
           <a href="blog.html">Blog</a>
           <a href="classes.html">Live Classes</a>
@@ -472,7 +483,6 @@
           <a href="forum.html">Discussion Forum</a>
           <a href="about.html">About</a>
           <a href="dashboard.html">Dashboard</a>
-
         </nav>
 
       </div>
@@ -493,7 +503,6 @@
 
   </footer>
 
-
   <!-- FIREBASE VIDEO SCRIPT -->
 
   <script type="module">
@@ -510,7 +519,6 @@
       observeAuth
     } from "./firebase.js";
 
-
     const videosGrid = document.getElementById("videos-grid");
     const videosStatus = document.getElementById("videos-status");
     const searchInput = document.getElementById("video-search");
@@ -519,46 +527,36 @@
     let allVideos = [];
     let unsubscribeVideos = null;
 
-
     document.getElementById("current-year").textContent =
       new Date().getFullYear();
-
 
     /* HTML ESCAPING */
 
     function escapeHTML(value) {
-
       return String(value ?? "").replace(/[&<>"']/g, character => ({
-
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#039;"
-
       })[character]);
-
     }
-
 
     /* EXTRACT YOUTUBE VIDEO ID */
 
     function getYouTubeId(video) {
 
       if (video.youtubeVideoId) {
-
         const savedId = String(video.youtubeVideoId).trim();
 
         return /^[a-zA-Z0-9_-]{11}$/.test(savedId)
           ? savedId
           : "";
-
       }
 
       const url = String(video.youtubeUrl || "").trim();
 
       try {
-
         const parsed = new URL(url);
 
         if (
@@ -577,35 +575,23 @@
         let id = "";
 
         if (parsed.hostname.includes("youtu.be")) {
-
           id = parsed.pathname.split("/").filter(Boolean)[0] || "";
-
         } else {
-
           const parts = parsed.pathname.split("/").filter(Boolean);
 
           if (parsed.pathname === "/watch") {
-
             id = parsed.searchParams.get("v") || "";
-
           } else if (["embed", "shorts", "live"].includes(parts[0])) {
-
             id = parts[1] || "";
-
           }
-
         }
 
         return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : "";
 
       } catch {
-
         return "";
-
       }
-
     }
-
 
     /* DISPLAY VIDEOS */
 
@@ -617,56 +603,37 @@
       const filteredVideos = allVideos.filter(video => {
 
         const title = String(video.title || "").toLowerCase();
-
-        const description =
-          String(video.description || "").toLowerCase();
-
+        const description = String(video.description || "").toLowerCase();
         const topic = String(video.topic || "Other");
 
         return (
-
           (
             title.includes(searchTerm)
             || description.includes(searchTerm)
             || topic.toLowerCase().includes(searchTerm)
           )
-
           &&
-
           (
             selectedTopic === "all"
             || topic === selectedTopic
           )
-
         );
-
       });
-
 
       videosGrid.innerHTML = "";
 
-
       if (filteredVideos.length === 0) {
-
         videosGrid.innerHTML = `
-
           <div class="videos-empty">
-
             <h2>No lessons found</h2>
-
             <p>
               There are currently no videos matching your search.
               Please try another topic or check again later.
             </p>
-
           </div>
-
         `;
-
         return;
-
       }
-
 
       filteredVideos.forEach(video => {
 
@@ -674,16 +641,11 @@
 
         if (!videoId) return;
 
-
         const card = document.createElement("article");
-
         card.className = "video-card";
 
-
         card.innerHTML = `
-
           <div class="video-player">
-
             <iframe
               src="https://www.youtube-nocookie.com/embed/${videoId}"
               title="${escapeHTML(video.title || "Chemistry lesson")}"
@@ -692,11 +654,9 @@
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowfullscreen
             ></iframe>
-
           </div>
 
           <div class="video-details">
-
             <span class="video-topic">
               ${escapeHTML(video.topic || "Other")}
             </span>
@@ -708,100 +668,63 @@
             <p>
               ${escapeHTML(video.description || "Watch this chemistry lesson.")}
             </p>
-
           </div>
-
         `;
 
-
         videosGrid.appendChild(card);
-
       });
 
-
       if (!videosGrid.children.length) {
-
         videosGrid.innerHTML = `
-
           <div class="videos-empty">
-
             <h2>Video unavailable</h2>
-
             <p>
               The published lessons do not contain valid YouTube video links.
             </p>
-
           </div>
-
         `;
-
       }
-
     }
-
 
     /* SEARCH AND TOPIC FILTER */
 
     searchInput.addEventListener("input", renderVideos);
-
     topicFilter.addEventListener("change", renderVideos);
-
 
     /* AUTHENTICATION AND FIRESTORE */
 
     observeAuth(user => {
 
       if (!user) {
-
         window.location.replace("signin.html");
-
         return;
-
       }
-
 
       if (unsubscribeVideos) {
-
         unsubscribeVideos();
-
       }
 
-
-      videosStatus.textContent =
-        "Loading chemistry lessons...";
-
+      videosStatus.textContent = "Loading chemistry lessons...";
       videosStatus.style.display = "block";
 
-
       const videosQuery = query(
-
         collection(db, "videos"),
-
         orderBy("createdAt", "desc")
-
       );
 
-
       unsubscribeVideos = onSnapshot(
-
         videosQuery,
 
         snapshot => {
 
           allVideos = snapshot.docs.map(document => ({
-
             id: document.id,
             ...document.data()
-
           }));
 
-
           videosStatus.style.display = "none";
-
           renderVideos();
-
         },
-
 
         error => {
 
@@ -811,15 +734,12 @@
 
           videosStatus.textContent =
             "We could not load the videos. Please refresh the page and try again.";
-
         }
-
       );
 
     });
 
   </script>
-
 
   <!-- WEBSITE SCRIPT -->
 
