@@ -1909,286 +1909,293 @@ button.password-toggle:focus-visible {
   }
 }
 
+
 /* =========================================================
-   CHEMVIBE — GLOBAL IMAGE BANNER REPAIR
-   Images displayed independently from website headings
-   Applies to Homepage, Classes, Quizzes, Videos,
-   Notifications and Dashboard.
+   CHEMVIBE — UNIVERSAL WEBSITE BANNER IMAGE SYSTEM
+   Responsive sizing for desktop, laptop, tablet and mobile
+   Preserves original image proportions and embedded text
 ========================================================= */
 
-/* GENERAL BANNER CONTAINERS */
+/* 1. UNIVERSAL IMAGE SETTINGS */
 
+:root {
+  --banner-radius: 18px;
+  --banner-spacing: 28px;
+  --banner-background: #ffffff;
+  --banner-border: #e3e8f0;
+}
+
+/* All website images */
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* 2. COMMON BANNER CONTAINERS */
+
+.hero,
+.page-hero,
+.hero-banner,
+.page-banner,
+.image-banner,
+.banner,
 .classes-hero,
 .quiz-hero,
 .videos-hero,
 .notifications-hero,
-.dashboard-hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: stretch;
+.dashboard-hero,
+.subscription-hero,
+.forum-hero {
+  box-sizing: border-box;
   width: 100%;
-  height: auto;
-  min-height: 0;
-  margin: 0 0 35px;
-  padding: 0;
-  overflow: visible;
-  border-radius: 18px;
-  background-color: transparent !important;
-  background-image: none !important;
-  color: var(--ink);
-  box-shadow: none;
+  max-width: 100%;
 }
 
-/* REMOVE OLD DARK IMAGE OVERLAYS */
+/* 3. BANNER IMAGES */
 
-.classes-hero::before,
-.classes-hero::after,
-.quiz-hero::before,
-.quiz-hero::after,
-.videos-hero::before,
-.videos-hero::after,
-.notifications-hero::before,
-.notifications-hero::after,
-.dashboard-hero::before,
-.dashboard-hero::after {
-  display: none !important;
-  content: none !important;
-}
-
-/* BANNER TEXT — BELOW IMAGE */
-
-.classes-hero h1,
-.quiz-hero h1,
-.videos-hero h1,
-.notifications-hero h1,
-.dashboard-hero h1 {
-  position: relative;
-  inset: auto;
-  z-index: 1;
-  width: 100%;
-  max-width: 900px;
-  margin: 24px 0 10px;
-  padding: 0;
-  color: var(--navy);
-  font-size: clamp(1.8rem, 4vw, 2.7rem);
-  line-height: 1.2;
-  text-align: left;
-  text-shadow: none;
-}
-
-.classes-hero p,
-.quiz-hero p,
-.videos-hero p,
-.notifications-hero p,
-.dashboard-hero p {
-  position: relative;
-  inset: auto;
-  z-index: 1;
-  width: 100%;
-  max-width: 800px;
-  margin: 0 0 15px;
-  padding: 0;
-  color: var(--muted);
-  font-size: 1rem;
-  line-height: 1.75;
-  text-align: left;
-  text-shadow: none;
-}
-
-/* IF THE BANNER CONTAINS AN IMAGE ELEMENT */
-
+.hero img,
+.page-hero img,
+.hero-banner img,
+.page-banner img,
+.image-banner img,
+.banner img,
 .classes-hero img,
 .quiz-hero img,
 .videos-hero img,
 .notifications-hero img,
-.dashboard-hero img {
-  position: relative;
+.dashboard-hero img,
+.subscription-hero img,
+.forum-hero img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto !important;
+  max-height: none;
+  object-fit: contain !important;
+  object-position: center;
+  margin: 0 auto;
+  border-radius: var(--banner-radius);
+}
+
+/* 4. IMAGE-ONLY BANNER WRAPPERS */
+
+.banner-image,
+.hero-image,
+.page-banner-image,
+.image-banner-wrapper,
+.banner-media {
   display: block;
   width: 100%;
   max-width: 100%;
   height: auto;
-  max-height: 470px;
-  margin: 0;
-  object-fit: contain;
-  object-position: center;
-  border-radius: 16px;
+  margin: 0 auto var(--banner-spacing);
+  overflow: hidden;
+  border-radius: var(--banner-radius);
+  background: var(--banner-background);
 }
 
-/* HOMEPAGE HERO SLIDER */
+.banner-image img,
+.hero-image img,
+.page-banner-image img,
+.image-banner-wrapper img,
+.banner-media img {
+  display: block;
+  width: 100%;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
+
+/* 5. KEEP WEBSITE HEADINGS OUTSIDE IMAGE OVERLAYS */
+
+.banner-heading,
+.hero-heading,
+.page-banner-heading {
+  position: relative;
+  width: 100%;
+  margin: 20px 0 10px;
+  color: var(--navy);
+  text-align: left;
+}
+
+.banner-description,
+.hero-description,
+.page-banner-description {
+  position: relative;
+  width: 100%;
+  max-width: 850px;
+  margin: 0 0 20px;
+  color: var(--muted);
+  line-height: 1.75;
+}
+
+/* 6. HOMEPAGE SLIDER */
 
 .hero-slider {
   position: relative;
   width: 100%;
+  max-width: 100%;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: var(--banner-radius);
 }
 
-/* Keep slide images visible without cropping */
-
-.hero-slide {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+.hero-slider .hero-slide {
   width: 100%;
+  max-width: 100%;
   height: auto;
   min-height: 0;
-  padding: 0;
-  overflow: visible;
-  background: transparent !important;
-  color: var(--ink);
 }
 
-/* Remove decorative overlays */
-
-.hero-slide::before,
-.hero-slide::after {
-  display: none !important;
-  content: none !important;
-}
-
-/* Homepage slide image, when present as an img */
-
-.hero-slide img {
+.hero-slider .hero-slide img {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 470px;
-  object-fit: contain;
-  object-position: center;
-  border-radius: 16px;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
 }
 
-/* Homepage heading and description below image */
-
-.hero-slide-content {
+.hero-slider .hero-slide-content {
   position: relative;
   inset: auto;
-  z-index: 2;
   width: 100%;
-  max-width: 900px;
-  padding: 25px 0 30px;
+  max-width: 100%;
+  padding: 24px 0;
   color: var(--ink);
   text-align: left;
   transform: none;
 }
 
-.hero-slide-content h1,
-.hero-slide-content h2 {
-  margin: 0 0 12px;
+.hero-slider .hero-slide-content h1,
+.hero-slider .hero-slide-content h2 {
   color: var(--navy);
-  font-size: clamp(1.8rem, 4vw, 2.8rem);
-  line-height: 1.2;
   text-shadow: none;
 }
 
-.hero-slide-content p {
-  max-width: 750px;
-  margin: 0 0 18px;
+.hero-slider .hero-slide-content p {
   color: var(--muted);
-  font-size: 1rem;
-  line-height: 1.75;
   text-shadow: none;
 }
 
-/* Slider controls */
+/* 7. DESKTOP AND LARGE SCREENS */
 
-.hero-slider button,
-.hero-slider .slider-control {
-  z-index: 5;
-}
-
-/* SUBSCRIPTIONS AND DISCUSSION FORUM
-   Preserve their existing separate-image layouts. */
-
-.subscription-hero img,
-.forum-hero img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 470px;
-  object-fit: contain;
-  object-position: center;
-}
-
-/* TABLET */
-
-@media (max-width: 820px) {
-  .classes-hero,
-  .quiz-hero,
-  .videos-hero,
-  .notifications-hero,
-  .dashboard-hero,
-  .hero-slider {
-    border-radius: 14px;
+@media (min-width: 1200px) {
+  .hero,
+  .page-hero,
+  .hero-banner,
+  .page-banner,
+  .image-banner,
+  .banner {
+    width: 100%;
+    max-width: 1180px;
+    margin-left: auto;
+    margin-right: auto;
   }
 
-  .classes-hero img,
-  .quiz-hero img,
-  .videos-hero img,
-  .notifications-hero img,
-  .dashboard-hero img,
-  .hero-slide img {
-    max-height: 380px;
-    border-radius: 13px;
-  }
-
-  .hero-slide-content {
-    padding: 20px 0 25px;
+  .hero img,
+  .page-hero img,
+  .hero-banner img,
+  .page-banner img,
+  .image-banner img,
+  .banner img {
+    max-width: 100%;
   }
 }
 
-/* MOBILE */
+/* 8. LAPTOPS */
+
+@media (min-width: 821px) and (max-width: 1199px) {
+  .hero img,
+  .page-hero img,
+  .hero-banner img,
+  .page-banner img,
+  .image-banner img,
+  .banner img {
+    width: 100%;
+    height: auto !important;
+  }
+}
+
+/* 9. TABLETS */
+
+@media (min-width: 621px) and (max-width: 820px) {
+  :root {
+    --banner-radius: 14px;
+    --banner-spacing: 22px;
+  }
+
+  .hero img,
+  .page-hero img,
+  .hero-banner img,
+  .page-banner img,
+  .image-banner img,
+  .banner img {
+    width: 100%;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+}
+
+/* 10. MOBILE PHONES */
 
 @media (max-width: 620px) {
-  .classes-hero,
-  .quiz-hero,
-  .videos-hero,
-  .notifications-hero,
-  .dashboard-hero {
-    margin-bottom: 25px;
+  :root {
+    --banner-radius: 11px;
+    --banner-spacing: 17px;
   }
 
-  .classes-hero img,
-  .quiz-hero img,
-  .videos-hero img,
-  .notifications-hero img,
-  .dashboard-hero img,
-  .hero-slide img {
-    max-height: 280px;
-    border-radius: 11px;
+  .hero,
+  .page-hero,
+  .hero-banner,
+  .page-banner,
+  .image-banner,
+  .banner {
+    width: 100%;
+    max-width: 100%;
   }
 
-  .classes-hero h1,
-  .quiz-hero h1,
-  .videos-hero h1,
-  .notifications-hero h1,
-  .dashboard-hero h1 {
-    margin-top: 18px;
-    font-size: 1.75rem;
+  .hero img,
+  .page-hero img,
+  .hero-banner img,
+  .page-banner img,
+  .image-banner img,
+  .banner img {
+    width: 100%;
+    height: auto !important;
+    max-height: none !important;
+    object-fit: contain !important;
   }
 
-  .hero-slide-content {
-    padding: 18px 0 22px;
-  }
-
-  .hero-slide-content h1,
-  .hero-slide-content h2 {
-    font-size: 1.8rem;
-  }
-
-  .hero-slide-content p {
-    font-size: .94rem;
+  .banner-heading,
+  .hero-heading,
+  .page-banner-heading {
+    margin-top: 16px;
+    font-size: 1.7rem;
   }
 }
 
-/* ACCESSIBILITY */
+/* 11. PREVENT IMAGE OVERFLOW */
+
+main img,
+section img,
+article img,
+figure img {
+  max-width: 100%;
+}
+
+main,
+section,
+article {
+  min-width: 0;
+}
+
+/* 12. ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-slider,
   .hero-slide,
   .hero-slide-content {
-    transition: none !important;
     animation: none !important;
+    transition: none !important;
   }
 }
