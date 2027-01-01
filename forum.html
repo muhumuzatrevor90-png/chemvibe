@@ -174,27 +174,73 @@
     }
 
     /* =====================================
-       FORUM IMAGE BANNER
-       No text overlays on the image.
+       UNIFIED FORUM HERO BANNER
+       Image and text are one section.
+       Text never covers the image.
     ===================================== */
 
     .forum-banner {
-      width: 100%;
-      margin: 25px auto 0;
+      width: min(1180px, 94%);
+      margin: 26px auto 0;
       overflow: hidden;
       border-radius: 18px;
       background: #101a2c;
-      box-shadow: 0 12px 32px rgba(16, 26, 44, .12);
+      border: 1px solid rgba(53, 196, 232, .25);
+      box-shadow: 0 14px 35px rgba(16, 26, 44, .16);
     }
 
-    .forum-banner img {
+    .forum-banner-image {
+      width: 100%;
+      background: #101a2c;
+      overflow: hidden;
+    }
+
+    .forum-banner-image img {
       display: block;
       width: 100%;
       height: auto;
-      max-height: 470px;
+      max-height: none;
       object-fit: contain;
       object-position: center;
       margin: 0 auto;
+    }
+
+    .forum-banner-content {
+      padding: 28px 24px 32px;
+      text-align: center;
+      background:
+        linear-gradient(
+          135deg,
+          #101a2c 0%,
+          #1c2b43 65%,
+          #153b50 100%
+        );
+      border-top: 2px solid #35c4e8;
+    }
+
+    .forum-banner-content h1 {
+      color: #ffffff;
+      font-size: clamp(26px, 4vw, 40px);
+      line-height: 1.2;
+      margin: 0 0 12px;
+      font-weight: 800;
+    }
+
+    .forum-banner-content p {
+      max-width: 760px;
+      margin: 0 auto;
+      color: #d6e6f0;
+      font-size: clamp(14px, 1.6vw, 17px);
+      line-height: 1.8;
+    }
+
+    .forum-banner-accent {
+      display: block;
+      width: 65px;
+      height: 4px;
+      margin: 0 auto 17px;
+      border-radius: 10px;
+      background: #35c4e8;
     }
 
     /* =====================================
@@ -205,25 +251,6 @@
       width: min(1100px, 92%);
       margin: 35px auto;
       box-sizing: border-box;
-    }
-
-    .forum-container .page-hero {
-      margin-bottom: 25px;
-      text-align: center;
-      padding: 25px 15px 20px;
-    }
-
-    .forum-container .page-hero h1 {
-      color: #101a2c;
-      font-size: clamp(28px, 4vw, 40px);
-      margin: 0 0 12px;
-    }
-
-    .forum-container .page-hero p {
-      max-width: 700px;
-      margin: 0 auto;
-      line-height: 1.8;
-      color: #68758b;
     }
 
     .forum-panel {
@@ -419,30 +446,42 @@
     ===================================== */
 
     @media (max-width: 850px) {
-      .forum-banner img {
-        max-height: 380px;
+      .forum-banner {
+        width: 94%;
+      }
+
+      .forum-banner-content {
+        padding: 24px 20px 27px;
       }
     }
 
     @media (max-width: 600px) {
       .forum-banner {
+        width: 94%;
         margin-top: 16px;
         border-radius: 12px;
       }
 
-      .forum-banner img {
-        max-height: none;
+      .forum-banner-image img {
         width: 100%;
-        object-fit: contain;
+        height: auto;
+      }
+
+      .forum-banner-content {
+        padding: 22px 16px 25px;
+      }
+
+      .forum-banner-content h1 {
+        margin-bottom: 9px;
+      }
+
+      .forum-banner-content p {
+        line-height: 1.7;
       }
 
       .forum-container {
         width: 94%;
         margin: 24px auto;
-      }
-
-      .forum-container .page-hero {
-        padding: 20px 8px;
       }
 
       .forum-panel {
@@ -511,31 +550,38 @@
     </div>
   </header>
 
-  <!-- FORUM IMAGE BANNER -->
-  <!-- The original image is displayed without text overlays. -->
+  <!-- UNIFIED FORUM BANNER -->
 
   <section class="forum-banner" aria-label="ChemVibe discussion forum banner">
-    <img
-      src="./image%2010.jpg"
-      alt="ChemVibe student discussion forum banner"
-      loading="eager"
-    >
-  </section>
 
-  <!-- MAIN FORUM -->
+    <div class="forum-banner-image">
+      <img
+        src="./image%2010.jpg"
+        alt="ChemVibe student discussion forum banner"
+        loading="eager"
+      >
+    </div>
 
-  <main class="forum-container">
+    <div class="forum-banner-content">
 
-    <section class="page-hero">
+      <span class="forum-banner-accent" aria-hidden="true"></span>
 
       <h1>Student Discussion Forum</h1>
 
       <p>
         Connect with fellow chemistry students, ask questions,
-        share knowledge and learn together.
+        share knowledge and learn together. Exchange ideas,
+        explore difficult concepts and grow your understanding
+        of chemistry as a community.
       </p>
 
-    </section>
+    </div>
+
+  </section>
+
+  <!-- MAIN FORUM -->
+
+  <main class="forum-container">
 
     <!-- CREATE DISCUSSION -->
 
