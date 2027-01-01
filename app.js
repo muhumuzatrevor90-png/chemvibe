@@ -1,3 +1,5 @@
+import { initCursorRibbon } from "./cursor-ribbon.js";
+initCursorRibbon();
 import {
   collection,
   addDoc,
