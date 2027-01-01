@@ -1,332 +1,323 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101a2c">
-  <meta name="description" content="ChemVibe administrator control centre">
 
-  <title>Admin Control Centre — ChemVibe</title>
+  <title>Admin Control Centre | ChemVibe</title>
 
-  <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./chemvibe-logo.png">
   <link rel="stylesheet" href="./style.css">
 
   <style>
-    .admin-page {
-      max-width: 1180px;
-      width: calc(100% - 32px);
+    :root {
+      --admin-navy: #101a2c;
+      --admin-blue: #263b59;
+      --admin-cyan: #35c4e8;
+      --admin-teal: #55d6bc;
+      --admin-paper: #f5f7fb;
+      --admin-ink: #1b2639;
+      --admin-muted: #68758b;
+    }
+
+    .admin-dashboard {
+      width: min(1180px, calc(100% - 32px));
       margin: 35px auto 70px;
     }
 
     .admin-hero {
-      padding: 32px;
-      border-radius: 20px;
-      color: white;
+      position: relative;
+      overflow: hidden;
+      padding: 38px;
+      border-radius: 22px;
+      color: #fff;
       background:
-        radial-gradient(circle at 90% 10%, rgba(53,196,232,.3), transparent 35%),
-        linear-gradient(135deg,#101a2c,#263b59);
+        radial-gradient(circle at 90% 15%, rgba(53,196,232,.3), transparent 35%),
+        linear-gradient(130deg, #101a2c, #263b59);
       border: 1px solid rgba(53,196,232,.3);
-      margin-bottom: 25px;
+      box-shadow: 0 15px 40px rgba(16,26,44,.12);
+    }
+
+    .admin-hero::after {
+      content: "CV";
+      position: absolute;
+      right: 35px;
+      bottom: -55px;
+      font-size: 180px;
+      font-weight: 900;
+      color: rgba(255,255,255,.035);
+      pointer-events: none;
+    }
+
+    .admin-label {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 30px;
+      border: 1px solid rgba(85,214,188,.45);
+      background: rgba(85,214,188,.12);
+      color: #75e5d0;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
     }
 
     .admin-hero h1 {
-      margin: 0 0 10px;
-      font-size: clamp(25px,4vw,36px);
+      position: relative;
+      z-index: 1;
+      font-size: clamp(27px, 5vw, 42px);
+      margin: 20px 0 12px;
+      line-height: 1.15;
     }
 
     .admin-hero p {
-      color: #d1e3f1;
-      margin: 7px 0;
+      position: relative;
+      z-index: 1;
+      max-width: 650px;
+      color: #d5e3ef;
+      line-height: 1.7;
+      margin: 8px 0;
     }
 
-    .admin-badge {
-      display: inline-block;
-      padding: 7px 13px;
-      border-radius: 30px;
-      background: rgba(53,196,232,.16);
-      color: #72e0fa;
-      border: 1px solid rgba(53,196,232,.4);
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 14px;
+    .admin-account {
+      margin-top: 22px;
+      padding-top: 17px;
+      border-top: 1px solid rgba(255,255,255,.15);
+      font-size: 13px;
     }
 
-    .admin-section {
-      background: var(--card,#fff);
-      border: 1px solid rgba(35,55,80,.1);
-      border-radius: 16px;
-      padding: 23px;
-      margin: 22px 0;
-      box-shadow: 0 8px 25px rgba(16,26,44,.05);
+    .admin-hero-actions {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 11px;
+      margin-top: 23px;
     }
 
-    .admin-section h2 {
-      margin-top: 0;
-      color: var(--ink,#1b2639);
-      font-size: 21px;
+    .admin-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 17px;
+      border-radius: 9px;
+      background: var(--admin-cyan);
+      color: #101a2c;
+      font-weight: 800;
+      font-size: 13px;
+      text-decoration: none;
+      transition: .2s;
     }
 
-    .admin-section > p {
-      color: var(--muted,#68758b);
+    .admin-action:hover {
+      background: #fff;
+      transform: translateY(-2px);
+    }
+
+    .admin-action.secondary {
+      color: white;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.25);
+    }
+
+    .admin-heading {
+      margin: 36px 0 18px;
+    }
+
+    .admin-heading h2 {
+      margin: 0 0 7px;
+      color: var(--admin-ink);
+      font-size: 23px;
+    }
+
+    .admin-heading p {
+      color: var(--admin-muted);
+      margin: 0;
+      font-size: 14px;
     }
 
     .admin-grid {
       display: grid;
-      grid-template-columns: repeat(2,minmax(0,1fr));
-      gap: 18px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 19px;
     }
 
-    .admin-field {
+    .admin-card {
+      position: relative;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      margin-bottom: 14px;
-    }
-
-    .admin-field.full {
-      grid-column: 1/-1;
-    }
-
-    .admin-field label {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ink,#1b2639);
-    }
-
-    .admin-field input,
-    .admin-field select,
-    .admin-field textarea {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 12px 13px;
-      border: 1px solid #d6deea;
-      border-radius: 9px;
-      background: #fff;
-      color: #1b2639;
-      font: inherit;
-      outline: none;
-    }
-
-    .admin-field input:focus,
-    .admin-field select:focus,
-    .admin-field textarea:focus {
-      border-color: #159fc5;
-      box-shadow: 0 0 0 3px rgba(21,159,197,.12);
-    }
-
-    .admin-field textarea {
-      min-height: 110px;
-      resize: vertical;
-    }
-
-    .admin-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border: 0;
-      border-radius: 9px;
-      padding: 11px 17px;
-      background: #159fc5;
-      color: white;
-      font-weight: 700;
-      cursor: pointer;
+      min-height: 205px;
+      padding: 23px;
       text-decoration: none;
+      color: var(--admin-ink);
+      background: #fff;
+      border: 1px solid #e5eaf1;
+      border-radius: 16px;
+      box-shadow: 0 7px 22px rgba(16,26,44,.045);
+      transition: transform .22s, border-color .22s, box-shadow .22s;
     }
 
-    .admin-btn:hover {
-      background: #117f9e;
+    .admin-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--admin-cyan);
+      box-shadow: 0 15px 30px rgba(16,26,44,.1);
     }
 
-    .admin-btn.secondary {
-      background: #263b59;
-    }
-
-    .admin-btn.danger {
-      background: #c0392b;
-    }
-
-    .admin-btn:disabled {
-      opacity: .55;
-      cursor: not-allowed;
-    }
-
-    .admin-status {
-      margin-top: 12px;
-      font-size: 13px;
-      color: #68758b;
-      min-height: 18px;
-    }
-
-    .admin-status.error {
-      color: #c0392b;
-    }
-
-    .admin-status.success {
-      color: #16804a;
-    }
-
-    .admin-management-list {
+    .admin-card-icon {
       display: grid;
-      gap: 12px;
+      place-items: center;
+      width: 51px;
+      height: 51px;
+      border-radius: 14px;
+      background: linear-gradient(135deg,#e3f8fd,#d9f5f0);
+      color: #159fc5;
+      margin-bottom: 18px;
     }
 
-    .admin-item {
-      border: 1px solid #e0e6ef;
-      border-radius: 11px;
-      padding: 14px;
+    .admin-card-icon svg {
+      width: 25px;
+      height: 25px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .admin-card h3 {
+      font-size: 17px;
+      margin: 0 0 9px;
+    }
+
+    .admin-card p {
+      color: var(--admin-muted);
+      font-size: 13px;
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    .admin-card-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 15px;
-      background: #fff;
-    }
-
-    .admin-item h3 {
-      font-size: 15px;
-      margin: 0 0 5px;
-      color: #1b2639;
-    }
-
-    .admin-item p {
+      margin-top: auto;
+      padding-top: 20px;
+      color: #159fc5;
       font-size: 12px;
-      margin: 0;
-      color: #68758b;
-      overflow-wrap: anywhere;
+      font-weight: 800;
     }
 
-    .admin-item-actions {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
+    .admin-card-footer span:last-child {
+      font-size: 18px;
+      transition: transform .2s;
     }
 
-    .admin-item-actions button {
-      border: 0;
-      border-radius: 7px;
-      padding: 8px 11px;
-      color: white;
-      background: #263b59;
-      cursor: pointer;
-      font-size: 12px;
+    .admin-card:hover .admin-card-footer span:last-child {
+      transform: translateX(4px);
     }
 
-    .admin-item-actions .delete-btn {
-      background: #c0392b;
+    .admin-quick-section {
+      margin-top: 35px;
+      padding: 23px;
+      border-radius: 16px;
+      background: #eaf5f9;
+      border: 1px solid #d8edf4;
     }
 
-    .admin-tabs {
-      display: flex;
-      gap: 9px;
-      flex-wrap: wrap;
-      margin: 20px 0;
+    .admin-quick-section h3 {
+      margin: 0 0 8px;
+      color: var(--admin-ink);
     }
 
-    .admin-tabs a {
-      display: inline-block;
-      padding: 9px 13px;
-      border-radius: 8px;
-      text-decoration: none;
-      color: #1b2639;
-      background: #eaf1f7;
+    .admin-quick-section p {
+      color: var(--admin-muted);
       font-size: 13px;
-      font-weight: 700;
+      margin: 0 0 15px;
     }
 
-    .admin-tabs a:hover {
-      background: #d8edf5;
+    .admin-quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .admin-message {
-      border: 1px solid #e0e6ef;
-      border-radius: 10px;
-      padding: 14px;
-      margin: 10px 0;
-      background: #fff;
-    }
-
-    .admin-message p {
-      overflow-wrap: anywhere;
-    }
-
-    .admin-message small {
-      color: #68758b;
-    }
-
-    .admin-message textarea {
-      width: 100%;
-      box-sizing: border-box;
-      margin: 10px 0;
-      min-height: 75px;
-      padding: 10px;
-      border: 1px solid #d6deea;
+    .admin-quick-links a {
+      padding: 10px 14px;
       border-radius: 8px;
+      background: #fff;
+      border: 1px solid #dce7ef;
+      color: var(--admin-blue);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .admin-quick-links a:hover {
+      border-color: var(--admin-cyan);
+      color: #117f9e;
     }
 
     .admin-denied {
       display: none;
-      padding: 35px;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 30px;
       text-align: center;
-      border-radius: 15px;
+      border-radius: 16px;
       background: #fff0f0;
       color: #9b2525;
-      margin: 30px auto;
     }
 
-    .admin-controls {
+    .admin-denied a {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 11px 18px;
+      border-radius: 8px;
+      color: white;
+      background: #159fc5;
+      text-decoration: none;
+    }
+
+    .admin-content {
       display: none;
     }
 
-    .admin-edit-panel {
-      display: none;
-      border: 1px solid #35c4e8;
-      border-radius: 12px;
-      padding: 20px;
-      margin-top: 20px;
-      background: #f4fbfd;
+    .admin-loading {
+      padding: 30px;
+      text-align: center;
+      color: var(--admin-muted);
     }
 
-    .admin-edit-panel h3 {
-      margin-top: 0;
-    }
-
-    .admin-top-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 18px;
-    }
-
-    .admin-note {
-      font-size: 12px;
-      color: #68758b;
-      margin-top: 8px;
-    }
-
-    @media(max-width:700px) {
+    @media(max-width: 900px) {
       .admin-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0,1fr));
       }
+    }
 
-      .admin-section {
-        padding: 17px;
+    @media(max-width: 600px) {
+      .admin-dashboard {
+        width: calc(100% - 22px);
+        margin-top: 18px;
       }
 
       .admin-hero {
-        padding: 23px;
+        padding: 25px 21px;
       }
 
-      .admin-item {
-        align-items: flex-start;
-        flex-direction: column;
+      .admin-hero::after {
+        font-size: 120px;
+        right: 15px;
       }
 
-      .admin-item-actions {
-        width: 100%;
+      .admin-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+      }
+
+      .admin-card {
+        min-height: 175px;
+        padding: 20px;
       }
     }
   </style>
@@ -336,12 +327,21 @@
 
 <header class="site-header">
   <div class="container header-inner">
+
     <a href="./index.html" class="brand">
-      <img src="./chemvibe-logo.png" alt="ChemVibe" class="brand-logo">
+      <img
+        src="./chemvibe-logo.png"
+        alt="ChemVibe"
+        class="brand-logo">
     </a>
 
-    <button class="menu-toggle" id="menu-toggle"
-      type="button" aria-label="Toggle navigation">☰</button>
+    <button
+      class="menu-toggle"
+      id="menu-toggle"
+      type="button"
+      aria-label="Toggle navigation">
+      ☰
+    </button>
 
     <nav class="main-nav" id="main-nav">
       <a href="./index.html">Library</a>
@@ -351,273 +351,202 @@
       <a href="./notifications.html">Notifications</a>
       <a href="./profile.html">Profile</a>
       <a href="./about.html">About</a>
-      <a href="./add-questions.html">Add Questions</a>
       <a href="./dashboard.html">Dashboard</a>
       <a href="./admin.html" aria-current="page">Admin</a>
       <a href="./signin.html" id="nav-auth-link">Sign in</a>
     </nav>
+
   </div>
 </header>
 
-<main class="admin-page">
+<main class="admin-dashboard">
 
-  <section class="admin-hero">
-    <span class="admin-badge">ADMINISTRATOR CONTROL CENTRE</span>
-    <h1>Welcome to ChemVibe Administration</h1>
-    <p>Manage learning resources, classes, blog posts, notifications, videos and student communication.</p>
-    <p><strong>Administrator:</strong> Muhumuza Trevor Mbabazi</p>
-    <p><strong>Account:</strong> muhumuzatrevormbabazi@gmail.com</p>
+  <div id="admin-loading" class="admin-loading">
+    Verifying administrator access...
+  </div>
 
-    <div class="admin-top-actions">
-      <a class="admin-btn" href="./admin-subscriptions.html">
-        Manage subscriptions
-      </a>
-      <a class="admin-btn secondary" href="./index.html">
-        View website
-      </a>
-    </div>
-  </section>
-
-  <section class="admin-denied" id="admin-denied">
+  <section id="admin-denied" class="admin-denied">
     <h2>Access restricted</h2>
-    <p>This page is reserved for authorised ChemVibe administrators.</p>
-    <a href="./signin.html" class="admin-btn">Sign in</a>
+    <p>
+      This administration area is available only to authorised
+      ChemVibe administrators.
+    </p>
+    <a href="./signin.html">Sign in to ChemVibe</a>
   </section>
 
-  <div class="admin-controls" id="admin-controls">
+  <div id="admin-content" class="admin-content">
 
-    <div class="admin-tabs">
-      <a href="#publish-resources">Resources</a>
-      <a href="#publish-classes">Classes</a>
-      <a href="#publish-posts">Blog</a>
-      <a href="#publish-notifications">Notifications</a>
-      <a href="#publish-videos">Videos</a>
-      <a href="#student-messages">Messages</a>
-      <a href="#manage-content">Manage content</a>
-    </div>
+    <section class="admin-hero">
+      <span class="admin-label">CHEMVIBE ADMINISTRATION</span>
 
-    <!-- RESOURCES -->
-    <section class="admin-section" id="publish-resources">
-      <h2>Publish a learning resource</h2>
-      <p>Add notes, practice questions, past papers and other learning materials.</p>
+      <h1>Admin Control Centre</h1>
 
-      <form id="resource-form">
-        <div class="admin-grid">
-          <div class="admin-field">
-            <label for="resource-title">Resource title</label>
-            <input id="resource-title" name="title" required maxlength="160">
-          </div>
+      <p>
+        Your central workspace for managing ChemVibe.
+        Publish learning materials, manage students, moderate discussions
+        and oversee premium subscriptions.
+      </p>
 
-          <div class="admin-field">
-            <label for="resource-type">Resource category</label>
-            <select id="resource-type" name="type" required>
-              <option value="notes">Notes</option>
-              <option value="practice">Practice</option>
-              <option value="past-paper">Past paper</option>
-              <option value="guide">Guide</option>
-            </select>
-          </div>
+      <div class="admin-account">
+        <p><strong>Administrator:</strong> Muhumuza Trevor Mbabazi</p>
+        <p><strong>Admin account:</strong> muhumuzatrevormbabazi@gmail.com</p>
+      </div>
 
-          <div class="admin-field">
-            <label for="resource-access">Access level</label>
-            <select id="resource-access" name="accessLevel" required>
-              <option value="free">Free</option>
-              <option value="premium">Premium</option>
-            </select>
-          </div>
-
-          <div class="admin-field">
-            <label for="resource-link">Google Drive or resource link</label>
-            <input id="resource-link" name="link" type="url"
-              placeholder="https://drive.google.com/..." required>
-          </div>
-        </div>
-
-        <button class="admin-btn" type="submit">Publish resource</button>
-        <p class="admin-status" id="resource-status" aria-live="polite"></p>
-      </form>
-    </section>
-
-    <!-- CLASSES -->
-    <section class="admin-section" id="publish-classes">
-      <h2>Publish a live class</h2>
-      <p>Share an upcoming class, its schedule and the joining link.</p>
-
-      <form id="class-form">
-        <div class="admin-grid">
-          <div class="admin-field">
-            <label for="class-topic">Class topic</label>
-            <input id="class-topic" name="topic" required maxlength="160">
-          </div>
-
-          <div class="admin-field">
-            <label for="class-time">Date and time</label>
-            <input id="class-time" name="time" required
-              placeholder="e.g. Monday, 4:00 PM">
-          </div>
-
-          <div class="admin-field full">
-            <label for="class-link">Class joining link</label>
-            <input id="class-link" name="link" type="url" required
-              placeholder="https://meet.google.com/...">
-          </div>
-        </div>
-
-        <button class="admin-btn" type="submit">Publish class</button>
-        <p class="admin-status" id="class-status" aria-live="polite"></p>
-      </form>
-    </section>
-
-    <!-- BLOG -->
-    <section class="admin-section" id="publish-posts">
-      <h2>Publish a blog post</h2>
-      <p>Share chemistry articles, announcements and educational discussions.</p>
-
-      <form id="blog-form">
-        <div class="admin-field">
-          <label for="blog-title">Post title</label>
-          <input id="blog-title" name="title" required maxlength="180">
-        </div>
-
-        <div class="admin-field">
-          <label for="blog-content">Post content</label>
-          <textarea id="blog-content" name="content" required></textarea>
-        </div>
-
-        <button class="admin-btn" type="submit">Publish blog post</button>
-        <p class="admin-status" id="blog-status" aria-live="polite"></p>
-      </form>
-    </section>
-
-    <!-- NOTIFICATIONS -->
-    <section class="admin-section" id="publish-notifications">
-      <h2>Send a notification</h2>
-      <p>Keep students informed about important ChemVibe updates.</p>
-
-      <form id="notification-form">
-        <div class="admin-field">
-          <label for="notification-title">Notification title</label>
-          <input id="notification-title" name="title" required maxlength="160">
-        </div>
-
-        <div class="admin-field">
-          <label for="notification-message">Notification message</label>
-          <textarea id="notification-message" name="message" required></textarea>
-        </div>
-
-        <button class="admin-btn" type="submit">Publish notification</button>
-        <p class="admin-status" id="notification-status" aria-live="polite"></p>
-      </form>
-    </section>
-
-    <!-- VIDEOS -->
-    <section class="admin-section" id="publish-videos">
-      <h2>Publish a learning video</h2>
-      <p>Add a YouTube lesson to the ChemVibe video library.</p>
-
-      <form id="video-form">
-        <div class="admin-grid">
-          <div class="admin-field">
-            <label for="video-title">Video title</label>
-            <input id="video-title" name="title" required maxlength="180">
-          </div>
-
-          <div class="admin-field">
-            <label for="video-topic">Topic</label>
-            <input id="video-topic" name="topic" required maxlength="120">
-          </div>
-
-          <div class="admin-field full">
-            <label for="video-description">Description</label>
-            <textarea id="video-description" name="description"></textarea>
-          </div>
-
-          <div class="admin-field full">
-            <label for="video-url">YouTube video URL</label>
-            <input id="video-url" name="youtubeUrl" type="url" required
-              placeholder="https://www.youtube.com/watch?v=...">
-          </div>
-        </div>
-
-        <button class="admin-btn" type="submit">Publish video</button>
-        <p class="admin-status" id="video-status" aria-live="polite"></p>
-      </form>
-    </section>
-
-    <!-- MESSAGES -->
-    <section class="admin-section" id="student-messages">
-      <h2>Student messages</h2>
-      <p>View incoming student messages and send direct replies.</p>
-
-      <form id="admin-send-form">
-        <div class="admin-field">
-          <label for="admin-recipient">Student email address</label>
-          <input id="admin-recipient" type="email" required
-            placeholder="student@example.com">
-        </div>
-
-        <div class="admin-field">
-          <label for="admin-message-text">Message</label>
-          <textarea id="admin-message-text" required></textarea>
-        </div>
-
-        <button class="admin-btn" type="submit">Send message</button>
-        <p class="admin-status" id="admin-message-status" aria-live="polite"></p>
-      </form>
-
-      <hr>
-
-      <h3>Student inbox</h3>
-      <button class="admin-btn secondary" type="button" id="refresh-messages">
-        Refresh messages
-      </button>
-
-      <div id="manage-messages" class="admin-management-list"
-        style="margin-top:15px">
-        <p>Loading messages...</p>
+      <div class="admin-hero-actions">
+        <a href="./index.html" class="admin-action">View website ↗</a>
+        <a href="./profile.html" class="admin-action secondary">My profile</a>
       </div>
     </section>
 
-    <!-- CONTENT MANAGEMENT -->
-    <section class="admin-section" id="manage-content">
-      <h2>Manage published content</h2>
-      <p>Edit or delete items already published on ChemVibe.</p>
-
-      <div class="admin-top-actions">
-        <button class="admin-btn secondary" type="button" data-manage="resources">
-          Resources
-        </button>
-        <button class="admin-btn secondary" type="button" data-manage="classes">
-          Classes
-        </button>
-        <button class="admin-btn secondary" type="button" data-manage="posts">
-          Blog posts
-        </button>
-        <button class="admin-btn secondary" type="button" data-manage="notifications">
-          Notifications
-        </button>
-        <button class="admin-btn secondary" type="button" data-manage="videos">
-          Videos
-        </button>
+    <section>
+      <div class="admin-heading">
+        <h2>Administration workspace</h2>
+        <p>Choose a section to open its dedicated management page.</p>
       </div>
 
-      <div id="manage-results" class="admin-management-list"
-        style="margin-top:20px">
-        <p>Select a content category above to manage its entries.</p>
-      </div>
+      <div class="admin-grid">
 
-      <div class="admin-edit-panel" id="edit-panel">
-        <h3>Edit selected content</h3>
-        <form id="edit-item-form">
-          <div id="edit-fields"></div>
-          <div class="admin-top-actions">
-            <button class="admin-btn" type="submit">Save changes</button>
-            <button class="admin-btn secondary" type="button" id="cancel-edit">
-              Cancel
-            </button>
+        <a href="./admin-post.html" class="admin-card">
+          <div class="admin-card-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 16V3m-5 5 5-5 5 5"/>
+              <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>
+            </svg>
           </div>
-          <p class="admin-status" id="edit-status"></p>
-        </form>
+          <h3>Post &amp; Upload</h3>
+          <p>
+            Publish study resources, live classes, blog articles,
+            notifications and educational videos.
+          </p>
+          <div class="admin-card-footer">
+            <span>Open publishing centre</span>
+            <span>→</span>
+          </div>
+        </a>
+
+        <a href="./admin-manage.html" class="admin-card">
+          <div class="admin-card-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 5h16M4 12h16M4 19h16"/>
+              <path d="M8 5v0M8 12v0M8 19v0"/>
+            </svg>
+          </div>
+          <h3>Manage Content</h3>
+          <p>
+            View, edit, update and delete previously published
+            resources, classes, posts and videos.
+          </p>
+          <div class="admin-card-footer">
+            <span>Manage content</span>
+            <span>→</span>
+          </div>
+        </a>
+
+        <a href="./admin-students.html" class="admin-card">
+          <div class="admin-card-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <h3>Student Management</h3>
+          <p>
+            View registered students, account information,
+            student activity and platform participation.
+          </p>
+          <div class="admin-card-footer">
+            <span>Manage students</span>
+            <span>→</span>
+          </div>
+        </a>
+
+        <a href="./admin-messages.html" class="admin-card">
+          <div class="admin-card-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 4a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>
+            </svg>
+          </div>
+          <h3>Student Messages</h3>
+          <p>
+            Read student enquiries, respond to messages
+            and communicate directly with learners.
+          </p>
+          <div class="admin-card-footer">
+            <span>Open messages</span>
+            <span>→</span>
+          </div>
+        </a>
+
+        <a href="./admin-forum.html" class="admin-card">
+          <div class="admin-card-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 4a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>
+              <path d="M8 10h8M8 14h5"/>
+            </svg>
+          </div>
+          <h3>Discussion Forum</h3>
+          <p>
+            Review student discussions, moderate forum posts
+            and manage replies.
+          </p>
+          <div class="admin-card-footer">
+            <span>Manage forum</span>
+            <span>→</span>
+          </div>
+        </a>
+
+        <a href="./admin-subscriptions.html" class="admin-card">
+          <div class="admin-card-icon">
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="5" width="20" height="14" rx="2"/>
+              <path d="M2 10h20"/>
+              <path d="M6 15h4"/>
+            </svg>
+          </div>
+          <h3>Subscriptions &amp; Payments</h3>
+          <p>
+            Review payment submissions, approve premium access,
+            monitor subscriptions and revoke access when necessary.
+          </p>
+          <div class="admin-card-footer">
+            <span>Manage subscriptions</span>
+            <span>→</span>
+          </div>
+        </a>
+
+        <a href="./add-questions.html" class="admin-card">
+          <div class="admin-card-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>
+              <path d="M8 15h8M10 12h4"/>
+            </svg>
+          </div>
+          <h3>Quiz Question Centre</h3>
+          <p>
+            Add chemistry questions and maintain the question bank
+            used by students during assessments.
+          </p>
+          <div class="admin-card-footer">
+            <span>Manage questions</span>
+            <span>→</span>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <section class="admin-quick-section">
+      <h3>Quick access</h3>
+      <p>Shortcuts to important areas of the ChemVibe platform.</p>
+
+      <div class="admin-quick-links">
+        <a href="./index.html">Website home</a>
+        <a href="./dashboard.html">Main dashboard</a>
+        <a href="./profile.html">My profile</a>
+        <a href="./subscription.html">Student subscription page</a>
+        <a href="./quiz.html">Quiz page</a>
       </div>
     </section>
 
@@ -628,707 +557,59 @@
   <div class="container">
     <p>Website Creator &amp; Founder: Muhumuza Trevor Mbabazi</p>
     <p>Content Creator: Dr. Ruth Mbabazi</p>
-    <p>© 2026 ChemVibe. All rights reserved.</p>
+    <p>© 2027 ChemVibe. All rights reserved.</p>
   </div>
 </footer>
 
 <script type="module">
 import {
-  collection,
-  addDoc,
-  getDocs,
-  doc,
-  updateDoc,
-  deleteDoc,
-  query,
-  orderBy,
-  serverTimestamp,
-  onSnapshot
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-import {
   configured,
-  db,
   observeAuth,
   isAdmin
 } from "./firebase.js";
 
-/* ---------------------------------
-   GENERAL PAGE ELEMENTS
----------------------------------- */
+const adminEmail = "muhumuzatrevormbabazi@gmail.com";
 
-const byId = id => document.getElementById(id);
-
-const ADMIN_EMAIL = "muhumuzatrevormbabazi@gmail.com";
-
-const denied = byId("admin-denied");
-const controls = byId("admin-controls");
-
-let currentUser = null;
-let activeCollection = "";
-let activeDocumentId = "";
-let activeSchema = [];
-let messageUnsubscribe = null;
-
-const SCHEMAS = {
-  resources: [
-    { key: "title", label: "Title", type: "text", required: true },
-    { key: "type", label: "Category", type: "select",
-      options: ["notes", "practice", "past-paper", "guide"] },
-    { key: "accessLevel", label: "Access level", type: "select",
-      options: ["free", "premium"] },
-    { key: "link", label: "Resource link", type: "url", required: true }
-  ],
-
-  classes: [
-    { key: "topic", label: "Topic", type: "text", required: true },
-    { key: "time", label: "Date and time", type: "text", required: true },
-    { key: "link", label: "Joining link", type: "url", required: true }
-  ],
-
-  posts: [
-    { key: "title", label: "Title", type: "text", required: true },
-    { key: "content", label: "Content", type: "textarea", required: true }
-  ],
-
-  notifications: [
-    { key: "title", label: "Title", type: "text", required: true },
-    { key: "message", label: "Message", type: "textarea", required: true }
-  ],
-
-  videos: [
-    { key: "title", label: "Title", type: "text", required: true },
-    { key: "topic", label: "Topic", type: "text", required: true },
-    { key: "description", label: "Description", type: "textarea" },
-    { key: "youtubeUrl", label: "YouTube URL", type: "url", required: true }
-  ]
-};
-
-function setStatus(id, message, type = "") {
-  const element = byId(id);
-  if (!element) return;
-
-  element.textContent = message;
-  element.className = "admin-status " + type;
-}
-
-function safeText(value) {
-  return String(value ?? "");
-}
-
-function escapeHTML(value) {
-  return safeText(value).replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[character]);
-}
-
-function getFormValues(form) {
-  return Object.fromEntries(new FormData(form).entries());
-}
-
-function validHttpUrl(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
-
-function extractYouTubeVideoId(value) {
-  try {
-    const url = new URL(value);
-    const host = url.hostname.replace(/^www\./, "").toLowerCase();
-
-    if (host === "youtu.be") {
-      return url.pathname.split("/").filter(Boolean)[0] || null;
-    }
-
-    if (
-      host === "youtube.com" ||
-      host === "m.youtube.com" ||
-      host === "youtube-nocookie.com"
-    ) {
-      if (url.pathname === "/watch") {
-        return url.searchParams.get("v");
-      }
-
-      const parts = url.pathname.split("/").filter(Boolean);
-
-      if (["embed", "shorts", "live"].includes(parts[0])) {
-        return parts[1] || null;
-      }
-    }
-  } catch {
-    return null;
-  }
-
-  return null;
-}
-
-/* ---------------------------------
-   AUTHENTICATION AND ADMIN ACCESS
----------------------------------- */
+const loading = document.getElementById("admin-loading");
+const content = document.getElementById("admin-content");
+const denied = document.getElementById("admin-denied");
 
 function showDenied() {
+  loading.style.display = "none";
+  content.style.display = "none";
   denied.style.display = "block";
-  controls.style.display = "none";
 }
 
-function showAdmin() {
-  denied.style.display = "none";
-  controls.style.display = "block";
-}
-
-if (!configured || !db) {
+if (!configured) {
   showDenied();
-  setStatus("resource-status", "Firebase is not configured.", "error");
 } else {
   observeAuth(async user => {
     if (!user) {
-      currentUser = null;
       showDenied();
       return;
     }
-
-    let authorised = false;
 
     try {
-      authorised =
-        user.email?.toLowerCase() === ADMIN_EMAIL &&
+      const authorised =
+        user.email?.toLowerCase() === adminEmail &&
         await isAdmin(user);
+
+      loading.style.display = "none";
+      content.style.display = authorised ? "block" : "none";
+      denied.style.display = authorised ? "none" : "block";
+
     } catch (error) {
-      console.error("Admin verification failed:", error);
-    }
-
-    if (!authorised) {
-      currentUser = null;
+      console.error("Admin authentication error:", error);
       showDenied();
-      return;
     }
-
-    currentUser = user;
-    showAdmin();
-    loadMessages();
   });
 }
 
-/* ---------------------------------
-   PUBLISHING CONTENT
----------------------------------- */
-
-async function publishItem(formId, collectionName, statusId, extra = {}) {
-  const form = byId(formId);
-  const button = form.querySelector('button[type="submit"]');
-
-  if (!currentUser || !db) return;
-
-  const values = getFormValues(form);
-
-  if (values.link && !validHttpUrl(values.link)) {
-    setStatus(statusId, "Please enter a valid HTTP or HTTPS link.", "error");
-    return;
-  }
-
-  if (values.youtubeUrl) {
-    const videoId = extractYouTubeVideoId(values.youtubeUrl);
-
-    if (!videoId) {
-      setStatus(statusId, "Please enter a valid YouTube video link.", "error");
-      return;
-    }
-
-    values.youtubeId = videoId;
-  }
-
-  button.disabled = true;
-  setStatus(statusId, "Publishing...");
-
-  try {
-    await addDoc(collection(db, collectionName), {
-      ...values,
-      ...extra,
-      createdAt: serverTimestamp()
-    });
-
-    form.reset();
-    setStatus(statusId, "Published successfully.", "success");
-
-    if (activeCollection === collectionName) {
-      loadManagedItems(collectionName);
-    }
-  } catch (error) {
-    console.error("Publishing error:", error);
-    setStatus(statusId, error.message || "Unable to publish this item.", "error");
-  } finally {
-    button.disabled = false;
-  }
-}
-
-byId("resource-form").addEventListener("submit", event => {
-  event.preventDefault();
-  publishItem("resource-form", "resources", "resource-status");
-});
-
-byId("class-form").addEventListener("submit", event => {
-  event.preventDefault();
-  publishItem("class-form", "classes", "class-status");
-});
-
-byId("blog-form").addEventListener("submit", event => {
-  event.preventDefault();
-  publishItem("blog-form", "posts", "blog-status");
-});
-
-byId("notification-form").addEventListener("submit", event => {
-  event.preventDefault();
-  publishItem("notification-form", "notifications", "notification-status");
-});
-
-byId("video-form").addEventListener("submit", event => {
-  event.preventDefault();
-  publishItem("video-form", "videos", "video-status");
-});
-
-/* ---------------------------------
-   CONTENT MANAGEMENT
----------------------------------- */
-
-document.querySelectorAll("[data-manage]").forEach(button => {
-  button.addEventListener("click", () => {
-    loadManagedItems(button.dataset.manage);
-  });
-});
-
-async function loadManagedItems(collectionName) {
-  if (!currentUser) return;
-
-  if (!SCHEMAS[collectionName]) return;
-
-  activeCollection = collectionName;
-  const container = byId("manage-results");
-  container.innerHTML = "<p>Loading content...</p>";
-
-  try {
-    const q = query(
-      collection(db, collectionName),
-      orderBy("createdAt", "desc")
-    );
-
-    const snapshot = await getDocs(q);
-
-    container.innerHTML = "";
-
-    if (snapshot.empty) {
-      container.innerHTML = "<p>No items have been published yet.</p>";
-      return;
-    }
-
-    snapshot.forEach(documentSnapshot => {
-      const item = documentSnapshot.data();
-
-      const title =
-        item.title ||
-        item.topic ||
-        item.message ||
-        "Untitled item";
-
-      const description =
-        item.type ||
-        item.accessLevel ||
-        item.time ||
-        item.topic ||
-        collectionName;
-
-      const element = document.createElement("div");
-      element.className = "admin-item";
-
-      element.innerHTML = `
-        <div>
-          <h3>${escapeHTML(title)}</h3>
-          <p>${escapeHTML(description)}</p>
-          <p>ID: ${escapeHTML(documentSnapshot.id)}</p>
-        </div>
-
-        <div class="admin-item-actions">
-          <button type="button" class="edit-btn">Edit</button>
-          <button type="button" class="delete-btn">Delete</button>
-        </div>
-      `;
-
-      element.querySelector(".edit-btn").addEventListener("click", () => {
-        openEditor(collectionName, documentSnapshot.id, item);
-      });
-
-      element.querySelector(".delete-btn").addEventListener("click", () => {
-        deleteManagedItem(collectionName, documentSnapshot.id, title);
-      });
-
-      container.appendChild(element);
-    });
-
-  } catch (error) {
-    console.error("Content loading error:", error);
-    container.innerHTML =
-      `<p class="admin-status error">${escapeHTML(error.message)}</p>`;
-  }
-}
-
-async function deleteManagedItem(collectionName, id, title) {
-  const confirmed = confirm(
-    `Are you sure you want to delete "${title}"? This action cannot be undone.`
-  );
-
-  if (!confirmed || !currentUser) return;
-
-  try {
-    await deleteDoc(doc(db, collectionName, id));
-
-    byId("edit-panel").style.display = "none";
-    await loadManagedItems(collectionName);
-  } catch (error) {
-    console.error("Delete error:", error);
-    alert("Unable to delete this item: " + error.message);
-  }
-}
-
-/* ---------------------------------
-   EDIT CONTENT
----------------------------------- */
-
-function openEditor(collectionName, id, data) {
-  activeCollection = collectionName;
-  activeDocumentId = id;
-  activeSchema = SCHEMAS[collectionName];
-
-  const fields = byId("edit-fields");
-  fields.innerHTML = "";
-
-  activeSchema.forEach(field => {
-    const wrapper = document.createElement("div");
-    wrapper.className = "admin-field";
-
-    const label = document.createElement("label");
-    label.textContent = field.label;
-    label.htmlFor = "edit-" + field.key;
-
-    let input;
-
-    if (field.type === "textarea") {
-      input = document.createElement("textarea");
-    } else if (field.type === "select") {
-      input = document.createElement("select");
-
-      field.options.forEach(optionValue => {
-        const option = document.createElement("option");
-        option.value = optionValue;
-        option.textContent = optionValue;
-        input.appendChild(option);
-      });
-    } else {
-      input = document.createElement("input");
-      input.type = field.type;
-    }
-
-    input.id = "edit-" + field.key;
-    input.name = field.key;
-    input.value = safeText(data[field.key]);
-    input.required = Boolean(field.required);
-
-    wrapper.append(label, input);
-    fields.appendChild(wrapper);
-  });
-
-  byId("edit-panel").style.display = "block";
-  byId("edit-panel").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-}
-
-byId("edit-item-form").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  if (!currentUser || !activeCollection || !activeDocumentId) return;
-
-  const values = {};
-
-  for (const field of activeSchema) {
-    const input = byId("edit-" + field.key);
-    values[field.key] = input.value.trim();
-
-    if (field.required && !values[field.key]) {
-      setStatus("edit-status", `${field.label} is required.`, "error");
-      return;
-    }
-
-    if (field.type === "url" && values[field.key] &&
-        !validHttpUrl(values[field.key])) {
-      setStatus("edit-status", "Please enter a valid URL.", "error");
-      return;
-    }
-  }
-
-  if (activeCollection === "videos") {
-    const videoId = extractYouTubeVideoId(values.youtubeUrl);
-
-    if (!videoId) {
-      setStatus("edit-status", "Please enter a valid YouTube URL.", "error");
-      return;
-    }
-
-    values.youtubeId = videoId;
-  }
-
-  setStatus("edit-status", "Saving changes...");
-
-  try {
-    await updateDoc(
-      doc(db, activeCollection, activeDocumentId),
-      {
-        ...values,
-        updatedAt: serverTimestamp()
-      }
-    );
-
-    setStatus("edit-status", "Changes saved successfully.", "success");
-    byId("edit-panel").style.display = "none";
-
-    await loadManagedItems(activeCollection);
-  } catch (error) {
-    console.error("Edit error:", error);
-    setStatus("edit-status", error.message || "Unable to save changes.", "error");
-  }
-});
-
-byId("cancel-edit").addEventListener("click", () => {
-  byId("edit-panel").style.display = "none";
-});
-
-/* ---------------------------------
-   STUDENT MESSAGES
----------------------------------- */
-
-function loadMessages() {
-  if (!currentUser || !db) return;
-
-  if (messageUnsubscribe) {
-    messageUnsubscribe();
-    messageUnsubscribe = null;
-  }
-
-  const container = byId("manage-messages");
-  container.innerHTML = "<p>Loading student messages...</p>";
-
-  const messagesQuery = query(
-    collection(db, "messages"),
-    orderBy("createdAt", "desc")
-  );
-
-  messageUnsubscribe = onSnapshot(messagesQuery, snapshot => {
-    container.innerHTML = "";
-
-    if (snapshot.empty) {
-      container.innerHTML = "<p>No messages found.</p>";
-      return;
-    }
-
-    snapshot.forEach(messageSnapshot => {
-      const message = messageSnapshot.data();
-
-      const sender = message.senderEmail ||
-        message.studentEmail ||
-        message.email ||
-        "Unknown sender";
-
-      const body = message.text ||
-        message.message ||
-        message.content ||
-        "";
-
-      const element = document.createElement("article");
-      element.className = "admin-message";
-
-      const heading = document.createElement("strong");
-      heading.textContent = sender;
-
-      const messageBody = document.createElement("p");
-      messageBody.textContent = body;
-
-      const reply = document.createElement("textarea");
-      reply.placeholder = "Write a reply to this student...";
-
-      const replyButton = document.createElement("button");
-      replyButton.type = "button";
-      replyButton.className = "admin-btn";
-      replyButton.textContent = "Reply";
-
-      const status = document.createElement("p");
-      status.className = "admin-status";
-
-      replyButton.addEventListener("click", async () => {
-        const replyText = reply.value.trim();
-
-        if (!replyText) {
-          status.textContent = "Write a reply first.";
-          return;
-        }
-
-        const recipientUid =
-          message.senderUid ||
-          message.studentUid ||
-          message.uid ||
-          "";
-
-        if (!recipientUid) {
-          status.textContent =
-            "This message has no student UID. Cannot safely send a reply.";
-          status.classList.add("error");
-          return;
-        }
-
-        replyButton.disabled = true;
-        status.textContent = "Sending reply...";
-
-        try {
-          await addDoc(collection(db, "messages"), {
-            senderUid: currentUser.uid,
-            senderName: "ChemVibe Administrator",
-            senderEmail: currentUser.email,
-            senderRole: "admin",
-            recipientUid,
-            recipientEmail: sender,
-            text: replyText,
-            message: replyText,
-            chatVersion: 2,
-            readByAdmin: true,
-            studentRead: false,
-            createdAt: serverTimestamp()
-          });
-
-          reply.value = "";
-          status.textContent = "Reply sent.";
-          status.className = "admin-status success";
-        } catch (error) {
-          console.error("Reply error:", error);
-          status.textContent = error.message || "Unable to send reply.";
-          status.className = "admin-status error";
-        } finally {
-          replyButton.disabled = false;
-        }
-      });
-
-      element.append(
-        heading,
-        document.createElement("br"),
-        messageBody,
-        reply,
-        replyButton,
-        status
-      );
-
-      container.appendChild(element);
-    });
-  }, error => {
-    console.error("Message loading error:", error);
-    container.innerHTML =
-      `<p class="admin-status error">${escapeHTML(error.message)}</p>`;
-  });
-}
-
-byId("refresh-messages").addEventListener("click", loadMessages);
-
-byId("admin-send-form").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  if (!currentUser) return;
-
-  const email = byId("admin-recipient").value.trim().toLowerCase();
-  const messageText = byId("admin-message-text").value.trim();
-
-  if (!email || !messageText) return;
-
-  setStatus("admin-message-status", "Looking up student account...");
-
-  try {
-    const usersSnapshot = await getDocs(collection(db, "users"));
-
-    let student = null;
-
-    usersSnapshot.forEach(userDocument => {
-      const data = userDocument.data();
-
-      if (data.email?.toLowerCase() === email) {
-        student = {
-          uid: userDocument.id,
-          ...data
-        };
-      }
-    });
-
-    if (!student) {
-      setStatus(
-        "admin-message-status",
-        "No student account was found with that email.",
-        "error"
-      );
-      return;
-    }
-
-    await addDoc(collection(db, "messages"), {
-      senderUid: currentUser.uid,
-      senderName: "ChemVibe Administrator",
-      senderEmail: currentUser.email,
-      senderRole: "admin",
-      recipientUid: student.uid,
-      recipientEmail: email,
-      text: messageText,
-      message: messageText,
-      chatVersion: 2,
-      readByAdmin: true,
-      studentRead: false,
-      createdAt: serverTimestamp()
-    });
-
-    byId("admin-send-form").reset();
-
-    setStatus(
-      "admin-message-status",
-      "Message sent successfully.",
-      "success"
-    );
-
-  } catch (error) {
-    console.error("Direct message error:", error);
-    setStatus(
-      "admin-message-status",
-      error.message || "Unable to send message.",
-      "error"
-    );
-  }
-});
-
-/* ---------------------------------
-   MOBILE NAVIGATION
----------------------------------- */
-
-const menuToggle = byId("menu-toggle");
-const mainNav = byId("main-nav");
-
-if (menuToggle && mainNav) {
-  menuToggle.addEventListener("click", () => {
-    mainNav.classList.toggle("active");
-  });
-}
-
-window.addEventListener("beforeunload", () => {
-  if (messageUnsubscribe) {
-    messageUnsubscribe();
-  }
+const menuToggle = document.getElementById("menu-toggle");
+const mainNav = document.getElementById("main-nav");
+
+menuToggle?.addEventListener("click", () => {
+  mainNav?.classList.toggle("active");
 });
 </script>
 
