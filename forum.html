@@ -1,21 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#101a2c">
-  <meta name="description" content="Discuss chemistry, ask questions and learn with fellow ChemVibe students.">
-  <title>Discussion Forum — ChemVibe</title>
-
-  <link rel="icon" type="image/png" href="chemvibe-logo.png">
-  <link rel="stylesheet" href="style.css">
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#101a2c">
   <meta name="description" content="Discuss chemistry, ask questions and learn with fellow ChemVibe students.">
@@ -74,7 +63,6 @@
       align-items: center;
     }
 
-    /* Keep the menu button at the far right when navigation collapses. */
     @media (max-width: 1100px) {
       .site-header > .container {
         min-height: 82px;
@@ -154,8 +142,13 @@
     }
 
     @keyframes chemvibe-scroll {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-50%);
+      }
     }
 
     @media (max-width: 600px) {
@@ -181,6 +174,30 @@
     }
 
     /* =====================================
+       FORUM IMAGE BANNER
+       No text overlays on the image.
+    ===================================== */
+
+    .forum-banner {
+      width: 100%;
+      margin: 25px auto 0;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #101a2c;
+      box-shadow: 0 12px 32px rgba(16, 26, 44, .12);
+    }
+
+    .forum-banner img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 470px;
+      object-fit: contain;
+      object-position: center;
+      margin: 0 auto;
+    }
+
+    /* =====================================
        DISCUSSION FORUM LAYOUT
     ===================================== */
 
@@ -192,15 +209,36 @@
 
     .forum-container .page-hero {
       margin-bottom: 25px;
+      text-align: center;
+      padding: 25px 15px 20px;
+    }
+
+    .forum-container .page-hero h1 {
+      color: #101a2c;
+      font-size: clamp(28px, 4vw, 40px);
+      margin: 0 0 12px;
+    }
+
+    .forum-container .page-hero p {
+      max-width: 700px;
+      margin: 0 auto;
+      line-height: 1.8;
+      color: #68758b;
     }
 
     .forum-panel {
       padding: 24px;
       margin-bottom: 24px;
       border-radius: 14px;
-      border: 1px solid rgba(128,128,128,.2);
+      border: 1px solid rgba(128, 128, 128, .2);
       background: var(--card, #fff);
       box-sizing: border-box;
+      box-shadow: 0 8px 25px rgba(16, 26, 44, .045);
+    }
+
+    .forum-panel h2 {
+      color: #101a2c;
+      margin-top: 0;
     }
 
     .forum-form {
@@ -219,6 +257,14 @@
       box-sizing: border-box;
     }
 
+    .forum-form input:focus,
+    .forum-form textarea:focus,
+    .forum-form select:focus {
+      outline: none;
+      border-color: #35c4e8;
+      box-shadow: 0 0 0 3px rgba(53, 196, 232, .12);
+    }
+
     .forum-form textarea {
       min-height: 120px;
       resize: vertical;
@@ -226,7 +272,7 @@
 
     .forum-post {
       padding: 20px 0;
-      border-bottom: 1px solid rgba(128,128,128,.25);
+      border-bottom: 1px solid rgba(128, 128, 128, .25);
     }
 
     .forum-post:last-child {
@@ -261,8 +307,8 @@
     .forum-reply {
       padding: 14px;
       margin: 12px 0;
-      border-left: 3px solid #888;
-      background: rgba(128,128,128,.08);
+      border-left: 3px solid #159fc5;
+      background: rgba(128, 128, 128, .08);
       border-radius: 6px;
     }
 
@@ -288,10 +334,115 @@
       cursor: not-allowed;
     }
 
+    /* =====================================
+       REPLY SECTION SPACING AND ALIGNMENT
+    ===================================== */
+
+    .forum-replies-area {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 22px;
+      padding: 22px;
+      border-top: 1px solid #e2eaf0;
+      background: #f8fbfd;
+      border-radius: 12px;
+    }
+
+    .forum-reply-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 14px;
+      margin-bottom: 10px;
+    }
+
+    .forum-reply-author,
+    .forum-reply-date {
+      display: inline-block;
+    }
+
+    .forum-reply-date {
+      margin-left: auto;
+    }
+
+    .forum-reply-form {
+      display: flex !important;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .forum-reply-label {
+      display: block;
+      width: 100%;
+      font-weight: 700;
+      color: #172b4d;
+    }
+
+    .forum-reply-form textarea {
+      display: block;
+      width: 100% !important;
+      min-width: 0;
+      min-height: 115px;
+      box-sizing: border-box;
+      padding: 14px;
+      border: 1px solid #d5e0e9;
+      border-radius: 10px;
+      background: #fff;
+      color: #263b59;
+      font: inherit;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .forum-reply-form textarea:focus {
+      outline: none;
+      border-color: #35c4e8;
+      box-shadow: 0 0 0 3px rgba(53, 196, 232, .13);
+    }
+
+    .forum-reply-form button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      min-width: 125px;
+      margin-top: 2px;
+    }
+
+    /* =====================================
+       RESPONSIVE DESIGN
+    ===================================== */
+
+    @media (max-width: 850px) {
+      .forum-banner img {
+        max-height: 380px;
+      }
+    }
+
     @media (max-width: 600px) {
+      .forum-banner {
+        margin-top: 16px;
+        border-radius: 12px;
+      }
+
+      .forum-banner img {
+        max-height: none;
+        width: 100%;
+        object-fit: contain;
+      }
+
       .forum-container {
         width: 94%;
         margin: 24px auto;
+      }
+
+      .forum-container .page-hero {
+        padding: 20px 8px;
       }
 
       .forum-panel {
@@ -301,100 +452,19 @@
       .forum-filter {
         max-width: 100%;
       }
+
+      .forum-replies-area {
+        padding: 15px;
+      }
+
+      .forum-reply-date {
+        margin-left: 0;
+      }
+
+      .forum-reply-form button {
+        width: 100%;
+      }
     }
-    
-/* FIX: REPLY SECTION SPACING AND ALIGNMENT */
-
-.forum-replies-area {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  margin-top: 22px;
-  padding: 22px;
-  border-top: 1px solid #e2eaf0;
-  background: #f8fbfd;
-  border-radius: 12px;
-}
-
-.forum-reply-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 14px;
-  margin-bottom: 10px;
-}
-
-.forum-reply-author,
-.forum-reply-date {
-  display: inline-block;
-}
-
-.forum-reply-date {
-  margin-left: auto;
-}
-
-.forum-reply-form {
-  display: flex !important;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
-  width: 100%;
-  margin-top: 20px;
-}
-
-.forum-reply-label {
-  display: block;
-  width: 100%;
-  font-weight: 700;
-  color: #172b4d;
-}
-
-.forum-reply-form textarea {
-  display: block;
-  width: 100% !important;
-  min-width: 0;
-  min-height: 115px;
-  box-sizing: border-box;
-  padding: 14px;
-  border: 1px solid #d5e0e9;
-  border-radius: 10px;
-  background: #fff;
-  color: #263b59;
-  font: inherit;
-  line-height: 1.6;
-  resize: vertical;
-}
-
-.forum-reply-form textarea:focus {
-  outline: none;
-  border-color: #35c4e8;
-  box-shadow: 0 0 0 3px rgba(53, 196, 232, .13);
-}
-
-.forum-reply-form button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  align-self: flex-start;
-  min-width: 125px;
-  margin-top: 2px;
-}
-
-@media (max-width: 600px) {
-  .forum-replies-area {
-    padding: 15px;
-  }
-
-  .forum-reply-date {
-    margin-left: 0;
-  }
-
-  .forum-reply-form button {
-    width: 100%;
-  }
-}
-
   </style>
 </head>
 
@@ -438,9 +508,19 @@
         <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
 
       </nav>
-
     </div>
   </header>
+
+  <!-- FORUM IMAGE BANNER -->
+  <!-- The original image is displayed without text overlays. -->
+
+  <section class="forum-banner" aria-label="ChemVibe discussion forum banner">
+    <img
+      src="./image%2010.jpg"
+      alt="ChemVibe student discussion forum banner"
+      loading="eager"
+    >
+  </section>
 
   <!-- MAIN FORUM -->
 
@@ -522,6 +602,7 @@
 
         <div>
           <h2>Recent Discussions</h2>
+
           <p id="forum-load-status" class="forum-small">
             Waiting for your sign-in...
           </p>
@@ -570,6 +651,7 @@
           <a href="quiz.html">Quizzes</a>
           <a href="videos.html">Video Learning</a>
           <a href="notifications.html">Notifications</a>
+          <a href="subscription.html">Subscriptions</a>
           <a href="forum.html">Discussion Forum</a>
           <a href="about.html">About</a>
           <a href="dashboard.html">Dashboard</a>
@@ -589,7 +671,7 @@
           Dr. Ruth Mbabazi
         </p>
 
-        <p>© 2026 ChemVibe. All rights reserved.</p>
+        <p>© 2027 ChemVibe. All rights reserved.</p>
 
       </div>
 
