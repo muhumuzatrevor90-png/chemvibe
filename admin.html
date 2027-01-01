@@ -28,11 +28,22 @@
       box-sizing: border-box;
     }
 
+    /* TYPOGRAPHY
+       The global ChemVibe stylesheet controls the font family.
+       This page only adjusts font sizes and weights where needed.
+    */
+
     body {
       margin: 0;
       background: var(--admin-paper);
       color: var(--admin-ink);
-      font-family: inherit;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
     }
 
     .admin-layout {
@@ -62,6 +73,7 @@
       gap: 12px;
       padding: 5px 9px 25px;
       border-bottom: 1px solid rgba(255,255,255,.1);
+      text-decoration: none;
     }
 
     .admin-brand img {
@@ -69,16 +81,6 @@
       max-width: 100%;
       height: auto;
       object-fit: contain;
-    }
-
-    .admin-brand-text {
-      font-size: 1.3rem;
-      font-weight: 850;
-      letter-spacing: -.04em;
-    }
-
-    .admin-brand-text span {
-      color: var(--admin-cyan);
     }
 
     .sidebar-caption {
@@ -263,6 +265,7 @@
       border-radius: 50%;
       box-shadow: 0 0 0 35px rgba(85,214,188,.04),
                   0 0 0 70px rgba(85,214,188,.035);
+      pointer-events: none;
     }
 
     .welcome-label {
@@ -615,7 +618,7 @@
     <nav class="sidebar-nav">
       <a href="admin-subscriptions.html">
         <span class="nav-icon">◇</span>
-        Subscriptions & payments
+        Subscriptions &amp; payments
       </a>
     </nav>
 
@@ -803,7 +806,7 @@
               <span class="management-icon">◇</span>
               <span class="management-arrow">↗</span>
             </div>
-            <h3>Subscriptions & payments</h3>
+            <h3>Subscriptions &amp; payments</h3>
             <p>Review subscription activity, verify payment submissions and manage premium access.</p>
             <span class="card-link">Open subscription manager →</span>
           </a>
@@ -848,7 +851,11 @@
 </div>
 
 <script type="module">
-  import { configured, observeAuth, isAdmin } from "./firebase.js";
+  import {
+    configured,
+    observeAuth,
+    isAdmin
+  } from "./firebase.js";
 
   const sidebar = document.getElementById("admin-sidebar");
   const toggle = document.getElementById("sidebar-toggle");
@@ -857,14 +864,14 @@
     sidebar.classList.toggle("open");
   });
 
-  // Close the mobile sidebar after navigation.
+  // Close mobile sidebar after navigation.
   sidebar.querySelectorAll("a").forEach(link => {
     link.addEventListener("click", () => {
       sidebar.classList.remove("open");
     });
   });
 
-  // Current date.
+  // Display current date.
   document.getElementById("current-date").textContent =
     new Date().toLocaleDateString("en-UG", {
       weekday: "long",
@@ -875,56 +882,78 @@
 
   // Admin authentication.
   const showAccessDenied = (message) => {
-    document.querySelector(".admin-content").innerHTML = `
-      <section class="welcome-banner">
-        <span class="welcome-label">ACCESS RESTRICTED</span>
-        <h1>Administration access required.</h1>
-        <p>${message}</p>
-        <a href="signin.html" style="
-          display:inline-block;
-          margin-top:20px;
-          padding:12px 20px;
-          border-radius:10px;
-          background:#35c4e8;
-          color:#101a2c;
-          text-decoration:none;
-          font-weight:800;
-        ">Sign in</a>
-      </section>
-    `;
+    const content = document.querySelector(".admin-content");
+
+    content.innerHTML = "";
+
+    const section = document.createElement("section");
+    section.className = "welcome-banner";
+
+    const label = document.createElement("span");
+    label.className = "welcome-label";
+    label.textContent = "ACCESS RESTRICTED";
+
+    const heading = document.createElement("h1");
+    heading.textContent = "Administration access required.";
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
+
+    const signIn = document.createElement("a");
+    signIn.href = "signin.html";
+    signIn.textContent = "Sign in";
+    signIn.style.display = "inline-block";
+    signIn.style.marginTop = "20px";
+    signIn.style.padding = "12px 20px";
+    signIn.style.borderRadius = "10px";
+    signIn.style.background = "#35c4e8";
+    signIn.style.color = "#101a2c";
+    signIn.style.textDecoration = "none";
+    signIn.style.fontWeight = "800";
+
+    section.append(label, heading, paragraph, signIn);
+    content.appendChild(section);
   };
 
   if (!configured) {
-    showAccessDenied("Firebase is not configured. Please check your Firebase configuration.");
+    showAccessDenied(
+      "Firebase is not configured. Please check your Firebase configuration."
+    );
   } else {
     observeAuth((user) => {
       if (!user) {
-        showAccessDenied("Please sign in using your authorised ChemVibe administrator account.");
+        showAccessDenied(
+          "Please sign in using your authorised ChemVibe administrator account."
+        );
         return;
       }
 
       if (!isAdmin(user)) {
-        showAccessDenied("Your account does not have administrator privileges.");
+        showAccessDenied(
+          "Your account does not have administrator privileges."
+        );
         return;
       }
 
       const email = user.email || "Administrator";
+
       const displayName =
         user.displayName ||
         email.split("@")[0].replace(/[._-]/g, " ");
 
       document.getElementById("admin-name").textContent = displayName;
       document.getElementById("admin-email").textContent = email;
+
       document.getElementById("welcome-name").textContent =
-        displayName.split(" ").map(word =>
-          word.charAt(0).toUpperCase() + word.slice(1)
-        ).join(" ") + ".";
+        displayName
+          .split(" ")
+          .map(word =>
+            word.charAt(0).toUpperCase() + word.slice(1)
+          )
+          .join(" ") + ".";
 
       document.getElementById("admin-avatar").textContent =
         displayName.charAt(0).toUpperCase();
-
-      const signoutLink = document.getElementById("admin-signout-link");
-      signoutLink.href = "signin.html";
     });
   }
 </script>
