@@ -13,21 +13,104 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
-    /* SUBSCRIPTION IMAGE BANNER */
-    .subscription-banner {
+    /* =====================================
+       HEADER AND NAVIGATION
+    ===================================== */
+
+    .site-header {
       width: 100%;
-      margin: 25px auto 0;
+      box-sizing: border-box;
+    }
+
+    .site-header > .container {
+      width: 100%;
+      max-width: 1440px;
+      min-height: 90px;
+      margin: 0 auto;
+      padding: 12px 4%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      box-sizing: border-box;
+    }
+
+    .site-header .brand {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      text-decoration: none;
+      margin: 0;
+    }
+
+    .site-header .brand-logo {
+      display: block;
+      width: 190px;
+      height: 64px;
+      object-fit: contain;
+    }
+
+    .site-header .menu-toggle {
+      flex-shrink: 0;
+      margin-left: auto;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .site-header .nav {
+      align-items: center;
+    }
+
+    @media (max-width: 1100px) {
+      .site-header > .container {
+        min-height: 82px;
+        gap: 15px;
+      }
+
+      .site-header .menu-toggle {
+        margin-left: auto;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .site-header > .container {
+        min-height: 72px;
+        padding: 9px 16px;
+      }
+
+      .site-header .brand-logo {
+        width: 155px;
+        height: 54px;
+      }
+    }
+
+    /* =====================================
+       UNIFIED SUBSCRIPTION HERO
+       Image and text form one banner.
+       Text does not overlay the image.
+    ===================================== */
+
+    .subscription-banner {
+      width: min(1180px, 94%);
+      margin: 26px auto 0;
       overflow: hidden;
       border-radius: 18px;
       background: #101a2c;
-      box-shadow: 0 12px 32px rgba(16, 26, 44, .12);
+      border: 1px solid rgba(53, 196, 232, .25);
+      box-shadow: 0 14px 35px rgba(16, 26, 44, .16);
     }
 
-    .subscription-banner img {
+    .subscription-banner-image {
+      width: 100%;
+      overflow: hidden;
+      background: #101a2c;
+    }
+
+    .subscription-banner-image img {
       display: block;
       width: 100%;
       height: auto;
-      max-height: 470px;
+      max-height: none;
       object-fit: contain;
       object-position: center;
       margin: 0 auto;
@@ -35,30 +118,78 @@
 
     .subscription-hero {
       text-align: center;
-      padding: 38px 20px 35px;
+      padding: 30px 24px 35px;
+      background:
+        linear-gradient(
+          135deg,
+          #101a2c 0%,
+          #1c2b43 65%,
+          #153b50 100%
+        );
+      border-top: 2px solid #35c4e8;
+    }
+
+    .subscription-hero .eyebrow {
+      display: inline-block;
+      margin-bottom: 12px;
+      color: #55d6bc;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
     }
 
     .subscription-hero h1 {
-      margin: 12px 0;
-      font-size: clamp(30px, 5vw, 46px);
-      color: #101a2c;
+      margin: 0 0 12px;
+      font-size: clamp(27px, 4.5vw, 43px);
+      line-height: 1.2;
+      color: #ffffff;
     }
 
     .subscription-hero p {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
       line-height: 1.8;
-      color: #68758b;
+      font-size: clamp(14px, 1.6vw, 17px);
+      color: #d6e6f0;
     }
+
+    .subscription-hero-accent {
+      display: block;
+      width: 65px;
+      height: 4px;
+      margin: 0 auto 18px;
+      border-radius: 10px;
+      background: #35c4e8;
+    }
+
+    /* =====================================
+       INTRODUCTION
+    ===================================== */
 
     .subscription-intro {
       text-align: center;
       margin-bottom: 35px;
     }
 
-    /* PAYMENT WARNING */
+    .subscription-intro h2 {
+      color: #101a2c;
+      margin: 10px 0;
+      font-size: clamp(25px, 3vw, 34px);
+    }
+
+    .subscription-intro p {
+      max-width: 720px;
+      margin: 0 auto;
+      color: #68758b;
+      line-height: 1.8;
+    }
+
+    /* =====================================
+       PAYMENT WARNING
+    ===================================== */
+
     .payment-warning {
-      margin: 15px auto 35px;
+      margin: 35px auto;
       padding: 23px;
       border: 2px solid #dc2626;
       border-left: 7px solid #dc2626;
@@ -83,7 +214,10 @@
       color: #991b1b;
     }
 
-    /* SUBSCRIPTION CARDS */
+    /* =====================================
+       SUBSCRIPTION CARDS
+    ===================================== */
+
     .subscription-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -103,12 +237,22 @@
       border-radius: 20px;
       box-shadow: 0 10px 30px rgba(16, 26, 44, .07);
       min-width: 0;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .subscription-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(16, 26, 44, .11);
     }
 
     .subscription-card.featured {
       border: 2px solid #35c4e8;
       transform: translateY(-9px);
       box-shadow: 0 15px 38px rgba(53, 196, 232, .15);
+    }
+
+    .subscription-card.featured:hover {
+      transform: translateY(-13px);
     }
 
     .subscription-label {
@@ -196,7 +340,10 @@
       color: #fff;
     }
 
-    /* SUBSCRIPTION NOTICE */
+    /* =====================================
+       SUBSCRIPTION NOTICE
+    ===================================== */
+
     .subscription-notice {
       max-width: 760px;
       margin: 0 auto 50px;
@@ -213,7 +360,10 @@
       color: #087c9d;
     }
 
-    /* FAQ */
+    /* =====================================
+       FAQ
+    ===================================== */
+
     .subscription-faq {
       max-width: 800px;
       margin: 0 auto 60px;
@@ -222,6 +372,7 @@
     .subscription-faq h2 {
       text-align: center;
       margin-bottom: 25px;
+      color: #101a2c;
     }
 
     .subscription-faq-item {
@@ -242,7 +393,10 @@
       font-size: 14px;
     }
 
-    /* PAYMENT DIALOG */
+    /* =====================================
+       PAYMENT DIALOG
+    ===================================== */
+
     .payment-overlay {
       position: fixed;
       inset: 0;
@@ -411,6 +565,11 @@
       color: #334155;
     }
 
+    .payment-submit {
+      background: #159fc5;
+      color: #fff;
+    }
+
     .payment-copy {
       margin-top: 10px;
       padding: 9px 14px;
@@ -434,35 +593,43 @@
       overflow-wrap: anywhere;
     }
 
-    /* RESPONSIVE */
-    @media(max-width: 850px) {
+    /* =====================================
+       RESPONSIVE
+    ===================================== */
+
+    @media (max-width: 850px) {
       .subscription-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .subscription-card.featured {
+      .subscription-card.featured,
+      .subscription-card.featured:hover {
         transform: none;
       }
 
-      .subscription-banner img {
-        max-height: 380px;
+      .subscription-banner {
+        width: 94%;
+      }
+
+      .subscription-hero {
+        padding: 26px 20px 30px;
       }
     }
 
-    @media(max-width: 580px) {
+    @media (max-width: 580px) {
       .subscription-banner {
+        width: 94%;
         margin-top: 16px;
         border-radius: 12px;
       }
 
-      .subscription-banner img {
-        max-height: none;
+      .subscription-banner-image img {
         width: 100%;
-        object-fit: contain;
+        height: auto;
       }
 
       .subscription-hero {
-        padding: 32px 15px 25px;
+        padding: 23px 16px 26px;
       }
 
       .subscription-grid {
@@ -472,6 +639,10 @@
 
       .subscription-card {
         padding: 25px 20px;
+      }
+
+      .payment-warning {
+        padding: 18px;
       }
 
       .payment-dialog {
@@ -486,63 +657,106 @@
         flex-direction: column;
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .subscription-card,
+      .subscription-button {
+        transition: none;
+      }
+    }
   </style>
 </head>
 
 <body>
 
+<!-- MAIN HEADER -->
+
 <header class="site-header">
-  <a class="brand" href="index.html" aria-label="ChemVibe Home">
-    <img class="brand-logo" src="chemvibe-logo.png" alt="ChemVibe">
-  </a>
+  <div class="container">
 
-  <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html" aria-label="ChemVibe Home">
+      <img
+        class="brand-logo"
+        src="chemvibe-logo.png"
+        alt="ChemVibe"
+      >
+    </a>
 
-  <nav class="nav" id="main-nav">
-    <a href="index.html">Library</a>
-    <a href="blog.html">Blog</a>
-    <a href="classes.html">Live classes</a>
-    <a href="quiz.html">Quizzes</a>
-    <a href="videos.html">Video Learning</a>
-    <a href="notifications.html">Notifications</a>
-    <a href="subscription.html" class="active" aria-current="page">Subscriptions</a>
-    <a href="profile.html">Profile</a>
-    <a href="about.html">About</a>
-    <a href="dashboard.html">Dashboard</a>
-    <a href="forum.html">Discussion Forum</a>
-    <a href="admin.html">Admin</a>
-    <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
-  </nav>
+    <button
+      class="menu-toggle"
+      id="menu-toggle"
+      type="button"
+      aria-label="Toggle menu"
+      aria-expanded="false"
+    >☰</button>
+
+    <nav class="nav" id="main-nav" aria-label="Main navigation">
+
+      <a href="index.html">Library</a>
+      <a href="blog.html">Blog</a>
+      <a href="classes.html">Live classes</a>
+      <a href="quiz.html">Quizzes</a>
+      <a href="videos.html">Video Learning</a>
+      <a href="notifications.html">Notifications</a>
+      <a href="subscription.html" class="active" aria-current="page">Subscriptions</a>
+      <a href="profile.html">Profile</a>
+      <a href="about.html">About</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="forum.html">Discussion Forum</a>
+      <a href="admin.html">Admin</a>
+      <a class="nav-button" id="nav-auth-link" href="signin.html">Sign in</a>
+
+    </nav>
+  </div>
 </header>
 
 <main class="container">
 
-  <!-- SUBSCRIPTION IMAGE: COMPLETE IMAGE, NO TEXT OVERLAY -->
-  <section class="subscription-banner" aria-label="ChemVibe subscription banner">
-    <img
-      src="./image%209.jpg"
-      alt="ChemVibe Premium subscription banner"
-      loading="eager"
-    >
-  </section>
+  <!-- UNIFIED SUBSCRIPTION BANNER -->
 
-  <!-- PAGE INTRODUCTION -->
-  <section class="subscription-hero">
-    <span class="eyebrow">CHEMVIBE MEMBERSHIP</span>
+  <section
+    class="subscription-banner"
+    aria-label="ChemVibe Premium subscription banner"
+  >
 
-    <h1>Invest in Your Chemistry Success</h1>
+    <div class="subscription-banner-image">
+      <img
+        src="./image%209.jpg"
+        alt="ChemVibe Premium subscription banner"
+        loading="eager"
+      >
+    </div>
 
-    <p>
-      Unlock more learning opportunities with ChemVibe Premium.
-      Choose a subscription that fits your study schedule and budget.
-    </p>
+    <div class="subscription-hero">
+
+      <span class="subscription-hero-accent" aria-hidden="true"></span>
+
+      <span class="eyebrow">CHEMVIBE MEMBERSHIP</span>
+
+      <h1>Invest in Your Chemistry Success</h1>
+
+      <p>
+        Unlock more learning opportunities with ChemVibe Premium.
+        Choose a subscription that fits your study schedule and budget.
+      </p>
+
+    </div>
+
   </section>
 
   <!-- PAYMENT WARNING -->
-  <section class="payment-warning" aria-labelledby="payment-warning-title">
-    <h2 id="payment-warning-title">IMPORTANT: READ BEFORE MAKING PAYMENT</h2>
 
-    <strong>You MUST include your ChemVibe username in the payment reason/message field when sending money.</strong>
+  <section class="payment-warning" aria-labelledby="payment-warning-title">
+
+    <h2 id="payment-warning-title">
+      IMPORTANT: READ BEFORE MAKING PAYMENT
+    </h2>
+
+    <strong>
+      You MUST include your ChemVibe username in the payment
+      reason/message field when sending money.
+    </strong>
+
     This helps the ChemVibe team identify which student made the payment.
     Do not use another student's username.
 
@@ -556,29 +770,47 @@
     </ul>
 
     <p>
-      <strong>WARNING:</strong> A reference number or screenshot alone does not prove that funds have been received. Your subscription remains pending until ChemVibe administration checks the payment and approves it. Never edit or fabricate payment evidence.
+      <strong>WARNING:</strong> A reference number or screenshot alone does
+      not prove that funds have been received. Your subscription remains
+      pending until ChemVibe administration checks the payment and approves it.
+      Never edit or fabricate payment evidence.
     </p>
+
   </section>
 
   <!-- SUBSCRIPTION PLANS -->
+
   <section class="section">
+
     <div class="subscription-intro">
+
       <span class="eyebrow">OUR SUBSCRIPTION PLANS</span>
+
       <h2>Choose Your Premium Plan</h2>
+
       <p>
         All Premium plans provide the same learning benefits.
         The only difference is how long your subscription lasts.
       </p>
+
     </div>
 
     <div class="subscription-grid">
 
+      <!-- WEEKLY -->
+
       <article class="subscription-card">
+
         <span class="subscription-label">Short-term access</span>
+
         <h2>Weekly Premium</h2>
+
         <span class="subscription-duration">7 days of access</span>
+
         <div class="subscription-price">UGX 7,000</div>
+
         <span class="subscription-period">Per week</span>
+
         <div class="subscription-divider"></div>
 
         <ul class="subscription-benefits">
@@ -589,17 +821,30 @@
           <li>7 days of uninterrupted access</li>
         </ul>
 
-        <button class="subscription-button" type="button" data-plan="weekly">
+        <button
+          class="subscription-button"
+          type="button"
+          data-plan="weekly"
+        >
           Subscribe — UGX 7,000
         </button>
+
       </article>
 
+      <!-- MONTHLY -->
+
       <article class="subscription-card">
+
         <span class="subscription-label">Flexible learning</span>
+
         <h2>Monthly Premium</h2>
+
         <span class="subscription-duration">30 days of access</span>
+
         <div class="subscription-price">UGX 25,000</div>
+
         <span class="subscription-period">Per month</span>
+
         <div class="subscription-divider"></div>
 
         <ul class="subscription-benefits">
@@ -610,17 +855,30 @@
           <li>30 days of uninterrupted access</li>
         </ul>
 
-        <button class="subscription-button" type="button" data-plan="monthly">
+        <button
+          class="subscription-button"
+          type="button"
+          data-plan="monthly"
+        >
           Subscribe — UGX 25,000
         </button>
+
       </article>
 
+      <!-- SEMESTER -->
+
       <article class="subscription-card featured">
+
         <span class="subscription-label">Best value</span>
+
         <h2>Semester Premium</h2>
+
         <span class="subscription-duration">6 months of access</span>
+
         <div class="subscription-price">UGX 120,000</div>
+
         <span class="subscription-period">Per semester</span>
+
         <div class="subscription-divider"></div>
 
         <ul class="subscription-benefits">
@@ -631,38 +889,51 @@
           <li>Six months of uninterrupted access</li>
         </ul>
 
-        <button class="subscription-button" type="button" data-plan="semester">
+        <button
+          class="subscription-button"
+          type="button"
+          data-plan="semester"
+        >
           Subscribe — UGX 120,000
         </button>
+
       </article>
 
     </div>
+
   </section>
 
   <!-- PAYMENT NOTICE -->
+
   <section class="subscription-notice">
+
     <strong>MTN Mobile Money payments available</strong>
 
     <p>
       Select a subscription plan to view the official payment instructions.
-      Premium access is activated only after the payment has been verified and approved.
+      Premium access is activated only after the payment has been verified
+      and approved.
     </p>
 
     <p>
       Other payment options, including Airtel Money and bank/card payments,
       may be added in the future.
     </p>
+
   </section>
 
   <!-- FAQ -->
+
   <section class="subscription-faq">
+
     <h2>Frequently Asked Questions</h2>
 
     <div class="subscription-faq-item">
       <h3>Can I use ChemVibe without subscribing?</h3>
       <p>
-        Yes. ChemVibe will continue offering free learning resources to students.
-        Premium subscriptions provide access to additional learning materials.
+        Yes. ChemVibe will continue offering free learning resources to
+        students. Premium subscriptions provide access to additional
+        learning materials.
       </p>
     </div>
 
@@ -700,27 +971,33 @@
         free ChemVibe resources.
       </p>
     </div>
+
   </section>
 
 </main>
 
 <!-- PAYMENT DIALOG -->
+
 <div class="payment-overlay" id="payment-overlay">
+
   <div
     class="payment-dialog"
     role="dialog"
     aria-modal="true"
     aria-labelledby="payment-title"
+    aria-describedby="payment-description"
+    tabindex="-1"
   >
 
     <h2 id="payment-title">Complete Your Subscription</h2>
 
-    <p>
+    <p id="payment-description">
       Follow these instructions carefully. Your payment will be checked
       before Premium access is activated.
     </p>
 
     <div class="payment-summary">
+
       <div class="payment-summary-row">
         <span>Selected plan</span>
         <strong id="selected-plan">Weekly Premium</strong>
@@ -735,19 +1012,27 @@
         <span>Amount to pay</span>
         <strong id="selected-amount">UGX 7,000</strong>
       </div>
+
     </div>
 
     <div class="payment-number">
+
       <span>Send payment using MTN Mobile Money</span>
+
       <strong class="number" id="payment-number">0775096290</strong>
 
       <div class="payment-recipient">
         Registered recipient: <strong>Ruth Mbabazi</strong>
       </div>
 
-      <button class="payment-copy" id="copy-number" type="button">
+      <button
+        class="payment-copy"
+        id="copy-number"
+        type="button"
+      >
         Copy payment number
       </button>
+
     </div>
 
     <div class="username-reminder">
@@ -770,7 +1055,10 @@
     </ol>
 
     <div class="payment-field">
-      <label for="student-username">Your ChemVibe username *</label>
+
+      <label for="student-username">
+        Your ChemVibe username *
+      </label>
 
       <input
         type="text"
@@ -784,10 +1072,14 @@
       <small>
         Enter the same username you included in the MTN payment message.
       </small>
+
     </div>
 
     <div class="payment-field">
-      <label for="transaction-reference">MTN transaction ID / reference *</label>
+
+      <label for="transaction-reference">
+        MTN transaction ID / reference *
+      </label>
 
       <input
         type="text"
@@ -797,10 +1089,14 @@
         autocomplete="off"
         required
       >
+
     </div>
 
     <div class="payment-field">
-      <label for="student-phone">Phone number used to make the payment *</label>
+
+      <label for="student-phone">
+        Phone number used to make the payment *
+      </label>
 
       <input
         type="tel"
@@ -810,10 +1106,14 @@
         autocomplete="tel"
         required
       >
+
     </div>
 
     <div class="payment-field">
-      <label for="payment-proof">MTN payment confirmation screenshot *</label>
+
+      <label for="payment-proof">
+        MTN payment confirmation screenshot *
+      </label>
 
       <input
         type="file"
@@ -828,6 +1128,7 @@
         The image is read in your browser; it is not stored as an image
         file in Firebase by this version.
       </small>
+
     </div>
 
     <div class="proof-reminder">
@@ -850,27 +1151,37 @@
     </p>
 
     <div class="payment-actions">
-      <button class="payment-close" type="button" id="close-payment">
+
+      <button
+        class="payment-close"
+        type="button"
+        id="close-payment"
+      >
         Close
       </button>
 
       <button
+        class="payment-submit"
         type="button"
         id="submit-payment"
-        style="background:#159fc5;color:#fff;"
       >
         Submit payment details
       </button>
+
     </div>
 
   </div>
+
 </div>
 
 <!-- FOOTER -->
+
 <footer class="footer">
+
   <div class="footer-content">
 
     <div class="footer-links">
+
       <h3>Quick Links</h3>
 
       <nav>
@@ -885,9 +1196,11 @@
         <a href="about.html">About</a>
         <a href="dashboard.html">Dashboard</a>
       </nav>
+
     </div>
 
     <div class="footer-credits">
+
       <p>
         <strong>Website Creator &amp; Founder:</strong><br>
         Muhumuza Trevor Mbabazi
@@ -899,10 +1212,14 @@
       </p>
 
       <p>© 2027 ChemVibe. All rights reserved.</p>
+
     </div>
 
   </div>
+
 </footer>
+
+<!-- SUBSCRIPTION DIALOG INTERACTION -->
 
 <script>
   const subscriptionPlans = {
@@ -911,11 +1228,13 @@
       duration: "7 days",
       amount: 7000
     },
+
     monthly: {
       name: "Monthly Premium",
       duration: "30 days",
       amount: 25000
     },
+
     semester: {
       name: "Semester Premium",
       duration: "6 months",
@@ -924,7 +1243,10 @@
   };
 
   const paymentOverlay = document.getElementById("payment-overlay");
+  const paymentDialog = paymentOverlay.querySelector(".payment-dialog");
   const paymentStatus = document.getElementById("payment-status");
+
+  let previouslyFocusedElement = null;
 
   document.querySelectorAll("[data-plan]").forEach(button => {
     button.addEventListener("click", () => {
@@ -932,6 +1254,8 @@
       const plan = subscriptionPlans[selectedPlanKey];
 
       if (!plan) return;
+
+      previouslyFocusedElement = button;
 
       paymentOverlay.dataset.selectedPlan = selectedPlanKey;
 
@@ -947,6 +1271,7 @@
       document.getElementById("payment-proof").value = "";
 
       const submitButton = document.getElementById("submit-payment");
+
       submitButton.disabled = false;
       submitButton.textContent = "Submit payment details";
 
@@ -958,12 +1283,18 @@
 
       paymentOverlay.classList.add("active");
       document.body.style.overflow = "hidden";
+
+      paymentDialog.focus();
     });
   });
 
   function closePaymentDialog() {
     paymentOverlay.classList.remove("active");
     document.body.style.overflow = "";
+
+    if (previouslyFocusedElement) {
+      previouslyFocusedElement.focus();
+    }
   }
 
   document.getElementById("close-payment")
@@ -998,6 +1329,8 @@
       }
     });
 </script>
+
+<!-- WEBSITE SCRIPTS -->
 
 <script type="module" src="app.js"></script>
 <script type="module" src="./auth-guard.js"></script>
