@@ -25,12 +25,9 @@
       padding: 45px 18px;
     }
 
-    /* Sliding 2-panel auth stage */
-    .auth-stage {
-      position: relative;
+    .signin-card {
       width: 100%;
       max-width: 1000px;
-      min-height: 620px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       overflow: hidden;
@@ -39,16 +36,80 @@
       box-shadow: 0 18px 55px rgba(16,26,44,.12);
     }
 
-    .auth-pane {
-      padding: 50px 42px;
+    .signin-visual {
       display: flex;
       flex-direction: column;
       justify-content: center;
-      transition: opacity 0.35s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 1;
+      padding: 55px 42px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(53,196,232,.35), transparent 35%),
+        linear-gradient(145deg,#101a2c,#1c2b43 65%,#087c9d);
     }
 
-    .auth-pane h2 {
+    .signin-visual img {
+      width: 175px;
+      max-width: 100%;
+      height: auto;
+      object-fit: contain;
+      margin-bottom: 35px;
+      filter: drop-shadow(0 5px 12px rgba(0,0,0,.15));
+    }
+
+    .signin-visual .eyebrow {
+      color: #55d6bc;
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-size: 12px;
+    }
+
+    .signin-visual h1 {
+      margin: 17px 0;
+      font-size: clamp(30px,4vw,43px);
+      line-height: 1.15;
+      color: #fff;
+    }
+
+    .signin-visual p {
+      color: #d5e4f2;
+      line-height: 1.8;
+      font-size: 15px;
+    }
+
+    .signin-features {
+      margin-top: 25px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .signin-feature {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #e6f4fb;
+      font-size: 14px;
+    }
+
+    .signin-feature span {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: rgba(53,196,232,.18);
+      color: #55d6bc;
+      font-weight: 900;
+    }
+
+    .signin-form-area {
+      padding: 55px 45px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .signin-form-area h2 {
       margin: 0 0 9px;
       color: #101a2c;
       font-size: 29px;
@@ -58,16 +119,16 @@
       color: #68758b;
       line-height: 1.6;
       font-size: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 30px;
     }
 
     .signin-field {
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .signin-field label {
       display: block;
-      margin-bottom: 7px;
+      margin-bottom: 8px;
       color: #263b59;
       font-size: 13px;
       font-weight: 750;
@@ -76,7 +137,7 @@
     .signin-field input {
       width: 100%;
       box-sizing: border-box;
-      padding: 13px 14px;
+      padding: 14px;
       border: 1px solid #d5deea;
       border-radius: 10px;
       outline: none;
@@ -118,8 +179,9 @@
       background: #d4f1f8;
     }
 
+    /* Password Strength Wire */
     .wire-panel {
-      margin: -4px 0 16px;
+      margin: -8px 0 18px;
       padding: 10px 12px;
       border-radius: 12px;
       background: #101a2c;
@@ -128,7 +190,7 @@
 
     .wire-canvas {
       width: 100%;
-      height: 48px;
+      height: 52px;
       display: block;
     }
 
@@ -168,7 +230,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin: 2px 0 20px;
+      margin: 3px 0 24px;
       font-size: 13px;
     }
 
@@ -179,11 +241,16 @@
       text-decoration: none;
     }
 
+    .signin-options a:hover,
+    .signin-bottom a:hover {
+      text-decoration: underline;
+    }
+
     .signin-button {
       width: 100%;
       border: 0;
       border-radius: 10px;
-      padding: 14px;
+      padding: 15px;
       background: #101a2c;
       color: #fff;
       font-size: 15px;
@@ -209,11 +276,11 @@
 
     .signin-status {
       display: none;
-      margin-top: 16px;
-      padding: 12px;
+      margin-top: 18px;
+      padding: 13px;
       border-radius: 9px;
       font-size: 13px;
-      line-height: 1.5;
+      line-height: 1.6;
       overflow-wrap: anywhere;
     }
 
@@ -231,9 +298,22 @@
       border: 1px solid #bbf7d0;
     }
 
+    .signin-bottom {
+      margin-top: 25px;
+      text-align: center;
+      color: #68758b;
+      font-size: 14px;
+    }
+
+    .signin-divider {
+      margin: 25px 0;
+      height: 1px;
+      background: #e8edf3;
+    }
+
     .signin-home {
       text-align: center;
-      margin-top: 16px;
+      margin-top: 18px;
       font-size: 13px;
     }
 
@@ -242,136 +322,50 @@
       text-decoration: none;
     }
 
-    /* Sliding brand overlay */
-    .auth-overlay-container {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      width: 50%;
-      height: 100%;
-      overflow: hidden;
-      z-index: 5;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    .signin-home a:hover {
+      color: #159fc5;
     }
 
-    .auth-stage.is-signup-panel .auth-overlay-container {
-      transform: translateX(-100%);
-    }
-
-    .auth-overlay {
-      position: relative;
-      left: -100%;
-      width: 200%;
-      height: 100%;
-      display: flex;
-      color: #fff;
-      background:
-        radial-gradient(circle at 85% 15%, rgba(53,196,232,.35), transparent 35%),
-        linear-gradient(145deg,#101a2c,#1c2b43 65%,#087c9d);
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .auth-stage.is-signup-panel .auth-overlay {
-      transform: translateX(50%);
-    }
-
-    .overlay-panel {
-      width: 50%;
-      height: 100%;
-      padding: 50px 42px;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .overlay-panel img {
-      width: 150px;
-      height: auto;
-      margin-bottom: 24px;
-      filter: drop-shadow(0 5px 12px rgba(0,0,0,.18));
-    }
-
-    .overlay-panel .eyebrow {
-      color: #55d6bc;
-      font-weight: 800;
-      letter-spacing: 2px;
-      font-size: 12px;
-    }
-
-    .overlay-panel h1 {
-      margin: 14px 0;
-      font-size: clamp(28px, 3.4vw, 40px);
-      line-height: 1.15;
-      color: #fff;
-    }
-
-    .overlay-panel p {
-      color: #d5e4f2;
-      line-height: 1.7;
-      font-size: 15px;
-      margin-bottom: 24px;
-    }
-
-    .overlay-btn {
-      align-self: flex-start;
-      padding: 12px 24px;
-      border-radius: 999px;
-      border: 1.5px solid #55d6bc;
-      background: rgba(255,255,255,0.08);
-      color: #fff;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      text-decoration: none;
-      transition: .2s;
-    }
-
-    .overlay-btn:hover {
-      background: #55d6bc;
-      color: #101a2c;
-    }
-
-    .mobile-switch {
-      display: none;
-      margin-top: 18px;
-      text-align: center;
-      font-size: 14px;
-      color: #68758b;
-    }
-
-    @media (max-width: 820px) {
-      .auth-stage {
+    @media(max-width:750px) {
+      .signin-card {
+        max-width: 480px;
         grid-template-columns: 1fr;
-        min-height: auto;
       }
 
-      .auth-overlay-container {
-        display: none;
+      .signin-visual {
+        padding: 35px 28px;
       }
 
-      .auth-pane.is-signup-view {
-        display: none;
+      .signin-visual img {
+        width: 140px;
+        margin-bottom: 20px;
       }
 
-      .auth-stage.is-signup-panel .auth-pane.is-signin-view {
-        display: none;
+      .signin-visual h1 {
+        font-size: 29px;
       }
 
-      .auth-stage.is-signup-panel .auth-pane.is-signup-view {
-        display: flex;
+      .signin-features {
+        grid-template-columns: 1fr 1fr;
       }
 
-      .mobile-switch {
-        display: block;
+      .signin-form-area {
+        padding: 38px 28px;
       }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .auth-overlay-container,
-      .auth-overlay,
-      .auth-pane {
-        transition: none;
+    @media(max-width:430px) {
+      .signin-features {
+        grid-template-columns: 1fr;
+      }
+
+      .signin-form-area {
+        padding: 32px 20px;
+      }
+
+      .signin-options {
+        align-items: flex-start;
+        flex-direction: column;
       }
     }
   </style>
@@ -388,35 +382,99 @@
     aria-label="Toggle menu" aria-expanded="false">☰</button>
 
   <nav class="nav" id="main-nav">
-    <a href="signin.html" class="active" aria-current="page">Sign in</a>
+   <a href="signin.html" class="active" aria-current="page">Sign in</a>
     <a href="signup.html">Create account</a>
   </nav>
 </header>
 
 <main class="signin-wrapper">
-  <section class="auth-stage" id="authStage">
 
-    <!-- Left slot: Sign In -->
-    <div class="auth-pane is-signin-view">
+  <section class="signin-card">
+
+    <div class="signin-visual">
+      <img src="chemvibe-logo.png" alt="ChemVibe logo">
+
+      <span class="eyebrow">WELCOME BACK</span>
+
+      <h1>Make Chemistry Click.</h1>
+
+      <p>
+        Continue your chemistry journey with ChemVibe.
+        Access learning resources, practise questions,
+        follow lessons and keep improving.
+      </p>
+
+      <div class="signin-features">
+        <div class="signin-feature">
+          <span>✓</span>
+          Premium learning resources
+        </div>
+
+        <div class="signin-feature">
+          <span>✓</span>
+          Chemistry quizzes and practice
+        </div>
+
+        <div class="signin-feature">
+          <span>✓</span>
+          Track your learning progress
+        </div>
+
+        <div class="signin-feature">
+          <span>✓</span>
+          Join the ChemVibe community
+        </div>
+      </div>
+    </div>
+
+    <div class="signin-form-area">
+
       <h2>Sign in</h2>
-      <p class="signin-subtitle">Enter your account details to continue to ChemVibe.</p>
+
+      <p class="signin-subtitle">
+        Enter your account details to continue to ChemVibe.
+      </p>
 
       <form id="signin-form">
+
         <div class="signin-field">
           <label for="signin-email">Email address</label>
-          <input type="email" id="signin-email" name="email" placeholder="Enter your email address" autocomplete="email" required>
+
+          <input
+            type="email"
+            id="signin-email"
+            name="email"
+            placeholder="Enter your email address"
+            autocomplete="email"
+            required
+          >
         </div>
 
         <div class="signin-field">
           <label for="signin-password">Password</label>
+
           <div class="password-wrapper">
-            <input type="password" id="signin-password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
-            <button type="button" class="password-toggle" data-password-toggle aria-label="Show password" aria-pressed="false">Show</button>
+            <input
+              type="password"
+              id="signin-password"
+              name="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            >
+
+            <button
+              type="button"
+              class="password-toggle"
+              data-password-toggle
+              aria-label="Show password"
+              aria-pressed="false"
+            >Show</button>
           </div>
         </div>
 
         <div class="wire-panel" aria-hidden="true">
-          <canvas id="signin-wire" class="wire-canvas" width="600" height="96"></canvas>
+          <canvas id="signin-wire" class="wire-canvas" width="600" height="104"></canvas>
           <div class="wire-meta">
             <span id="signin-wire-label" class="wire-label">Ready</span>
             <ul class="wire-rules" id="signin-wire-rules">
@@ -432,82 +490,67 @@
           <a href="forgot-password.html">Forgot password?</a>
         </div>
 
-        <button type="submit" class="signin-button" id="signin-button">
+        <button
+          type="submit"
+          class="signin-button"
+          id="signin-button"
+        >
           Sign in to ChemVibe
         </button>
 
-        <div class="signin-status" id="signin-status" role="alert" aria-live="polite"></div>
+        <div
+          class="signin-status"
+          id="signin-status"
+          role="alert"
+          aria-live="polite"
+        ></div>
+
       </form>
 
-      <div class="mobile-switch">
-        New to ChemVibe? <button type="button" class="password-toggle" data-toggle-panel="signup">Create account</button>
+      <div class="signin-divider"></div>
+
+      <div class="signin-bottom">
+        Don't have a ChemVibe account?
+        <a href="signup.html">Create an account</a>
       </div>
 
       <div class="signin-home">
         <a href="index.html">← Return to ChemVibe home</a>
       </div>
-    </div>
 
-    <!-- Right slot: Create Account shortcut (keeps signup.html as canonical registration flow) -->
-    <div class="auth-pane is-signup-view">
-      <h2>Create account</h2>
-      <p class="signin-subtitle">
-        Start tracking quizzes, chemistry lessons, and progress on ChemVibe.
-      </p>
-      <a class="signin-button" style="text-align:center;text-decoration:none;" href="signup.html">
-        Continue to Sign Up
-      </a>
-      <div class="mobile-switch">
-        Already have an account? <button type="button" class="password-toggle" data-toggle-panel="signin">Sign in</button>
-      </div>
-      <div class="signin-home">
-        <a href="index.html">← Return to ChemVibe home</a>
-      </div>
-    </div>
-
-    <!-- Sliding Brand Overlay -->
-    <div class="auth-overlay-container" aria-hidden="true">
-      <div class="auth-overlay">
-        <div class="overlay-panel">
-          <img src="chemvibe-logo.png" alt="">
-          <span class="eyebrow">WELCOME BACK</span>
-          <h1>Make Chemistry Click.</h1>
-          <p>Already have a ChemVibe account? Slide back to sign in and resume your lessons.</p>
-          <button type="button" class="overlay-btn" data-toggle-panel="signin">Sign in</button>
-        </div>
-
-        <div class="overlay-panel">
-          <img src="chemvibe-logo.png" alt="">
-          <span class="eyebrow">NEW TO CHEMVIBE</span>
-          <h1>Join the Lab.</h1>
-          <p>Practice chemistry questions, follow lessons, and track your progress.</p>
-          <button type="button" class="overlay-btn" data-toggle-panel="signup">Create account</button>
-        </div>
-      </div>
     </div>
 
   </section>
+
 </main>
 
 <footer class="footer">
   <div class="footer-content">
+
     <div class="footer-credits">
-      <p><strong>Website Creator &amp; Founder:</strong><br>Muhumuza Trevor Mbabazi</p>
-      <p><strong>Content Creator:</strong><br>Dr. Ruth Mbabazi</p>
+      <p>
+        <strong>Website Creator &amp; Founder:</strong><br>
+        Muhumuza Trevor Mbabazi
+      </p>
+
+      <p>
+        <strong>Content Creator:</strong><br>
+        Dr. Ruth Mbabazi
+      </p>
+
       <p>© 2026 ChemVibe. All rights reserved.</p>
     </div>
+
   </div>
 </footer>
 
 <script type="module">
-  import { signIn, configured, observeAuth, isAdmin } from "./firebase.js";
-
-  const stage = document.getElementById("authStage");
-  document.querySelectorAll("[data-toggle-panel]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      stage.classList.toggle("is-signup-panel", btn.dataset.togglePanel === "signup");
-    });
-  });
+  import {
+    signIn,
+    configured,
+    observeAuth,
+    isAdmin
+  } from "./firebase.js";
 
   const form = document.getElementById("signin-form");
   const emailInput = document.getElementById("signin-email");
@@ -515,6 +558,7 @@
   const button = document.getElementById("signin-button");
   const status = document.getElementById("signin-status");
 
+  // Password Strength Wire setup
   const wireCanvas = document.getElementById("signin-wire");
   const wireCtx = wireCanvas ? wireCanvas.getContext("2d") : null;
   const wireLabel = document.getElementById("signin-wire-label");
@@ -538,7 +582,7 @@
 
   let currentSag = 14;
   let pulse = 0;
-  let authOverride = null;
+  let authOverride = null; // "success" | "error" | null
 
   function getWireLevel(value) {
     if (!value) return WIRE_LEVELS[0];
@@ -549,17 +593,23 @@
       if (ok) met += 1;
     });
     const bonus = value.length >= 12 ? 1 : 0;
-    return WIRE_LEVELS[Math.min(4, Math.max(1, Math.ceil((met + bonus) * 0.8)))];
+    const idx = Math.min(4, Math.max(1, Math.ceil((met + bonus) * 0.8)));
+    return WIRE_LEVELS[idx];
   }
 
   function triggerWirePulse(outcome) {
     authOverride = outcome;
     pulse = outcome === "success" ? -24 : 26;
     button.classList.toggle("is-success", outcome === "success");
+    if (reducedMotion && wireLabel) {
+      wireLabel.textContent = outcome === "success" ? "Signed in" : "Check details";
+      wireLabel.style.color = outcome === "success" ? "#55d6bc" : "#ff5c77";
+    }
   }
 
   function renderWire() {
     if (!wireCtx || !wireCanvas) return;
+
     const lvl = authOverride === "success"
       ? { text: "Signed in", color: "#55d6bc", sag: 0, nodes: 20 }
       : authOverride === "error"
@@ -607,7 +657,9 @@
       wireCtx.fill();
     }
 
-    if (!reducedMotion) requestAnimationFrame(renderWire);
+    if (!reducedMotion) {
+      requestAnimationFrame(renderWire);
+    }
   }
 
   passwordInput.addEventListener("input", () => {
@@ -627,17 +679,35 @@
   function getSafeNextPage() {
     const params = new URLSearchParams(window.location.search);
     const next = params.get("next");
+
     if (!next) return "";
+
     try {
       const url = new URL(next, window.location.origin);
+
       if (url.origin !== window.location.origin) return "";
+
       const allowedPages = [
-        "index.html", "profile.html", "dashboard.html", "subscription.html",
-        "admin.html", "add-questions.html", "notifications.html", "forum.html",
-        "quiz.html", "videos.html", "classes.html", "blog.html", "about.html"
+        "index.html",
+        "profile.html",
+        "dashboard.html",
+        "subscription.html",
+        "admin.html",
+        "add-questions.html",
+        "notifications.html",
+        "forum.html",
+        "quiz.html",
+        "videos.html",
+        "classes.html",
+        "blog.html",
+        "about.html"
       ];
+
       const page = url.pathname.split("/").pop();
-      return allowedPages.includes(page) ? url.pathname + url.search + url.hash : "";
+
+      if (!allowedPages.includes(page)) return "";
+
+      return url.pathname + url.search + url.hash;
     } catch {
       return "";
     }
@@ -645,30 +715,51 @@
 
   function redirectAfterSignIn(user) {
     const next = getSafeNextPage();
-    if (next) return window.location.replace(next);
-    window.location.replace(isAdmin(user) ? "admin.html" : "profile.html");
+
+    if (next) {
+      window.location.replace(next);
+      return;
+    }
+
+    if (isAdmin(user)) {
+      window.location.replace("admin.html");
+    } else {
+      window.location.replace("profile.html");
+    }
   }
 
-  document.querySelectorAll("[data-password-toggle]").forEach(toggle => {
-    toggle.addEventListener("click", () => {
-      const visible = passwordInput.type === "password";
-      passwordInput.type = visible ? "text" : "password";
-      toggle.textContent = visible ? "Hide" : "Show";
-      toggle.setAttribute("aria-pressed", String(visible));
-      toggle.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+  document.querySelectorAll("[data-password-toggle]")
+    .forEach(toggle => {
+      toggle.addEventListener("click", () => {
+        const visible = passwordInput.type === "password";
+
+        passwordInput.type = visible ? "text" : "password";
+
+        toggle.textContent = visible ? "Hide" : "Show";
+        toggle.setAttribute("aria-pressed", String(visible));
+        toggle.setAttribute(
+          "aria-label",
+          visible ? "Hide password" : "Show password"
+        );
+      });
     });
-  });
 
   if (!configured) {
-    showStatus("Firebase is not configured. Please contact ChemVibe support.");
+    showStatus(
+      "Firebase is not configured. Please contact ChemVibe support."
+    );
   }
 
+  // If a user is already signed in, send them to the appropriate page.
   observeAuth(user => {
-    if (user) redirectAfterSignIn(user);
+    if (user) {
+      redirectAfterSignIn(user);
+    }
   });
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
+
     if (!configured) {
       showStatus("Firebase is not configured. Please try again later.");
       return;
@@ -676,6 +767,7 @@
 
     const email = emailInput.value.trim();
     const password = passwordInput.value;
+
     if (!email || !password) {
       triggerWirePulse("error");
       showStatus("Please enter your email address and password.");
@@ -691,13 +783,20 @@
 
     try {
       const user = await signIn(email, password);
-      if (!user) throw new Error("Sign-in was unsuccessful. Please try again.");
+
+      if (!user) {
+        throw new Error("Sign-in was unsuccessful. Please try again.");
+      }
+
       triggerWirePulse("success");
       showStatus("Sign-in successful. Redirecting...", "success");
+
       setTimeout(() => redirectAfterSignIn(user), 420);
     } catch (error) {
       console.error("ChemVibe sign-in error:", error);
+
       let message = "Unable to sign in. Please check your details and try again.";
+
       if (
         error.code === "auth/invalid-credential" ||
         error.code === "auth/wrong-password" ||
@@ -713,8 +812,10 @@
       } else if (error.message) {
         message = error.message;
       }
+
       triggerWirePulse("error");
       showStatus(message, "error");
+
       button.disabled = false;
       button.textContent = "Sign in to ChemVibe";
     }
@@ -722,5 +823,6 @@
 </script>
 
 <script type="module" src="./app.js"></script>
+
 </body>
 </html>
