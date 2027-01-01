@@ -1908,3 +1908,287 @@ button.password-toggle:focus-visible {
     padding: 26px 22px;
   }
 }
+
+/* =========================================================
+   CHEMVIBE — GLOBAL IMAGE BANNER REPAIR
+   Images displayed independently from website headings
+   Applies to Homepage, Classes, Quizzes, Videos,
+   Notifications and Dashboard.
+========================================================= */
+
+/* GENERAL BANNER CONTAINERS */
+
+.classes-hero,
+.quiz-hero,
+.videos-hero,
+.notifications-hero,
+.dashboard-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0 0 35px;
+  padding: 0;
+  overflow: visible;
+  border-radius: 18px;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--ink);
+  box-shadow: none;
+}
+
+/* REMOVE OLD DARK IMAGE OVERLAYS */
+
+.classes-hero::before,
+.classes-hero::after,
+.quiz-hero::before,
+.quiz-hero::after,
+.videos-hero::before,
+.videos-hero::after,
+.notifications-hero::before,
+.notifications-hero::after,
+.dashboard-hero::before,
+.dashboard-hero::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* BANNER TEXT — BELOW IMAGE */
+
+.classes-hero h1,
+.quiz-hero h1,
+.videos-hero h1,
+.notifications-hero h1,
+.dashboard-hero h1 {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  width: 100%;
+  max-width: 900px;
+  margin: 24px 0 10px;
+  padding: 0;
+  color: var(--navy);
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  line-height: 1.2;
+  text-align: left;
+  text-shadow: none;
+}
+
+.classes-hero p,
+.quiz-hero p,
+.videos-hero p,
+.notifications-hero p,
+.dashboard-hero p {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 0 15px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.75;
+  text-align: left;
+  text-shadow: none;
+}
+
+/* IF THE BANNER CONTAINS AN IMAGE ELEMENT */
+
+.classes-hero img,
+.quiz-hero img,
+.videos-hero img,
+.notifications-hero img,
+.dashboard-hero img {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 470px;
+  margin: 0;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 16px;
+}
+
+/* HOMEPAGE HERO SLIDER */
+
+.hero-slider {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+/* Keep slide images visible without cropping */
+
+.hero-slide {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+  background: transparent !important;
+  color: var(--ink);
+}
+
+/* Remove decorative overlays */
+
+.hero-slide::before,
+.hero-slide::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Homepage slide image, when present as an img */
+
+.hero-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 470px;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 16px;
+}
+
+/* Homepage heading and description below image */
+
+.hero-slide-content {
+  position: relative;
+  inset: auto;
+  z-index: 2;
+  width: 100%;
+  max-width: 900px;
+  padding: 25px 0 30px;
+  color: var(--ink);
+  text-align: left;
+  transform: none;
+}
+
+.hero-slide-content h1,
+.hero-slide-content h2 {
+  margin: 0 0 12px;
+  color: var(--navy);
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  line-height: 1.2;
+  text-shadow: none;
+}
+
+.hero-slide-content p {
+  max-width: 750px;
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.75;
+  text-shadow: none;
+}
+
+/* Slider controls */
+
+.hero-slider button,
+.hero-slider .slider-control {
+  z-index: 5;
+}
+
+/* SUBSCRIPTIONS AND DISCUSSION FORUM
+   Preserve their existing separate-image layouts. */
+
+.subscription-hero img,
+.forum-hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 470px;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* TABLET */
+
+@media (max-width: 820px) {
+  .classes-hero,
+  .quiz-hero,
+  .videos-hero,
+  .notifications-hero,
+  .dashboard-hero,
+  .hero-slider {
+    border-radius: 14px;
+  }
+
+  .classes-hero img,
+  .quiz-hero img,
+  .videos-hero img,
+  .notifications-hero img,
+  .dashboard-hero img,
+  .hero-slide img {
+    max-height: 380px;
+    border-radius: 13px;
+  }
+
+  .hero-slide-content {
+    padding: 20px 0 25px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 620px) {
+  .classes-hero,
+  .quiz-hero,
+  .videos-hero,
+  .notifications-hero,
+  .dashboard-hero {
+    margin-bottom: 25px;
+  }
+
+  .classes-hero img,
+  .quiz-hero img,
+  .videos-hero img,
+  .notifications-hero img,
+  .dashboard-hero img,
+  .hero-slide img {
+    max-height: 280px;
+    border-radius: 11px;
+  }
+
+  .classes-hero h1,
+  .quiz-hero h1,
+  .videos-hero h1,
+  .notifications-hero h1,
+  .dashboard-hero h1 {
+    margin-top: 18px;
+    font-size: 1.75rem;
+  }
+
+  .hero-slide-content {
+    padding: 18px 0 22px;
+  }
+
+  .hero-slide-content h1,
+  .hero-slide-content h2 {
+    font-size: 1.8rem;
+  }
+
+  .hero-slide-content p {
+    font-size: .94rem;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide,
+  .hero-slide-content {
+    transition: none !important;
+    animation: none !important;
+  }
+}
